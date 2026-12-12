@@ -1,0 +1,44 @@
+name: Validar pull request
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  validar:
+    name: Título y rama
+    runs-on: ubuntu-latest
+    steps:
+      - name: Revisar el título del pull request
+        env:
+          TITULO: ${{ github.event.pull_request.title }}
+          RAMA: ${{ github.head_ref }}
+        run: |
+          # Las promociones entre ramas (dev -> qa, qa -> main) no llevan tarjeta.
+          if [ "$RAMA" = "dev" ] || [ "$RAMA" = "qa" ]; then
+            echo "Promoción de $RAMA: no se exige tarjeta."
+            exit 0
+          fi
+          patron='^(feat|fix|docs|test|refactor|chore|ci|perf|build|style)\(CAM-[0-9]+\)!?: .+'
+          if ! echo "$TITULO" | grep -Eq "$patron"; then
+            echo "::error::El título debe tener el formato 'tipo(CAM-n): descripción'. Recibido: $TITULO"
+            exit 1
+          fi
+          echo "Título correcto: $TITULO"
+
+      - name: Revisar el nombre de la rama
+        env:
+          RAMA: ${{ github.head_ref }}
+        run: |
+          if [ "$RAMA" = "dev" ] || [ "$RAMA" = "qa" ]; then
+            exit 0
+          fi
+          patron='^(feature|fix|docs|test|refactor|chore|ci)/CAM-[0-9]+-[a-z0-9-]+$'
+          if ! echo "$RAMA" | grep -Eq "$patron"; then
+            echo "::error::La rama debe llamarse 'tipo/CAM-n-descripcion'. Recibido: $RAMA"
+            exit 1
+          fi
+          echo "Rama correcta: $RAMA"
