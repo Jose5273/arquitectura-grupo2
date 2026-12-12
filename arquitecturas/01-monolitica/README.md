@@ -1,0 +1,29 @@
+# Monolítica
+
+- **Estado:** Confirmada
+- **Responsable:** por asignar
+- **Puerto local:** 8081
+
+## La idea
+
+Toda la aplicación es un solo proyecto que se despliega como una sola unidad: controladores, lógica de negocio y acceso a datos viven juntos y comparten una base de datos.
+
+## Reglas que debe cumplir
+
+- Un solo artefacto desplegable y una sola base de datos.
+- Sirve como **arquitectura de referencia**: es la primera que se construye y valida el contrato y las pruebas.
+- Sin reglas de módulos: es el punto de partida contra el que se comparan las demás.
+
+## A favor y en contra
+
+| A favor | En contra |
+| --- | --- |
+| Fácil de empezar, probar y desplegar. | Con el tiempo todo queda acoplado: un cambio puede tocar muchas partes. |
+
+## Diagrama de bajo nivel
+
+Pendiente (fase 1). Va en esta carpeta como `diagrama-bajo-nivel.md`.
+
+## Definición de sincronizada
+
+Esta arquitectura está sincronizada cuando pasa el 100 % de las [pruebas de aceptación](../../compartido/pruebas-aceptacion/).
