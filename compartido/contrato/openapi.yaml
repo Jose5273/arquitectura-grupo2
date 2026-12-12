@@ -1,0 +1,38 @@
+openapi: 3.1.0
+info:
+  title: API de Camello
+  version: 0.1.0
+  description: >
+    Contrato único que cumplen las siete arquitecturas.
+    Borrador inicial: los endpoints de negocio se definen en la fase 1 (Diseñar),
+    a partir de los casos de uso.
+servers:
+  - url: http://localhost:8080
+    description: Backend local (cualquiera de las siete arquitecturas)
+paths:
+  /salud:
+    get:
+      summary: Estado del servicio
+      description: Permite comprobar que el backend está arriba y saber qué arquitectura responde.
+      operationId: consultarSalud
+      tags: [Sistema]
+      responses:
+        '200':
+          description: El servicio responde
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Salud'
+components:
+  schemas:
+    Salud:
+      type: object
+      required: [estado, arquitectura]
+      properties:
+        estado:
+          type: string
+          enum: [ARRIBA]
+        arquitectura:
+          type: string
+          description: Arquitectura que atendió la petición
+          examples: [monolitica, hexagonal, microservicios]
