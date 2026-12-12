@@ -1,0 +1,33 @@
+# Java / Maven / Gradle
+target/
+build/
+.gradle/
+*.class
+*.jar
+!**/gradle/wrapper/gradle-wrapper.jar
+
+# Node / React
+node_modules/
+dist/
+coverage/
+.vite/
+
+# Python (recolección de datos)
+__pycache__/
+*.pyc
+.venv/
+
+# Variables de entorno y secretos
+.env
+.env.*
+!.env.example
+
+# Editores y sistema
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Registros
+*.log
