@@ -6,7 +6,7 @@
 | [Ruta](ruta.md) | Las seis fases del proyecto y lo que se entrega en cada una |
 | [Lenguaje ubicuo](dominio/lenguaje-ubicuo.md) | Las palabras del negocio que todos usamos igual |
 | [Mapa de contextos](dominio/mapa-de-contextos.md) | Los contextos delimitados y cómo se relacionan |
-| [Diagramas](diagramas/) | Los ocho diagramas que cada integrante debe poder explicar |
+| [Diagramas](diagramas/) | Los nueve diagramas que cada integrante debe poder explicar |
 | [Decisiones de arquitectura](adr/) | Registro de decisiones (ADR): qué decidimos y por qué |
 | [Métricas de comparación](comparacion/metricas.md) | Cómo vamos a comparar las siete arquitecturas |
 
