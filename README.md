@@ -63,3 +63,20 @@ Grupo 2 · Arquitectura de Software · Carrera de Sistemas de la Información ·
 | Alexander Chicango | Por asignar |
 | José Cuadro | Por asignar |
 | Bruno Sampedro | Por asignar |
+
+## Verificación local (equivalente al CI)
+
+Para correr en tu computadora las mismas validaciones de `.github/workflows/ci.yml`:
+
+- **Contrato OpenAPI:**
+  ```bash
+  npx --yes @redocly/cli lint compartido/contrato/openapi.yaml --skip-rule no-unused-components --skip-rule info-license --skip-rule security-defined
+  ```
+- **Backend (Java 21, cuando exista `pom.xml` o `build.gradle` en `arquitecturas/`):**
+  ```bash
+  ./mvnw -B test   # o ./gradlew test --no-daemon
+  ```
+- **Frontend (Node 20, cuando exista `package.json` en `web/`):**
+  ```bash
+  npm ci && npm run build && npm test
+  ```
