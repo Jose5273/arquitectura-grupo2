@@ -21,36 +21,40 @@ Muchos estudiantes universitarios, sobre todo los que vienen de otras provincias
 
 ## La solución
 
-Una aplicación web que hace tres cosas:
+Una aplicación web para la Universidad Central del Ecuador que hace tres cosas:
 
-1. **Recolecta** ofertas de fuentes públicas no oficiales y recibe las que publican los negocios.
-2. **Verifica** las publicaciones y oculta las sospechosas.
-3. **Empareja** cada oferta con el horario de clases, la ubicación y el perfil del estudiante.
+1. **Publica** los trabajos que ofrecen los negocios, con sus días, horas y pago.
+2. **Empareja** cada trabajo con el horario de clases, las habilidades, la cercanía y los gustos del estudiante.
+3. **Da confianza** a los dos lados: correo institucional verificado, perfil del negocio y calificaciones mutuas.
 
 ## Alcance de la versión 1
 
 **Solo web**, con React, por indicación del ingeniero.
 
-- Perfil del estudiante con horario de clases y zona.
-- Ofertas filtradas por horario y distancia.
-- Aviso de publicaciones sospechosas.
-- Contacto directo con quien publica.
+- Registro de estudiantes solo con correo `@uce.edu.ec`, y registro de empleadores.
+- Perfil del estudiante con carrera, habilidades, horario de clases y gustos. Su sector es opcional y solo lo ve la misma persona.
+- Publicación de trabajos semanales o de un solo día.
+- Trabajos con aviso de choque de horario, una afinidad de 0 a 100 explicada y la etiqueta «Cerca de tu casa».
+- Mapa que abre la ruta en Google Maps.
+- Postulación, aceptación y seguimiento del trabajo.
+- Calificación de los dos lados, que se muestra cuando ambos califican.
 
 ## Fuera de alcance
 
 - Aplicación móvil y de escritorio.
 - Pagos dentro de la aplicación.
-- Verificación oficial de identidad.
+- Verificación oficial de identidad: en esta versión es simulada.
+- Chat entre el estudiante y el negocio.
 - Ciudades distintas de Quito.
 
 ## Limitaciones
 
-- La recolección se limita a fuentes públicas y respeta sus términos de uso y su `robots.txt`.
+- Solo aparecen trabajos publicados por negocios registrados en Camello.
+- Las distancias por barrio son aproximadas.
 - Las tres últimas arquitecturas dependen de la confirmación del ingeniero.
 
 ## Proyección
 
 - Otras ciudades y universidades.
-- Calificaciones de quienes contratan.
-- Aplicación móvil y avisos por WhatsApp.
+- Aplicación móvil con avisos, sobre la misma API.
 - Alianzas con negocios cerca de las universidades.

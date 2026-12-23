@@ -1,8 +1,6 @@
 # Camello · Arquitectura de Software, Grupo 2
 
-> **Camello** es un nombre provisional. El nombre definitivo se decide por votación del grupo.
-
-Camello ayuda a estudiantes universitarios a encontrar trabajos de medio tiempo y de fin de semana que encajen con su horario de clases, incluidos los que se publican fuera de las bolsas de empleo oficiales: grupos, páginas de negocios y locales del barrio.
+Camello ayuda a estudiantes de la Universidad Central del Ecuador a encontrar trabajos fijos de pocas horas, relacionados con su carrera, que no choquen con sus clases. Los negocios publican lo que necesitan y eligen entre estudiantes con correo institucional verificado.
 
 La misma aplicación se construye en **siete arquitecturas sincronizadas**: mismo dominio, mismo contrato de API y mismas pruebas de aceptación. Al final las comparamos con métricas, para responder con datos qué arquitectura le conviene al proyecto.
 
@@ -18,7 +16,7 @@ La misma aplicación se construye en **siete arquitecturas sincronizadas**: mism
 | [`compartido/`](compartido/) | Lo que las siete arquitecturas comparten: contrato de API y pruebas de aceptación |
 | [`web/`](web/) | La única aplicación web (React), que puede apuntar a cualquiera de los siete backends |
 | [`arquitecturas/`](arquitecturas/) | Un backend por arquitectura, cada uno en su carpeta |
-| [`datos/`](datos/) | Recolección y tratamiento de datos: scraping, embeddings, Big Five y Ley de Benford |
+| [`datos/`](datos/) | Datos de ejemplo que cargan todas las arquitecturas |
 | [`.github/`](.github/) | Plantilla de pull request y flujos de integración continua |
 
 ## Las siete arquitecturas
@@ -40,7 +38,7 @@ La misma aplicación se construye en **siete arquitecturas sincronizadas**: mism
 3. Clona el repositorio y trabaja siempre desde `dev`:
 
 ```bash
-git clone https://github.com/jhon-avila135/arquitectura-grupo2.git
+git clone https://github.com/arquitectura-grupo2-uce/arquitectura-grupo2.git
 cd arquitectura-grupo2
 git switch dev
 ```
