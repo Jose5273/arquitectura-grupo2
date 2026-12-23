@@ -1,38 +1,1247 @@
 openapi: 3.1.0
 info:
   title: API de Camello
-  version: 0.1.0
-  description: >
-    Contrato único que cumplen las siete arquitecturas.
-    Borrador inicial: los endpoints de negocio se definen en la fase 1 (Diseñar),
-    a partir de los casos de uso.
+  version: 1.0.0
+  description: |
+    Contrato único que cumplen todas las arquitecturas. Por dentro cada una se construye
+    a su manera; por fuera todas responden exactamente lo que dice este archivo.
+
+    ## Reglas comunes
+
+    **Fechas y horas.** La hora oficial es la del servidor, en `America/Guayaquil`.
+
+    **Choque de horario.** Dos bloques chocan si son del mismo día y uno empieza antes de que
+    el otro termine: `a.desde < b.hasta` y `a.hasta > b.desde`. Si uno termina a las 14:00 y
+    el otro empieza a las 14:00, no chocan. Se revisan las clases y los trabajos ya aceptados
+    que no han terminado. Un trabajo de un solo día se compara con lo semanal por su día de la
+    semana, y con otro de un solo día por su fecha.
+
+    **Afinidad, de 0 a 100.** Es la suma de cuatro partes enteras. Se redondea al entero más
+    cercano, y el medio sube.
+
+    | Parte | Máximo | Cálculo |
+    | --- | --- | --- |
+    | Habilidades | 40 | 40 × (habilidades pedidas que tiene / habilidades pedidas), mínimo 12 |
+    | Experiencia | 25 | 12 sin trabajos terminados de esa categoría, 20 con uno, 25 con dos o más |
+    | Cercanía | 20 | 21 − 3 × km desde la UCE, entre 6 y 20 |
+    | Gustos | 15 | 4 + 11 × (veces que eligió el gusto de la categoría / veces que aparece en el juego) |
+
+    El gusto de cada categoría, sus apariciones en el juego y los kilómetros de cada barrio
+    salen de `GET /catalogos`.
+
+    Ejemplos resueltos. Dani sabe Computadoras, Páginas web, Excel y Bases de datos. Terminó un
+    trabajo de soporte técnico. Eligió Arreglar 3 veces de 3, Crear 1 de 2 y Organizar 1 de 3.
+
+    | Oferta | Pide | Km | Habilidades | Experiencia | Cercanía | Gustos | Total |
+    | --- | --- | --- | --- | --- | --- | --- | --- |
+    | Soporte técnico | Computadoras, Redes | 3,1 | 20 | 20 | 12 | 15 | **67** |
+    | Páginas web | Páginas web | 0,8 | 40 | 12 | 19 | 10 | **81** |
+    | Inventario | Excel, Inventario | 1,0 | 20 | 12 | 18 | 8 | **58** |
+
+    **Ubicación.** Camello funciona solo en Quito. El negocio elige un barrio del catálogo y
+    escribe su dirección. Antes de aceptar a alguien solo se muestra el barrio. La cercanía
+    de la afinidad se mide siempre desde la UCE.
+
+    **Cerca de tu casa.** El estudiante puede indicar el sector donde vive, y es opcional. Un
+    trabajo está cerca si su barrio queda a 2 km o menos de ese sector, en línea recta y sin
+    redondear. Se calcula con las coordenadas del catálogo, la fórmula del haversine y un radio
+    de la Tierra de 6371 km. No cambia la afinidad.
+
+    **El sector es privado.** Solo lo recibe el dueño de la cuenta, en `/estudiantes/yo`. No
+    aparece en postulaciones, trabajos ni calificaciones, y no se escribe en los registros del
+    servidor.
+
+    **Cómo llegar.** El mapa y su botón abren
+    `https://www.google.com/maps/dir/?api=1&destination=` con el barrio y la ciudad, por ejemplo
+    `La Gasca, Quito`, o con la dirección exacta y la ciudad si ya lo aceptaron. El destino va
+    codificado para URL. Se puede agregar `travelmode` con `walking`, `bicycling` o `transit`.
+    No se envía el punto de partida: el estudiante lo elige en Google Maps.
+
+    **Orden de las recomendaciones.** Primero las que caben, luego por afinidad de mayor a
+    menor y, si empatan, por `id` de menor a mayor.
+
+    **Calificaciones.** Un trabajo de un solo día se califica una vez, cuando termina. Uno
+    semanal se califica una vez por mes desde que empieza. Nadie ve la nota del otro hasta que
+    ambos califican el mismo periodo, y los promedios solo cuentan las notas visibles.
+
+    **Errores.** Todos usan `application/problem+json`. Quien usa la API decide por `codigo`, nunca por
+    el texto. Los nombres `type`, `title`, `status` y `detail` son del estándar RFC 9457.
+
+    ## Web hoy, móvil después
+
+    Esta versión se usa desde la web. Para que una app móvil pueda usar la misma API:
+
+    - La dirección lleva la versión, `/v1`. Un cambio que rompa a quien ya la usa va en `/v2`.
+    - Dentro de `/v1` solo se agregan operaciones o campos nuevos. No se quitan, no se
+      renombran y no cambian de significado.
+    - Quien usa la API ignora los campos que no conoce.
+    - Ninguna respuesta depende de la pantalla: las reglas y los cálculos están en el servidor.
+    - La sesión se renueva sin pedir otro código y se puede cerrar desde el servidor.
+
+    Los avisos al celular y las fotos en varios tamaños se agregarán cuando exista la app.
+
+    ## Fuera de esta versión
+
+    Pagos, número de cuenta, chat, reportes, borrador con IA y verificación real de documentos.
 servers:
-  - url: http://localhost:8080
-    description: Backend local (cualquiera de las siete arquitecturas)
+  - url: http://localhost:{puerto}/v1
+    description: Backend local. Cada arquitectura usa su propio puerto
+    variables:
+      puerto:
+        default: '8081'
+        enum: ['8081', '8082', '8083', '8084']
+        description: Monolito, modular, hexagonal y microservicios, en ese orden
+security:
+  - sesion: []
+tags:
+  - name: Sistema
+    description: Estado del servicio y listas fijas
+  - name: Cuentas
+    description: Registro, ingreso, perfiles y horario
+  - name: Ofertas
+    description: Publicación de trabajos
+  - name: Emparejamiento
+    description: Qué trabajos caben, cuánta afinidad tienen y cuáles se guardan
+  - name: Postulaciones
+    description: Postular, decidir, trabajar y calificar
+
 paths:
   /salud:
     get:
-      summary: Estado del servicio
-      description: Permite comprobar que el backend está arriba y saber qué arquitectura responde.
-      operationId: consultarSalud
       tags: [Sistema]
+      operationId: consultarSalud
+      summary: Estado del servicio y arquitectura que responde
+      security: []
       responses:
         '200':
           description: El servicio responde
           content:
             application/json:
+              schema: { $ref: '#/components/schemas/Salud' }
+
+  /catalogos:
+    get:
+      tags: [Sistema]
+      operationId: consultarCatalogos
+      summary: Listas fijas que usan los formularios, la afinidad y la cercanía a casa
+      security: []
+      responses:
+        '200':
+          description: Catálogos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Catalogos' }
+
+  /cuentas:
+    post:
+      tags: [Cuentas]
+      operationId: crearCuenta
+      summary: Crear una cuenta y enviar el código al correo
+      description: Un estudiante solo puede registrarse con un correo que termine en `@uce.edu.ec`.
+      security: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { $ref: '#/components/schemas/CuentaNueva' }
+            encoding:
+              foto: { contentType: 'image/jpeg, image/png' }
+      responses:
+        '201':
+          description: Cuenta creada, falta verificar el correo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Cuenta' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '409': { $ref: '#/components/responses/CuentaExistente' }
+
+  /codigos:
+    post:
+      tags: [Cuentas]
+      operationId: pedirCodigo
+      summary: Enviar un código de ingreso
+      description: |
+        Responde igual exista o no la cuenta, para no revelar quién está registrado.
+        El código tiene 4 números, vence en 10 minutos y se anula después de 5 intentos fallidos.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PedidoDeCodigo' }
+      responses:
+        '202': { description: 'Si la cuenta existe, el código va en camino' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+
+  /sesiones:
+    post:
+      tags: [Cuentas]
+      operationId: iniciarSesion
+      summary: Entrar con el correo y el código
+      description: La primera vez también deja verificado el correo.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Ingreso' }
+      responses:
+        '201':
+          description: Sesión iniciada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Sesion' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/CodigoInvalido' }
+
+  /sesiones/renovacion:
+    post:
+      tags: [Cuentas]
+      operationId: renovarSesion
+      summary: Seguir dentro sin pedir otro código
+      description: |
+        Entrega un `token` y un `tokenDeRenovacion` nuevos. El de renovación dura 30 días y
+        sirve una sola vez. Si alguien intenta usar uno ya gastado, se cierra esa sesión.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Renovacion' }
+      responses:
+        '201':
+          description: Sesión renovada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Sesion' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/SinSesion' }
+
+  /sesiones/actual:
+    delete:
+      tags: [Cuentas]
+      operationId: cerrarSesion
+      summary: Salir de este dispositivo
+      description: |
+        Anula el `tokenDeRenovacion` de esta sesión. Las sesiones en otros dispositivos siguen
+        abiertas, y el `token` actual deja de servir cuando vence.
+      responses:
+        '204': { description: Sesión cerrada }
+        '401': { $ref: '#/components/responses/SinSesion' }
+
+  /estudiantes/yo:
+    get:
+      tags: [Cuentas]
+      operationId: verMiPerfilDeEstudiante
+      summary: Mi perfil de estudiante
+      responses:
+        '200': { $ref: '#/components/responses/Estudiante' }
+        '401': { $ref: '#/components/responses/SinSesion' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+    put:
+      tags: [Cuentas]
+      operationId: guardarMiPerfilDeEstudiante
+      summary: Guardar carrera, habilidades, sector, horario y juego de gustos
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EstudianteEditable' }
+      responses:
+        '200': { $ref: '#/components/responses/Estudiante' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/SinSesion' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+
+  /negocios/yo:
+    get:
+      tags: [Cuentas]
+      operationId: verMiNegocio
+      summary: Mi negocio
+      responses:
+        '200': { $ref: '#/components/responses/MiNegocio' }
+        '401': { $ref: '#/components/responses/SinSesion' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+    put:
+      tags: [Cuentas]
+      operationId: guardarMiNegocio
+      summary: Guardar los datos, las promesas y el estilo del negocio
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NegocioEditable' }
+      responses:
+        '200': { $ref: '#/components/responses/MiNegocio' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/SinSesion' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+
+  /negocios/{negocioId}:
+    parameters:
+      - { $ref: '#/components/parameters/negocioId' }
+    get:
+      tags: [Cuentas]
+      operationId: verNegocio
+      summary: Perfil público de un negocio
+      description: No incluye la dirección exacta.
+      responses:
+        '200':
+          description: Perfil público
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Negocio' }
+        '401': { $ref: '#/components/responses/SinSesion' }
+        '404': { $ref: '#/components/responses/NoExiste' }
+
+  /ofertas:
+    post:
+      tags: [Ofertas]
+      operationId: publicarOferta
+      summary: Publicar un trabajo
+      description: Toma el barrio del negocio. La foto se envía después, con su propia petición.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/OfertaNueva' }
+      responses:
+        '201':
+          description: Oferta publicada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Oferta' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/SinSesion' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '409': { $ref: '#/components/responses/PerfilIncompleto' }
+
+  /ofertas/mias:
+    get:
+      tags: [Ofertas]
+      operationId: listarMisOfertas
+      summary: Las ofertas de mi negocio, de la más nueva a la más antigua
+      parameters:
+        - { $ref: '#/components/parameters/pagina' }
+        - { $ref: '#/components/parameters/tamano' }
+      responses:
+        '200':
+          description: Página de ofertas
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeOfertas' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/SinSesion' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+
+  /ofertas/{ofertaId}:
+    parameters:
+      - { $ref: '#/components/parameters/ofertaId' }
+    get:
+      tags: [Ofertas]
+      operationId: verOferta
+      summary: Ver una oferta
+      responses:
+        '200':
+          description: Oferta
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Oferta' }
+        '401': { $ref: '#/components/responses/SinSesion' }
+        '404': { $ref: '#/components/responses/NoExiste' }
+
+  /ofertas/{ofertaId}/foto:
+    parameters:
+      - { $ref: '#/components/parameters/ofertaId' }
+    put:
+      tags: [Ofertas]
+      operationId: guardarFotoDeOferta
+      summary: Poner o cambiar la foto de mi oferta
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { $ref: '#/components/schemas/Foto' }
+            encoding:
+              foto: { contentType: 'image/jpeg, image/png' }
+      responses:
+        '200':
+          description: Oferta con su foto
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Oferta' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/SinSesion' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/NoExiste' }
+
+  /recomendaciones:
+    get:
+      tags: [Emparejamiento]
+      operationId: listarRecomendaciones
+      summary: Ofertas publicadas, con su choque y su afinidad
+      description: Los filtros se suman. No muestra ofertas cerradas.
+      parameters:
+        - name: texto
+          in: query
+          description: Busca en el título, el barrio y el negocio, sin distinguir mayúsculas ni tildes
+          schema: { type: string, maxLength: 80 }
+        - name: soloCaben
+          in: query
+          description: Quita las que chocan con mi semana
+          schema: { type: boolean, default: false }
+        - name: deMiCarrera
+          in: query
+          description: Deja las que piden al menos una habilidad de mi carrera
+          schema: { type: boolean, default: false }
+        - name: soloGuardadas
+          in: query
+          schema: { type: boolean, default: false }
+        - { $ref: '#/components/parameters/pagina' }
+        - { $ref: '#/components/parameters/tamano' }
+      responses:
+        '200':
+          description: Página de recomendaciones
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeRecomendaciones' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/SinSesion' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '409': { $ref: '#/components/responses/PerfilIncompleto' }
+
+  /recomendaciones/{ofertaId}:
+    parameters:
+      - { $ref: '#/components/parameters/ofertaId' }
+    get:
+      tags: [Emparejamiento]
+      operationId: verRecomendacion
+      summary: Una oferta con su choque y su afinidad explicada
+      responses:
+        '200':
+          description: Recomendación
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Recomendacion' }
+        '401': { $ref: '#/components/responses/SinSesion' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/NoExiste' }
+        '409': { $ref: '#/components/responses/PerfilIncompleto' }
+
+  /guardados/{ofertaId}:
+    parameters:
+      - { $ref: '#/components/parameters/ofertaId' }
+    put:
+      tags: [Emparejamiento]
+      operationId: guardarOferta
+      summary: Guardar una oferta. Repetirlo no cambia nada
+      responses:
+        '204': { description: Guardada }
+        '401': { $ref: '#/components/responses/SinSesion' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/NoExiste' }
+    delete:
+      tags: [Emparejamiento]
+      operationId: quitarGuardada
+      summary: Quitar una oferta de guardados. Repetirlo no cambia nada
+      responses:
+        '204': { description: Ya no está guardada }
+        '401': { $ref: '#/components/responses/SinSesion' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+
+  /postulaciones:
+    post:
+      tags: [Postulaciones]
+      operationId: postular
+      summary: Postular a una oferta
+      description: La afinidad se calcula en este momento y queda guardada en la postulación.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PostulacionNueva' }
+      responses:
+        '201':
+          description: Postulación enviada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PostulacionEnviada' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/SinSesion' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/NoExiste' }
+        '409': { $ref: '#/components/responses/NoSePuedePostular' }
+
+  /postulaciones/enviadas:
+    get:
+      tags: [Postulaciones]
+      operationId: listarPostulacionesEnviadas
+      summary: Mis postulaciones como estudiante, de la más nueva a la más antigua
+      parameters:
+        - name: estado
+          in: query
+          schema: { $ref: '#/components/schemas/EstadoDePostulacion' }
+      responses:
+        '200':
+          description: Postulaciones enviadas
+          content:
+            application/json:
               schema:
-                $ref: '#/components/schemas/Salud'
+                type: array
+                items: { $ref: '#/components/schemas/PostulacionEnviada' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/SinSesion' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+
+  /postulaciones/recibidas:
+    get:
+      tags: [Postulaciones]
+      operationId: listarPostulacionesRecibidas
+      summary: Quiénes postularon a mi oferta, de mayor a menor afinidad
+      parameters:
+        - name: ofertaId
+          in: query
+          required: true
+          schema: { type: integer, format: int64, minimum: 1 }
+      responses:
+        '200':
+          description: Postulaciones recibidas
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PostulacionRecibida' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/SinSesion' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/NoExiste' }
+
+  /postulaciones/{postulacionId}/estado:
+    parameters:
+      - name: postulacionId
+        in: path
+        required: true
+        schema: { type: integer, format: int64, minimum: 1 }
+    put:
+      tags: [Postulaciones]
+      operationId: decidirPostulacion
+      summary: Aceptar, rechazar o cambiar de elección
+      description: |
+        - `ACEPTADA`: vuelve a revisar el horario, crea el trabajo y cierra la oferta.
+        - `RECHAZADA`: solo desde `ENVIADA`.
+        - `ENVIADA`: deshace la decisión. Si estaba aceptada, borra el trabajo y reabre la
+          oferta, siempre que el trabajo no haya empezado.
+
+        Crear el trabajo y cerrar la oferta ocurren juntos o no ocurren.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Decision' }
+      responses:
+        '200':
+          description: Postulación actualizada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PostulacionRecibida' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/SinSesion' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/NoExiste' }
+        '409': { $ref: '#/components/responses/NoSePuedeDecidir' }
+
+  /trabajos:
+    get:
+      tags: [Postulaciones]
+      operationId: listarTrabajos
+      summary: Mis trabajos, como estudiante o como empleador
+      description: Sirve para Aceptados, Historial y Mi equipo. Va del más nuevo al más antiguo.
+      parameters:
+        - name: estado
+          in: query
+          schema: { $ref: '#/components/schemas/EstadoDeTrabajo' }
+      responses:
+        '200':
+          description: Trabajos
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Trabajo' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/SinSesion' }
+
+  /trabajos/{trabajoId}/estado:
+    parameters:
+      - { $ref: '#/components/parameters/trabajoId' }
+    put:
+      tags: [Postulaciones]
+      operationId: avanzarTrabajo
+      summary: El empleador marca que el trabajo empezó o terminó
+      description: |
+        Solo avanza: `POR_EMPEZAR`, `EN_CURSO`, `TERMINADO`. Un trabajo de un solo día pasa
+        directo de `POR_EMPEZAR` a `TERMINADO`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AvanceDeTrabajo' }
+      responses:
+        '200':
+          description: Trabajo actualizado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Trabajo' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/SinSesion' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/NoExiste' }
+        '409': { $ref: '#/components/responses/CambioNoPermitido' }
+
+  /trabajos/{trabajoId}/calificaciones:
+    parameters:
+      - { $ref: '#/components/parameters/trabajoId' }
+    get:
+      tags: [Postulaciones]
+      operationId: verCalificacionesDelTrabajo
+      summary: Las notas de los dos lados, por periodo
+      responses:
+        '200':
+          description: Notas por periodo, del más nuevo al más antiguo
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PeriodoCalificado' }
+        '401': { $ref: '#/components/responses/SinSesion' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/NoExiste' }
+    post:
+      tags: [Postulaciones]
+      operationId: calificar
+      summary: Calificar a la otra persona en el periodo actual
+      description: El servidor sabe quién califica por la sesión y pone el periodo con su reloj.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CalificacionNueva' }
+      responses:
+        '201':
+          description: Nota guardada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PeriodoCalificado' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/SinSesion' }
+        '403': { $ref: '#/components/responses/SinPermiso' }
+        '404': { $ref: '#/components/responses/NoExiste' }
+        '409': { $ref: '#/components/responses/NoSePuedeCalificar' }
+
+  /calificaciones:
+    get:
+      tags: [Postulaciones]
+      operationId: listarCalificacionesRecibidas
+      summary: Notas visibles que recibió una cuenta
+      parameters:
+        - name: cuentaId
+          in: query
+          required: true
+          schema: { type: integer, format: int64, minimum: 1 }
+      responses:
+        '200':
+          description: Notas, de la más nueva a la más antigua
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Calificacion' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/SinSesion' }
+        '404': { $ref: '#/components/responses/NoExiste' }
+
 components:
+  securitySchemes:
+    sesion: { type: http, scheme: bearer, bearerFormat: JWT }
+
+  parameters:
+    negocioId:
+      name: negocioId
+      in: path
+      required: true
+      schema: { type: integer, format: int64, minimum: 1 }
+    ofertaId:
+      name: ofertaId
+      in: path
+      required: true
+      schema: { type: integer, format: int64, minimum: 1 }
+    trabajoId:
+      name: trabajoId
+      in: path
+      required: true
+      schema: { type: integer, format: int64, minimum: 1 }
+    pagina:
+      name: pagina
+      in: query
+      description: Empieza en 0
+      schema: { type: integer, minimum: 0, default: 0 }
+    tamano:
+      name: tamano
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+
+  responses:
+    Estudiante:
+      description: Perfil de estudiante
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Estudiante' }
+    MiNegocio:
+      description: Mi negocio, con la dirección
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/MiNegocio' }
+    DatosInvalidos:
+      description: Falta un dato o no cumple su regla
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example:
+            type: about:blank
+            title: Datos inválidos
+            status: 400
+            detail: Revisa los campos marcados.
+            codigo: DATOS_INVALIDOS
+            campos: [{ campo: correo, mensaje: Usa tu correo @uce.edu.ec }]
+    SinSesion:
+      description: Falta la sesión, venció o no es válida
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { type: about:blank, title: Sin sesión, status: 401, detail: Inicia sesión para continuar., codigo: SIN_SESION }
+    CodigoInvalido:
+      description: El código no coincide, venció o se anuló
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { type: about:blank, title: Código inválido, status: 401, detail: Pide un código nuevo e inténtalo otra vez., codigo: CODIGO_INVALIDO }
+    SinPermiso:
+      description: La cuenta no tiene ese rol o el recurso es de otra persona
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { type: about:blank, title: Sin permiso, status: 403, detail: Esta acción no te corresponde., codigo: SIN_PERMISO }
+    NoExiste:
+      description: No se encontró
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { type: about:blank, title: No existe, status: 404, detail: No encontramos lo que buscas., codigo: NO_EXISTE }
+    CuentaExistente:
+      description: Ese correo ya tiene una cuenta
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { type: about:blank, title: Cuenta existente, status: 409, detail: Ese correo ya está registrado., codigo: CUENTA_EXISTENTE }
+    PerfilIncompleto:
+      description: Primero hay que completar el perfil
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { type: about:blank, title: Perfil incompleto, status: 409, detail: Completa tu perfil para seguir., codigo: PERFIL_INCOMPLETO }
+    NoSePuedePostular:
+      description: "`CHOCA_CON_HORARIO`, `YA_POSTULASTE`, `OFERTA_CERRADA` o `PERFIL_INCOMPLETO`"
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { type: about:blank, title: Choca con tu horario, status: 409, detail: Choca con Programación Web., codigo: CHOCA_CON_HORARIO }
+    NoSePuedeDecidir:
+      description: "`CHOCA_CON_HORARIO`, `OFERTA_CERRADA` o `CAMBIO_NO_PERMITIDO`"
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { type: about:blank, title: Oferta cerrada, status: 409, detail: Ya elegiste a otra persona., codigo: OFERTA_CERRADA }
+    CambioNoPermitido:
+      description: El trabajo no puede pasar a ese estado
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { type: about:blank, title: Cambio no permitido, status: 409, detail: Un trabajo terminado no se puede reabrir., codigo: CAMBIO_NO_PERMITIDO }
+    NoSePuedeCalificar:
+      description: "`TRABAJO_SIN_EMPEZAR` o `YA_CALIFICASTE`"
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { type: about:blank, title: Ya calificaste, status: 409, detail: Ya enviaste tu nota de este periodo., codigo: YA_CALIFICASTE }
+
   schemas:
+    # Piezas comunes
+    Id: { type: integer, format: int64, minimum: 1, examples: [18] }
+    Hora:
+      type: string
+      description: En punto o y media
+      pattern: '^([01]\d|2[0-3]):(00|30)$'
+      examples: ['14:00']
+    Dia: { type: string, enum: [LUNES, MARTES, MIERCOLES, JUEVES, VIERNES, SABADO, DOMINGO] }
+    Rol: { type: string, enum: [ESTUDIANTE, EMPLEADOR] }
+    Gusto: { type: string, enum: [ARREGLAR, ENSENAR, CREAR, ORGANIZAR, ATENDER] }
+    Estilo:
+      type: string
+      description: Cómo es trabajar en el negocio. Sale del juego, una opción por ronda
+      enum: [EXPLICA_AL_INICIO, DEJA_DESCUBRIR, CON_MOVIMIENTO, TRANQUILO, BUSCA_EXPERIENCIA, ENSENA_DESDE_CERO, HORARIO_CONVERSABLE, HORARIO_FIJO, EN_EQUIPO, A_TU_RITMO]
+    Promesa: { type: string, enum: [FALTAR_EN_EXAMENES, DA_ALMUERZO, PAGA_EL_MISMO_DIA] }
+    Categoria:
+      type: string
+      enum: [SOPORTE_TECNICO, PAGINAS_WEB, ENSENANZA, DATOS, FOTO_Y_REDES, BIBLIOTECA, INVENTARIO, AUDIO, ATENCION_AL_PUBLICO]
+    Nota:
+      type: object
+      description: Promedio con un decimal. Es null si todavía no tiene notas visibles
+      required: [promedio, cantidad]
+      properties:
+        promedio: { type: [number, 'null'], minimum: 1, maximum: 5, examples: [4.8] }
+        cantidad: { type: integer, minimum: 0, examples: [6] }
+    Error:
+      type: object
+      required: [type, title, status, detail, codigo]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        codigo:
+          type: string
+          enum: [DATOS_INVALIDOS, SIN_SESION, CODIGO_INVALIDO, SIN_PERMISO, NO_EXISTE, CUENTA_EXISTENTE, PERFIL_INCOMPLETO, CHOCA_CON_HORARIO, YA_POSTULASTE, OFERTA_CERRADA, CAMBIO_NO_PERMITIDO, TRABAJO_SIN_EMPEZAR, YA_CALIFICASTE]
+        campos:
+          type: array
+          description: Solo en DATOS_INVALIDOS
+          items:
+            type: object
+            required: [campo, mensaje]
+            properties:
+              campo: { type: string }
+              mensaje: { type: string }
+    Pagina:
+      type: object
+      required: [pagina, tamano, total]
+      properties:
+        pagina: { type: integer, minimum: 0 }
+        tamano: { type: integer, minimum: 1 }
+        total: { type: integer, minimum: 0, description: Resultados en todas las páginas }
+
+    # Sistema
     Salud:
       type: object
       required: [estado, arquitectura]
       properties:
-        estado:
+        estado: { type: string, enum: [ARRIBA] }
+        arquitectura: { type: string, enum: [monolitica, monolito-modular, hexagonal, microservicios] }
+    Catalogos:
+      type: object
+      required: [carreras, categorias, barrios, tiposDeNegocio, gustos]
+      properties:
+        carreras:
+          type: array
+          items:
+            type: object
+            required: [nombre, habilidades]
+            properties:
+              nombre: { type: string, examples: [Sistemas de Información] }
+              habilidades: { type: array, items: { type: string }, examples: [[Computadoras, Páginas web, Excel]] }
+        categorias:
+          type: array
+          items:
+            type: object
+            required: [codigo, nombre, gusto]
+            properties:
+              codigo: { $ref: '#/components/schemas/Categoria' }
+              nombre: { type: string, examples: [Soporte técnico] }
+              gusto: { $ref: '#/components/schemas/Gusto' }
+        barrios:
+          type: array
+          items:
+            type: object
+            required: [nombre, latitud, longitud, kmDesdeUce]
+            properties:
+              nombre: { type: string, examples: [La Floresta] }
+              latitud: { type: number, minimum: -90, maximum: 90, description: Centro aproximado del barrio }
+              longitud: { type: number, minimum: -180, maximum: 180 }
+              kmDesdeUce: { type: number, minimum: 0, examples: [3.1] }
+        tiposDeNegocio: { type: array, items: { type: string }, examples: [[Librería, Cafetería]] }
+        gustos:
+          type: array
+          items:
+            type: object
+            required: [codigo, aparicionesEnElJuego]
+            properties:
+              codigo: { $ref: '#/components/schemas/Gusto' }
+              aparicionesEnElJuego: { type: integer, minimum: 1, examples: [3] }
+
+    # Cuentas
+    CuentaNueva:
+      type: object
+      required: [rol, nombre, correo, aceptaTerminos, foto]
+      properties:
+        rol: { $ref: '#/components/schemas/Rol' }
+        nombre: { type: string, minLength: 2, maxLength: 80, description: Nombre y apellido de la persona }
+        correo: { type: string, format: email, maxLength: 120 }
+        aceptaTerminos: { type: boolean, const: true }
+        foto: { type: string, format: binary, description: JPG o PNG de hasta 5 MB }
+    Foto:
+      type: object
+      required: [foto]
+      properties:
+        foto: { type: string, format: binary, description: JPG o PNG de hasta 5 MB }
+    Cuenta:
+      type: object
+      required: [id, rol, nombre, correo, correoVerificado]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        rol: { $ref: '#/components/schemas/Rol' }
+        nombre: { type: string }
+        correo: { type: string, format: email }
+        correoVerificado: { type: boolean }
+    PedidoDeCodigo:
+      type: object
+      required: [correo]
+      properties:
+        correo: { type: string, format: email }
+    Ingreso:
+      type: object
+      required: [correo, codigo]
+      properties:
+        correo: { type: string, format: email }
+        codigo: { type: string, pattern: '^\d{4}$' }
+    Sesion:
+      type: object
+      required: [token, venceEn, tokenDeRenovacion, cuenta, perfilCompleto]
+      properties:
+        token: { type: string }
+        venceEn: { type: string, format: date-time, description: 'Cuándo vence `token`: una hora después de crearlo' }
+        tokenDeRenovacion: { type: string, description: Se guarda en un lugar seguro del dispositivo }
+        cuenta: { $ref: '#/components/schemas/Cuenta' }
+        perfilCompleto: { type: boolean, description: 'Si es falso, la web abre la creación de perfil' }
+    Renovacion:
+      type: object
+      required: [tokenDeRenovacion]
+      properties:
+        tokenDeRenovacion: { type: string, minLength: 1 }
+    Clase:
+      type: object
+      description: "`desde` es menor que `hasta`, y las clases de un estudiante no se cruzan entre sí"
+      required: [dia, desde, hasta]
+      properties:
+        dia: { $ref: '#/components/schemas/Dia' }
+        desde: { $ref: '#/components/schemas/Hora' }
+        hasta: { $ref: '#/components/schemas/Hora' }
+        materia: { type: string, maxLength: 60, examples: [Programación Web] }
+    EstudianteEditable:
+      type: object
+      required: [carrera, semestre, fechaNacimiento, habilidades, clases, elecciones]
+      properties:
+        carrera: { type: string, description: Una de las carreras del catálogo }
+        semestre: { type: integer, minimum: 1, maximum: 10 }
+        fechaNacimiento: { type: string, format: date, description: No puede ser una fecha futura }
+        habilidades:
+          type: array
+          minItems: 2
+          maxItems: 15
+          uniqueItems: true
+          items: { type: string, minLength: 2, maxLength: 24 }
+        sector:
+          type: [string, 'null']
+          description: Dónde vive, con un barrio del catálogo. Es opcional y privado. Si no se envía, queda en null
+          examples: [La Floresta]
+        clases: { type: array, maxItems: 40, items: { $ref: '#/components/schemas/Clase' } }
+        elecciones:
+          type: array
+          description: El gusto elegido en cada una de las seis rondas del juego
+          minItems: 6
+          maxItems: 6
+          items: { $ref: '#/components/schemas/Gusto' }
+    Estudiante:
+      allOf:
+        - { $ref: '#/components/schemas/Cuenta' }
+        - type: object
+          required: [fotoUrl, perfil, nota]
+          properties:
+            fotoUrl: { type: string, format: uri-reference }
+            perfil:
+              description: Es null hasta que complete su perfil
+              oneOf:
+                - { $ref: '#/components/schemas/EstudianteEditable' }
+                - { type: 'null' }
+            nota: { $ref: '#/components/schemas/Nota' }
+    DatosDelNegocio:
+      type: object
+      required: [nombreNegocio, tipo, barrio, buscaAyudaEn, estilos, promesas]
+      properties:
+        nombreNegocio: { type: string, minLength: 2, maxLength: 80, examples: [Librería El Portal] }
+        tipo: { type: string, description: Uno de los tipos del catálogo }
+        barrio: { type: string, description: Uno de los barrios de Quito que están en el catálogo }
+        buscaAyudaEn: { type: array, minItems: 1, maxItems: 15, uniqueItems: true, items: { type: string, maxLength: 24 } }
+        estilos: { type: array, minItems: 5, maxItems: 5, uniqueItems: true, items: { $ref: '#/components/schemas/Estilo' } }
+        promesas: { type: array, uniqueItems: true, items: { $ref: '#/components/schemas/Promesa' } }
+    NegocioEditable:
+      allOf:
+        - { $ref: '#/components/schemas/DatosDelNegocio' }
+        - type: object
+          required: [direccion]
+          properties:
+            direccion: { type: string, minLength: 5, maxLength: 160, description: Dirección del local en Quito. No aparece en el perfil público }
+            pideRevisionDe:
+              type: array
+              description: En esta versión la revisión es simulada y no se sube ningún documento
+              uniqueItems: true
+              items: { type: string, enum: [IDENTIDAD, DIRECCION] }
+    Seguridad:
+      type: object
+      required: [correoVerificado, identidad, direccion]
+      properties:
+        correoVerificado: { type: boolean }
+        identidad: { $ref: '#/components/schemas/EstadoDeRevision' }
+        direccion: { $ref: '#/components/schemas/EstadoDeRevision' }
+    EstadoDeRevision: { type: string, enum: [NO_PEDIDA, EN_REVISION, REVISADA] }
+    Negocio:
+      allOf:
+        - { $ref: '#/components/schemas/DatosDelNegocio' }
+        - type: object
+          required: [id, responsable, fotoUrl, desde, estudiantesQueTrabajaron, seguridad, nota]
+          properties:
+            id: { $ref: '#/components/schemas/Id' }
+            responsable: { type: string, examples: [Raúl] }
+            fotoUrl: { type: string, format: uri-reference }
+            desde: { type: string, format: date, description: Cuándo creó su cuenta }
+            estudiantesQueTrabajaron: { type: integer, minimum: 0 }
+            seguridad: { $ref: '#/components/schemas/Seguridad' }
+            nota: { $ref: '#/components/schemas/Nota' }
+    MiNegocio:
+      allOf:
+        - { $ref: '#/components/schemas/Cuenta' }
+        - type: object
+          required: [negocio, direccion]
+          properties:
+            negocio:
+              description: Es null hasta que complete su perfil
+              oneOf:
+                - { $ref: '#/components/schemas/Negocio' }
+                - { type: 'null' }
+            direccion: { type: [string, 'null'] }
+
+    # Ofertas
+    TurnoSemanal:
+      type: object
+      required: [tipo, dia, desde, hasta]
+      properties:
+        tipo: { type: string, const: SEMANAL }
+        dia: { $ref: '#/components/schemas/Dia' }
+        desde: { $ref: '#/components/schemas/Hora' }
+        hasta: { $ref: '#/components/schemas/Hora' }
+    TurnoUnico:
+      type: object
+      required: [tipo, fecha, desde, hasta]
+      properties:
+        tipo: { type: string, const: UNICO }
+        fecha: { type: string, format: date, description: No puede ser una fecha pasada }
+        desde: { $ref: '#/components/schemas/Hora' }
+        hasta: { $ref: '#/components/schemas/Hora' }
+    Turno:
+      description: "`desde` es menor que `hasta`"
+      oneOf:
+        - { $ref: '#/components/schemas/TurnoSemanal' }
+        - { $ref: '#/components/schemas/TurnoUnico' }
+      discriminator:
+        propertyName: tipo
+        mapping:
+          SEMANAL: '#/components/schemas/TurnoSemanal'
+          UNICO: '#/components/schemas/TurnoUnico'
+    OfertaNueva:
+      type: object
+      required: [titulo, descripcion, categoria, habilidades, turno, pagoPorDia, formaDePago]
+      properties:
+        titulo: { type: string, minLength: 5, maxLength: 80, examples: [Soporte técnico en una librería] }
+        descripcion: { type: string, minLength: 10, maxLength: 500 }
+        tareas: { type: array, maxItems: 6, items: { type: string, maxLength: 120 } }
+        categoria: { $ref: '#/components/schemas/Categoria' }
+        habilidades: { type: array, minItems: 1, maxItems: 5, uniqueItems: true, items: { type: string, maxLength: 24 } }
+        turno: { $ref: '#/components/schemas/Turno' }
+        pagoPorDia: { type: number, minimum: 1, maximum: 500, description: 'Dólares, hasta dos decimales', examples: [15] }
+        formaDePago: { type: string, enum: [TRANSFERENCIA, EFECTIVO] }
+    Oferta:
+      allOf:
+        - { $ref: '#/components/schemas/OfertaNueva' }
+        - type: object
+          required: [id, estado, negocioId, nombreNegocio, barrio, fotoUrl, pagoMensualEstimado, publicadaEn]
+          properties:
+            id: { $ref: '#/components/schemas/Id' }
+            estado: { type: string, enum: [PUBLICADA, CERRADA] }
+            negocioId: { $ref: '#/components/schemas/Id' }
+            nombreNegocio: { type: string }
+            barrio: { type: string }
+            fotoUrl: { type: [string, 'null'], format: uri-reference, description: 'Si es null, la web usa el dibujo de la categoría' }
+            pagoMensualEstimado: { type: [number, 'null'], description: 'pagoPorDia × 4 si es semanal, null si es de un solo día' }
+            publicadaEn: { type: string, format: date-time }
+    PaginaDeOfertas:
+      allOf:
+        - { $ref: '#/components/schemas/Pagina' }
+        - type: object
+          required: [elementos]
+          properties:
+            elementos: { type: array, items: { $ref: '#/components/schemas/Oferta' } }
+
+    # Emparejamiento
+    Afinidad:
+      type: object
+      required: [total, habilidades, experiencia, cercania, gustos]
+      properties:
+        total: { type: integer, minimum: 0, maximum: 100 }
+        habilidades: { type: integer, minimum: 12, maximum: 40 }
+        experiencia: { type: integer, minimum: 12, maximum: 25 }
+        cercania: { type: integer, minimum: 6, maximum: 20 }
+        gustos: { type: integer, minimum: 4, maximum: 15 }
+    Choque:
+      type: object
+      required: [tipo, con]
+      properties:
+        tipo: { type: string, enum: [CLASE, TRABAJO] }
+        con: { type: string, description: 'Materia o título del trabajo. Si la clase no tiene materia, dice «tu clase»', examples: [Programación Web] }
+    Recomendacion:
+      type: object
+      required: [oferta, choque, afinidad, cercaDeTuCasa, guardada]
+      properties:
+        oferta: { $ref: '#/components/schemas/Oferta' }
+        choque:
+          description: Es null si cabe en su semana. Si hay varios, va el que empieza primero
+          oneOf:
+            - { $ref: '#/components/schemas/Choque' }
+            - { type: 'null' }
+        afinidad: { $ref: '#/components/schemas/Afinidad' }
+        cercaDeTuCasa: { type: boolean, description: Es falso si queda lejos o si no indicó su sector }
+        guardada: { type: boolean }
+    PaginaDeRecomendaciones:
+      allOf:
+        - { $ref: '#/components/schemas/Pagina' }
+        - type: object
+          required: [elementos]
+          properties:
+            elementos: { type: array, items: { $ref: '#/components/schemas/Recomendacion' } }
+
+    # Postulaciones
+    EstadoDePostulacion: { type: string, enum: [ENVIADA, ACEPTADA, RECHAZADA] }
+    EstadoDeTrabajo: { type: string, enum: [POR_EMPEZAR, EN_CURSO, TERMINADO] }
+    PostulacionNueva:
+      type: object
+      required: [ofertaId]
+      properties:
+        ofertaId: { $ref: '#/components/schemas/Id' }
+    Postulacion:
+      type: object
+      required: [id, ofertaId, estado, afinidad, enviadaEn]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        ofertaId: { $ref: '#/components/schemas/Id' }
+        estado: { $ref: '#/components/schemas/EstadoDePostulacion' }
+        afinidad: { $ref: '#/components/schemas/Afinidad' }
+        enviadaEn: { type: string, format: date-time }
+    PostulacionEnviada:
+      allOf:
+        - { $ref: '#/components/schemas/Postulacion' }
+        - type: object
+          required: [oferta]
+          properties:
+            oferta: { $ref: '#/components/schemas/Oferta' }
+    PostulacionRecibida:
+      allOf:
+        - { $ref: '#/components/schemas/Postulacion' }
+        - type: object
+          required: [postulante]
+          properties:
+            postulante: { $ref: '#/components/schemas/Postulante' }
+    Postulante:
+      type: object
+      description: Lo que ve el empleador. No incluye correo, sector, horario ni fecha de nacimiento
+      required: [id, nombre, carrera, semestre, fotoUrl, habilidades, nota, historial]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        nombre: { type: string }
+        carrera: { type: string }
+        semestre: { type: integer }
+        fotoUrl: { type: string, format: uri-reference }
+        habilidades: { type: array, items: { type: string } }
+        nota: { $ref: '#/components/schemas/Nota' }
+        historial:
+          type: array
+          description: Trabajos terminados. La nota es null si aún no es visible
+          items:
+            type: object
+            required: [titulo, nota]
+            properties:
+              titulo: { type: string }
+              nota: { type: [number, 'null'], minimum: 1, maximum: 5 }
+    Decision:
+      type: object
+      required: [estado]
+      properties:
+        estado: { $ref: '#/components/schemas/EstadoDePostulacion' }
+    AvanceDeTrabajo:
+      type: object
+      required: [estado]
+      properties:
+        estado: { type: string, enum: [EN_CURSO, TERMINADO] }
+    Trabajo:
+      type: object
+      required: [id, estado, oferta, estudiante, direccion, puedoCalificar]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        estado: { $ref: '#/components/schemas/EstadoDeTrabajo' }
+        oferta: { $ref: '#/components/schemas/Oferta' }
+        estudiante:
+          type: object
+          required: [id, nombre, fotoUrl]
+          properties:
+            id: { $ref: '#/components/schemas/Id' }
+            nombre: { type: string }
+            fotoUrl: { type: string, format: uri-reference }
+        direccion: { type: string, description: 'Dirección exacta, que solo aparece desde que lo aceptan' }
+        puedoCalificar: { type: boolean, description: Si me falta calificar el periodo actual }
+    CalificacionNueva:
+      type: object
+      required: [nota]
+      properties:
+        nota: { type: integer, minimum: 1, maximum: 5 }
+        etiquetas:
+          type: array
+          description: Las cuatro primeras las usa el estudiante y las cuatro últimas el empleador
+          uniqueItems: true
+          maxItems: 4
+          items:
+            type: string
+            enum: [RESPETO_MIS_CLASES, PAGO_A_TIEMPO, EXPLICO_BIEN, BUEN_AMBIENTE, FUE_PUNTUAL, APRENDE_RAPIDO, RESUELVE_SOLO, TRATA_BIEN]
+        comentario: { type: string, maxLength: 300 }
+    Calificacion:
+      allOf:
+        - { $ref: '#/components/schemas/CalificacionNueva' }
+        - type: object
+          required: [autor, tituloDelTrabajo, enviadaEn]
+          properties:
+            autor: { type: string, description: 'Nombre del negocio, o nombre y carrera del estudiante' }
+            tituloDelTrabajo: { type: string }
+            enviadaEn: { type: string, format: date-time }
+    PeriodoCalificado:
+      type: object
+      required: [periodo, mia, delOtro, visible]
+      properties:
+        periodo:
           type: string
-          enum: [ARRIBA]
-        arquitectura:
-          type: string
-          description: Arquitectura que atendió la petición
-          examples: [monolitica, hexagonal, microservicios]
+          description: Año y mes. En un trabajo de un solo día es el mes en que se hizo
+          pattern: '^\d{4}-(0[1-9]|1[0-2])$'
+          examples: ['2027-01']
+        mia:
+          oneOf:
+            - { $ref: '#/components/schemas/Calificacion' }
+            - { type: 'null' }
+        delOtro:
+          description: Es null mientras `visible` sea falso, aunque el otro ya haya calificado
+          oneOf:
+            - { $ref: '#/components/schemas/Calificacion' }
+            - { type: 'null' }
+        visible: { type: boolean, description: Verdadero cuando ambos calificaron }
