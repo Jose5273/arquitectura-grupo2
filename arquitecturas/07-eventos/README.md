@@ -6,7 +6,7 @@
 
 ## La idea
 
-Los componentes se comunican publicando y escuchando **eventos de dominio** (`OfertaPublicada`, `OfertaMarcadaComoSospechosa`) a través de un broker de mensajes, en lugar de llamarse directamente.
+Los componentes se comunican publicando y escuchando **eventos de dominio** (`OfertaPublicada`, `PostulacionAceptada`) a través de un broker de mensajes, en lugar de llamarse directamente.
 
 ## Reglas que debe cumplir
 

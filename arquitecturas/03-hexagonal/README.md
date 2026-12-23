@@ -6,7 +6,7 @@
 
 ## La idea
 
-El dominio queda en el centro y no depende de nada externo. Se comunica con el mundo a través de **puertos** (interfaces) que implementan **adaptadores**: web, base de datos, scraping, mensajería.
+El dominio queda en el centro y no depende de nada externo. Se comunica con el mundo a través de **puertos** (interfaces) que implementan **adaptadores**: web, base de datos, correo, almacenamiento de fotos.
 
 ## Reglas que debe cumplir
 
@@ -23,7 +23,7 @@ El dominio queda en el centro y no depende de nada externo. Se comunica con el m
 
 ## Diagrama de bajo nivel
 
-Pendiente (fase 1). Va en esta carpeta como `diagrama-bajo-nivel.md`.
+Está en [diagrama-bajo-nivel.md](diagrama-bajo-nivel.md).
 
 ## Definición de sincronizada
 

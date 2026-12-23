@@ -14,11 +14,20 @@ En la demo, un selector permite cambiar de arquitectura en vivo.
 
 ## Pantallas de la versión 1
 
-- Registro e inicio de sesión.
-- Perfil del estudiante: horario de clases y zona.
-- Lista de ofertas compatibles con el horario, ordenadas por cercanía.
-- Detalle de la oferta y contacto con el publicador.
-- Publicación de ofertas para negocios.
+**Para todos:** ingreso con código, creación de cuenta y creación de perfil.
+
+**Estudiante**
+
+- Inicio con sus trabajos y su calendario.
+- Trabajos disponibles, con choque de horario y afinidad.
+- Detalle de la propuesta y perfil del negocio.
+- Aceptados, historial, calificaciones y perfil.
+
+**Empleador**
+
+- Inicio con sus ofertas y publicación de trabajos.
+- Postulantes, equipo y calificaciones.
+- Perfil del negocio.
 
 ## Estado
 

@@ -6,7 +6,7 @@
 
 ## La idea
 
-Un solo despliegue, pero dividido por dentro en módulos que siguen los contextos delimitados del dominio (Ofertas, Estudiantes, Emparejamiento, Confianza…). Cada módulo expone una interfaz pública y esconde el resto.
+Un solo despliegue, pero dividido por dentro en módulos que siguen los contextos delimitados del dominio (Cuentas, Ofertas, Emparejamiento y Postulaciones). Cada módulo expone una interfaz pública y esconde el resto.
 
 ## Reglas que debe cumplir
 
@@ -22,7 +22,7 @@ Un solo despliegue, pero dividido por dentro en módulos que siguen los contexto
 
 ## Diagrama de bajo nivel
 
-Pendiente (fase 1). Va en esta carpeta como `diagrama-bajo-nivel.md`.
+Está en [diagrama-bajo-nivel.md](diagrama-bajo-nivel.md).
 
 ## Definición de sincronizada
 

@@ -22,7 +22,7 @@ Toda la aplicación es un solo proyecto que se despliega como una sola unidad: c
 
 ## Diagrama de bajo nivel
 
-Pendiente (fase 1). Va en esta carpeta como `diagrama-bajo-nivel.md`.
+Está en [diagrama-bajo-nivel.md](diagrama-bajo-nivel.md).
 
 ## Definición de sincronizada
 

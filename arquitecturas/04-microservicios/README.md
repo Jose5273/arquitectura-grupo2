@@ -23,7 +23,7 @@ Cada contexto delimitado es un servicio independiente, con su propia base de dat
 
 ## Diagrama de bajo nivel
 
-Pendiente (fase 1). Va en esta carpeta como `diagrama-bajo-nivel.md`.
+Está en [diagrama-bajo-nivel.md](diagrama-bajo-nivel.md).
 
 ## Definición de sincronizada
 

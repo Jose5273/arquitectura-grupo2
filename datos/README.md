@@ -1,22 +1,20 @@
 # Datos
 
-Aquí vive el flujo de datos del proyecto, organizado en las cinco etapas que vimos en clase.
+Aquí viven los datos de ejemplo del proyecto. Todas las arquitecturas cargan los mismos, para que las pruebas y la comparación sean justas.
 
-| Etapa | Qué hace en Camello | Herramientas propuestas |
-| --- | --- | --- |
-| **1. Recolección** | Trae ofertas de fuentes públicas no oficiales | Scrapy, Playwright; la API oficial cuando exista |
-| **2. Enriquecimiento** | Convierte el texto de cada oferta en embeddings y perfila al estudiante con el Big Five | Modelo de embeddings, Gemini |
-| **3. Almacenamiento** | Guarda los datos y el texto para buscarlo rápido | PostgreSQL, Elasticsearch |
-| **4. Tratamiento** | Detecta publicadores o datos falsos | Ley de Benford y prueba de chi cuadrado |
-| **5. Presentación** | Muestra al estudiante solo ofertas confiables y compatibles | La [web](../web/) |
+| Conjunto | Contenido propuesto |
+| --- | --- |
+| Catálogos | Carreras, habilidades, categorías, barrios, tipos de negocio y gustos |
+| Negocios | 4 negocios con su perfil completo |
+| Ofertas | 20 trabajos, semanales y de un solo día |
+| Estudiantes | Perfiles con horarios distintos, para probar los que caben y los que chocan |
 
-## Reglas para la recolección
+## Reglas
 
-- Solo fuentes **públicas**: nada que exija iniciar sesión.
-- Se respeta el `robots.txt` y los términos de uso de cada sitio.
-- Se guarda la fuente y la fecha de cada oferta recolectada.
-- No se guardan datos personales que no sean necesarios.
+- Las personas, los negocios y los correos son inventados.
+- Los datos cumplen el [contrato](../compartido/contrato/openapi.yaml).
+- Un cambio aquí puede cambiar el resultado de las pruebas, así que va en su propio pull request.
 
 ## Estado
 
-Pendiente. Las fuentes concretas se definen en la fase 1.
+Pendiente. Se crean junto con el modelo de datos.
