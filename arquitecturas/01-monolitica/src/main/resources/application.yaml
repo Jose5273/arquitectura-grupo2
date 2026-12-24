@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: camello-monolitica
+  config:
+    import: optional:file:.env[.properties]
+  datasource:
+    url: jdbc:postgresql://localhost:${BD_PUERTO}/${BD_NOMBRE}
+    username: ${BD_USUARIO}
+    password: ${BD_CLAVE}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+server:
+  port: 8081
