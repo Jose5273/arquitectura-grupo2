@@ -10,7 +10,7 @@ El backend se elige con una variable de entorno, sin tocar el código:
 VITE_API_URL=http://localhost:8083/v1   # por ejemplo, la arquitectura hexagonal
 ```
 
-Un selector permite cambiar de arquitectura en vivo, y lo que se elige ahí gana a la variable. Sin variable ni elección, la web usa **datos de ejemplo** y no necesita backend.
+Copia `web/.env.example` a `web/.env` y pon el puerto de la arquitectura que vas a probar (`8081` monolítica, `8082` modular, `8083` hexagonal, `8084` microservicios). Si `VITE_API_URL` está vacío o no existe `.env`, la web usa **datos de ejemplo** y no necesita backend.
 
 Cada arquitectura guarda su propia sesión. El backend debe permitir peticiones desde la dirección de la web (CORS).
 

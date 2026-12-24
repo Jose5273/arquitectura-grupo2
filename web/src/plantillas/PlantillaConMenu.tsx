@@ -4,7 +4,6 @@ import { pedir } from '../api/cliente'
 import { guardarSesion, type Sesion } from '../api/sesion'
 import { Boton } from '../componentes/Boton'
 import { Icono } from '../componentes/Icono'
-import { SelectorDeArquitectura } from '../componentes/SelectorDeArquitectura'
 import { menus } from './menus'
 
 async function salir() {
@@ -46,7 +45,6 @@ export function PlantillaConMenu({ sesion: { cuenta } }: { sesion: Sesion }) {
               </NavLink>
             ))}
           </nav>
-          <SelectorDeArquitectura />
           <div className="lateral-cuenta">
             <Link
               to={cuenta.rol === 'ESTUDIANTE' ? '/perfil' : '/negocio'}

@@ -4,7 +4,6 @@ import { pedir } from '../../api/cliente'
 import { ErrorDeApi } from '../../api/errores'
 import { guardarSesion } from '../../api/sesion'
 import { Boton } from '../../componentes/Boton'
-import { SelectorDeArquitectura } from '../../componentes/SelectorDeArquitectura'
 import { Tarjeta } from '../../componentes/Tarjeta'
 
 /** Permite probar los dos menús. CAM-17 la cambia por el ingreso con código. */
@@ -34,10 +33,9 @@ export function EntradaProvisional() {
             </Boton>
           </>
         ) : (
-          <p>El ingreso con código llega con CAM-17. Elige «Datos de ejemplo» para ver la web.</p>
+          <p>El ingreso con código llega con CAM-17. Deja VITE_API_URL vacío en .env para ver la web con datos de ejemplo.</p>
         )}
         {error && <p role="alert">{error}</p>}
-        <SelectorDeArquitectura />
       </Tarjeta>
     </main>
   )
