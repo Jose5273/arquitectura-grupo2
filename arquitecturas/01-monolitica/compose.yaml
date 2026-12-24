@@ -1,0 +1,21 @@
+name: camello-monolitica
+
+services:
+  base-datos:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${BD_NOMBRE}
+      POSTGRES_USER: ${BD_USUARIO}
+      POSTGRES_PASSWORD: ${BD_CLAVE}
+    ports:
+      - "127.0.0.1:${BD_PUERTO}:5432"
+    volumes:
+      - datos-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  datos-postgres:
