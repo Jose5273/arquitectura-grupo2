@@ -10,7 +10,9 @@ El backend se elige con una variable de entorno, sin tocar el código:
 VITE_API_URL=http://localhost:8083/v1   # por ejemplo, la arquitectura hexagonal
 ```
 
-En la demo, un selector permite cambiar de arquitectura en vivo.
+Un selector permite cambiar de arquitectura en vivo, y lo que se elige ahí gana a la variable. Sin variable ni elección, la web usa **datos de ejemplo** y no necesita backend.
+
+Cada arquitectura guarda su propia sesión. El backend debe permitir peticiones desde la dirección de la web (CORS).
 
 ## Pantallas de la versión 1
 
@@ -58,7 +60,7 @@ npm run dev
 | `hooks/` | Lógica de React que usan varias páginas |
 | `validadores/` | Reglas de los formularios, sin React ni navegador |
 | `utilidades/` | Funciones pequeñas, como dar formato a fechas y dinero, sin React ni navegador |
-| `estilos/` | Colores y estilos generales |
+| `estilos/` | Colores, letra y formas del Figma. La letra Rubik está en `public/letras/` |
 | `paginas/cuentas/` | Ingreso, registro y creación de perfil |
 | `paginas/trabajos/` | Trabajos disponibles, propuesta y perfil del negocio |
 | `paginas/postulaciones/` | Aceptados, historial y calificación |
@@ -67,6 +69,16 @@ npm run dev
 
 Una página nunca llama al backend por su cuenta: siempre pasa por `api/`. Así la misma web sirve para todas las arquitecturas.
 
+## Cómo pedir datos
+
+```ts
+const oferta = await pedir('get', '/ofertas/{ofertaId}', { ruta: { ofertaId: 1 } })
+```
+
+TypeScript revisa la ruta, los datos que se envían y la respuesta contra el contrato. Si algo falla, `pedir` lanza un `ErrorDeApi` y la página decide por su `codigo`.
+
+Con los datos de ejemplo, el código de ingreso `0000` muestra el error y cualquier otro funciona. Los cambios se pierden al recargar.
+
 ## Estado
 
-Estructura creada. Faltan los menús, los componentes y el cliente de la API ([CAM-13](https://camello-uce.atlassian.net/browse/CAM-13)). La web debe ser *responsive*, porque muchos estudiantes la abrirán desde el celular.
+Lista la base: menús, componentes comunes y cliente de la API. Cada pantalla dice qué tarjeta la construye.
