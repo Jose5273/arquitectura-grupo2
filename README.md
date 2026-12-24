@@ -63,3 +63,26 @@ Grupo 2 · Arquitectura de Software · Carrera de Sistemas de la Información ·
 | Alexander Chicango | Por asignar |
 | José Cuadro | Por asignar |
 | Bruno Sampedro | Por asignar |
+
+## Verificación local (equivalente al CI)
+
+### Contrato OpenAPI
+```bash
+npx --yes @redocly/cli lint compartido/contrato/openapi.yaml --skip-rule no-unused-components --skip-rule info-license --skip-rule security-defined
+```
+
+### Backend (Java 21, cuando exista pom.xml o build.gradle en arquitecturas/)
+```bash
+# Con Maven
+./mvnw -B test
+
+# Con Gradle
+./gradlew test --no-daemon
+```
+
+### Frontend (Node.js 24, cuando exista package.json en web/)
+```bash
+npm ci
+npm run build --if-present
+npm test --if-present
+```
