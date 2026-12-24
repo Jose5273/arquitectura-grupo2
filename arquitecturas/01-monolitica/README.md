@@ -20,6 +20,20 @@ Toda la aplicación es un solo proyecto que se despliega como una sola unidad: c
 | --- | --- |
 | Fácil de empezar, probar y desplegar. | Con el tiempo todo queda acoplado: un cambio puede tocar muchas partes. |
 
+## Cómo ejecutarla
+
+Necesitas Docker Desktop y Java 21. Desde esta carpeta, en PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+docker compose up -d --wait
+.\mvnw.cmd spring-boot:run
+```
+
+Antes de seguir, cambia la clave en `.env`. Para comprobar que responde, abre <http://localhost:8081/v1/salud>.
+
+Las pruebas se ejecutan con `.\mvnw.cmd test` y necesitan la base encendida.
+
 ## Diagrama de bajo nivel
 
 Está en [diagrama-bajo-nivel.md](diagrama-bajo-nivel.md).
