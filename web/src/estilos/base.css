@@ -1,0 +1,52 @@
+@font-face {
+  font-family: 'Rubik';
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('/letras/rubik.woff2') format('woff2');
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--tinta);
+  font-family: var(--letra);
+  line-height: 1.5;
+}
+
+h1 {
+  margin: 0 0 1.25rem;
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+h2 {
+  font-size: 1.5625rem;
+  line-height: 1.15;
+}
+
+a {
+  color: var(--terracota-honda);
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--terracota);
+  outline-offset: 2px;
+}
+
+main {
+  padding: 1.5rem 1rem;
+}
