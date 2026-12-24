@@ -22,15 +22,20 @@ Toda la aplicación es un solo proyecto que se despliega como una sola unidad: c
 
 ## Cómo ejecutarla
 
-Necesitas Docker Desktop y Java 21. Desde esta carpeta, en PowerShell:
+Necesitas Docker Desktop y Java 21. Desde esta carpeta, en PowerShell, crea tu archivo de configuración:
 
 ```powershell
 Copy-Item .env.example .env
+```
+
+Cambia la clave en `.env` antes de encender la base por primera vez. Después:
+
+```powershell
 docker compose up -d --wait
 .\mvnw.cmd spring-boot:run
 ```
 
-Antes de seguir, cambia la clave en `.env`. Para comprobar que responde, abre <http://localhost:8081/v1/salud>.
+Para comprobar que responde, abre <http://localhost:8081/v1/salud>.
 
 Las pruebas se ejecutan con `.\mvnw.cmd test` y necesitan la base encendida.
 
