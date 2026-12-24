@@ -1,0 +1,55 @@
+import { expect, test } from 'vitest'
+import { pedir } from '../cliente'
+
+test('las recomendaciones siguen el orden y los puntajes del contrato', async () => {
+  const { elementos, total } = await pedir('get', '/recomendaciones')
+  expect(total).toBe(3)
+  expect(elementos.map((una) => una.afinidad.total)).toEqual([81, 67, 58])
+  expect(elementos[2].choque?.con).toBe('Programación Web')
+  for (const { afinidad } of elementos) {
+    const { total, ...partes } = afinidad
+    expect(Object.values(partes).reduce((suma, parte) => suma + parte)).toBe(total)
+  }
+})
+
+test('los filtros ignoran tildes y se suman', async () => {
+  const consulta = { texto: 'PAGINA', soloCaben: true }
+  const { elementos } = await pedir('get', '/recomendaciones', { consulta })
+  expect(elementos.map((una) => una.oferta.id)).toEqual([2])
+})
+
+test('postular muestra los errores del contrato', async () => {
+  const postular = (ofertaId: number) => pedir('post', '/postulaciones', { cuerpo: { ofertaId } })
+  await expect(postular(1)).rejects.toMatchObject({ codigo: 'YA_POSTULASTE' })
+  await expect(postular(3)).rejects.toMatchObject({ codigo: 'CHOCA_CON_HORARIO' })
+  await expect(postular(4)).rejects.toMatchObject({ codigo: 'OFERTA_CERRADA' })
+  await expect(postular(99)).rejects.toMatchObject({ codigo: 'NO_EXISTE' })
+})
+
+test('aceptar crea el trabajo y cierra la oferta; deshacer lo revierte', async () => {
+  const decidir = (estado: 'ACEPTADA' | 'ENVIADA') =>
+    pedir('put', '/postulaciones/{postulacionId}/estado', { ruta: { postulacionId: 1 }, cuerpo: { estado } })
+  const oferta = () => pedir('get', '/ofertas/{ofertaId}', { ruta: { ofertaId: 1 } })
+  await decidir('ACEPTADA')
+  expect((await oferta()).estado).toBe('CERRADA')
+  expect(await pedir('get', '/trabajos')).toHaveLength(2)
+  await decidir('ENVIADA')
+  expect((await oferta()).estado).toBe('PUBLICADA')
+  expect(await pedir('get', '/trabajos')).toHaveLength(1)
+})
+
+test('solo se califica una vez por periodo', async () => {
+  const opciones = { ruta: { trabajoId: 1 }, cuerpo: { nota: 5 } }
+  await pedir('post', '/trabajos/{trabajoId}/calificaciones', opciones)
+  await expect(
+    pedir('post', '/trabajos/{trabajoId}/calificaciones', opciones),
+  ).rejects.toMatchObject({ codigo: 'YA_CALIFICASTE' })
+})
+
+test('el rol de la sesión sale del correo y el código 0000 falla', async () => {
+  const entrar = (correo: string, codigo = '1234') =>
+    pedir('post', '/sesiones', { cuerpo: { correo, codigo } })
+  expect((await entrar('dani@uce.edu.ec')).cuenta.rol).toBe('ESTUDIANTE')
+  expect((await entrar('raul@elportal.example')).cuenta.rol).toBe('EMPLEADOR')
+  await expect(entrar('dani@uce.edu.ec', '0000')).rejects.toMatchObject({ codigo: 'CODIGO_INVALIDO' })
+})
