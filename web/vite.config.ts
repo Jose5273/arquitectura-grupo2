@@ -1,4 +1,11 @@
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig } from 'vitest/config'
 
-export default defineConfig({ plugins: [react()] })
+export default defineConfig({
+  plugins: [react()],
+  test: {
+    setupFiles: './pruebas/preparar.ts',
+    // Un .env propio no debe cambiar el resultado de las pruebas.
+    env: { VITE_API_URL: '' },
+  },
+})

@@ -10,7 +10,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "test": "vitest run --passWithNoTests",
+    "test": "vitest run",
     "generar:tipos": "openapi-typescript ../compartido/contrato/openapi.yaml -o src/api/tipos.ts"
   },
   "dependencies": {
