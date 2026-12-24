@@ -11,19 +11,19 @@ jobs:
     name: Validar contrato OpenAPI
     runs-on: ubuntu-latest
     steps:
-      - name: Descargar código
+      - name: Descargar codigo
         uses: actions/checkout@v4
 
-      - name: Configurar Node.js 20
+      - name: Configurar Node.js 24
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
 
       - name: Validar YAML del contrato con Redocly CLI
         run: |
           CONTRACT=$(find docs . -maxdepth 4 \( -iname "*Contrato_Camello*.yaml" -o -iname "openapi*.yaml" -o -iname "openapi*.yml" \) -not -path "./.github/*" | head -n 1)
           if [ -z "$CONTRACT" ]; then
-            echo "Aviso: no se encontró el archivo del contrato OpenAPI en el repo."
+            echo "Aviso: no se encontro el archivo del contrato OpenAPI en el repo."
             exit 0
           fi
           echo "Validando: $CONTRACT"
@@ -32,8 +32,27 @@ jobs:
   backend:
     name: Backend (Java 21)
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: camello
+          POSTGRES_USER: camello
+          POSTGRES_PASSWORD: camello
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      BD_NOMBRE: camello
+      BD_USUARIO: camello
+      BD_CLAVE: camello
+      BD_PUERTO: 5432
     steps:
-      - name: Descargar código
+      - name: Descargar codigo
         uses: actions/checkout@v4
 
       - name: Configurar Java 21
@@ -68,20 +87,20 @@ jobs:
               gradle test --no-daemon
             fi
           else
-            echo "Todavía no hay proyecto backend (CAM-11). Se omite compilación hasta que se integre."
+            echo "Todavia no hay proyecto backend (CAM-11). Se omite compilacion hasta que se integre."
           fi
 
   frontend:
     name: Frontend (Web)
     runs-on: ubuntu-latest
     steps:
-      - name: Descargar código
+      - name: Descargar codigo
         uses: actions/checkout@v4
 
-      - name: Configurar Node.js 20
+      - name: Configurar Node.js 24
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
 
       - name: Instalar, compilar y probar frontend
         run: |
@@ -98,5 +117,5 @@ jobs:
             npm run build --if-present
             npm test --if-present -- --run 2>/dev/null || npm test --if-present
           else
-            echo "Todavía no hay proyecto frontend (CAM-13). Se omite build hasta que se integre."
+            echo "Todavia no hay proyecto frontend (CAM-13). Se omite build hasta que se integre."
           fi
