@@ -25,11 +25,31 @@ class RestriccionesTest {
     }
 
     @Test
-    void rechazaUnCorreoDuplicado() {
+    void rechazaUnCorreoDuplicadoSinImportarMayusculas() {
         crearCuenta("EMPLEADOR", "repetida@uce.edu.ec");
-        assertThatThrownBy(() -> crearCuenta("ESTUDIANTE", "repetida@uce.edu.ec"))
+        assertThatThrownBy(() -> crearCuenta("ESTUDIANTE", "Repetida@UCE.edu.ec"))
                 .isInstanceOf(DataIntegrityViolationException.class)
                 .hasMessageContaining("uq_cuenta_correo");
+    }
+
+    @Test
+    void permiteElMismoHashDeCodigoEnDosCuentas() {
+        long primera = crearCuenta("ESTUDIANTE", "codigo1@uce.edu.ec");
+        long segunda = crearCuenta("EMPLEADOR", "codigo2@ejemplo.ec");
+        String hash = "hash-de-un-codigo-de-4-numeros";
+
+        jdbcTemplate.update("""
+                INSERT INTO codigo_ingreso (cuenta_id, codigo_hash, vence_en)
+                VALUES (?, ?, now() + interval '10 minutes')
+                """, primera, hash);
+        jdbcTemplate.update("""
+                INSERT INTO codigo_ingreso (cuenta_id, codigo_hash, vence_en)
+                VALUES (?, ?, now() + interval '10 minutes')
+                """, segunda, hash);
+
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT count(*) FROM codigo_ingreso WHERE codigo_hash = ?", Integer.class, hash))
+                .isEqualTo(2);
     }
 
     @Test

@@ -8,11 +8,12 @@ CREATE TABLE cuenta (
   correo_verificado boolean NOT NULL DEFAULT false,
   foto_url text NOT NULL,
   creada_en timestamptz NOT NULL DEFAULT now(),
-  CONSTRAINT uq_cuenta_correo UNIQUE (correo),
   CONSTRAINT ck_cuenta_rol CHECK (rol IN ('ESTUDIANTE', 'EMPLEADOR')),
   CONSTRAINT ck_cuenta_nombre CHECK (char_length(btrim(nombre)) BETWEEN 2 AND 80),
   CONSTRAINT ck_cuenta_correo_estudiante CHECK (rol <> 'ESTUDIANTE' OR lower(correo) LIKE '%@uce.edu.ec')
 );
+
+CREATE UNIQUE INDEX uq_cuenta_correo ON cuenta (lower(correo));
 
 CREATE TABLE estudiante (
   cuenta_id bigint PRIMARY KEY REFERENCES cuenta (id) ON DELETE CASCADE,
@@ -126,7 +127,6 @@ CREATE TABLE codigo_ingreso (
   vence_en timestamptz NOT NULL,
   intentos_fallidos smallint NOT NULL DEFAULT 0,
   usado_en timestamptz,
-  CONSTRAINT uq_codigo_ingreso_hash UNIQUE (codigo_hash),
   CONSTRAINT ck_codigo_ingreso_vence CHECK (vence_en > creado_en),
   CONSTRAINT ck_codigo_ingreso_intentos CHECK (intentos_fallidos BETWEEN 0 AND 5),
   CONSTRAINT ck_codigo_ingreso_usado CHECK (usado_en IS NULL OR usado_en >= creado_en)
