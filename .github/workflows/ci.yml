@@ -1,0 +1,121 @@
+name: CI - Compilar y probar
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev]
+
+jobs:
+  validar-contrato:
+    name: Validar contrato OpenAPI
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Validar YAML del contrato con Redocly CLI
+        run: |
+          CONTRACT=$(find docs . -maxdepth 4 \( -iname "*Contrato_Camello*.yaml" -o -iname "openapi*.yaml" -o -iname "openapi*.yml" \) -not -path "./.github/*" | head -n 1)
+          if [ -z "$CONTRACT" ]; then
+            echo "Aviso: no se encontro el archivo del contrato OpenAPI en el repo."
+            exit 0
+          fi
+          echo "Validando: $CONTRACT"
+          npx --yes @redocly/cli lint "$CONTRACT" --skip-rule no-unused-components --skip-rule info-license --skip-rule security-defined
+
+  backend:
+    name: Backend (Java 21)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: camello
+          POSTGRES_USER: camello
+          POSTGRES_PASSWORD: camello
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      BD_NOMBRE: camello
+      BD_USUARIO: camello
+      BD_CLAVE: camello
+      BD_PUERTO: 5432
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Compilar y probar (Maven o Gradle)
+        run: |
+          POM=$(find arquitecturas . -maxdepth 4 -name "pom.xml" | head -n 1)
+          GRADLE=$(find arquitecturas . -maxdepth 4 \( -name "build.gradle" -o -name "build.gradle.kts" \) | head -n 1)
+
+          if [ -n "$POM" ]; then
+            DIR=$(dirname "$POM")
+            echo "Proyecto Maven encontrado en: $DIR"
+            cd "$DIR"
+            if [ -f "./mvnw" ]; then
+              chmod +x mvnw
+              ./mvnw -B test
+            else
+              mvn -B test
+            fi
+          elif [ -n "$GRADLE" ]; then
+            DIR=$(dirname "$GRADLE")
+            echo "Proyecto Gradle encontrado en: $DIR"
+            cd "$DIR"
+            if [ -f "./gradlew" ]; then
+              chmod +x gradlew
+              ./gradlew test --no-daemon
+            else
+              gradle test --no-daemon
+            fi
+          else
+            echo "Todavia no hay proyecto backend (CAM-11). Se omite compilacion hasta que se integre."
+          fi
+
+  frontend:
+    name: Frontend (Web)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Instalar, compilar y probar frontend
+        run: |
+          PKG=$(find web . -maxdepth 3 -name "package.json" -not -path "*/node_modules/*" | head -n 1)
+          if [ -n "$PKG" ]; then
+            DIR=$(dirname "$PKG")
+            echo "Proyecto Frontend encontrado en: $DIR"
+            cd "$DIR"
+            if [ -f "package-lock.json" ]; then
+              npm ci
+            else
+              npm install
+            fi
+            npm run build --if-present
+            npm test --if-present -- --run 2>/dev/null || npm test --if-present
+          else
+            echo "Todavia no hay proyecto frontend (CAM-13). Se omite build hasta que se integre."
+          fi

@@ -1,0 +1,19 @@
+/* Los nombres y valores son los de «Fundamentos» en el Figma. */
+:root {
+  --terracota: #dc6d43;
+  --terracota-honda: #b34e2a;
+  --menta: #bfdccf;
+  --menta-suave: #e5efe9;
+  --tinta: #2e3a50;
+  --tinta-suave: #566070;
+  --arena: #e6e3d8;
+  --linea: #dad9cf;
+  --fondo: #f8f7f3;
+  --blanco: #ffffff;
+
+  --letra: 'Rubik', system-ui, sans-serif;
+
+  /* Lo que va contigo tiene arco, como la M. Lo que ya tienes es cuadrado. */
+  --arco: 1.375rem 1.375rem 0.625rem 0.625rem;
+  --radio-campo: 0.75rem;
+}
