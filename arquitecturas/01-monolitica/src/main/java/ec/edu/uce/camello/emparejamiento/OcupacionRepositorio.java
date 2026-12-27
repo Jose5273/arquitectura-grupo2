@@ -7,6 +7,8 @@ import java.util.List;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import ec.edu.uce.camello.ofertas.Turno;
+
 @Repository
 public class OcupacionRepositorio {
 
@@ -30,5 +32,20 @@ public class OcupacionRepositorio {
                     : new Bloque(Dia.valueOf(fila.getString("dia")).deLaSemana(), desde, hasta);
             return new Ocupacion(TipoDeOcupacion.TRABAJO, fila.getString("titulo"), bloque);
         }, estudianteId);
+    }
+
+    /** Si dos negocios aceptan a la vez al mismo estudiante, el segundo espera y revisa de nuevo. */
+    public void bloquearSemanaDe(long estudianteId) {
+        jdbcTemplate.queryForList("SELECT pg_advisory_xact_lock(?)", estudianteId);
+    }
+
+    public void ocupar(long estudianteId, long trabajoId, String titulo, Turno turno) {
+        jdbcTemplate.update("""
+                INSERT INTO bloque_ocupado (
+                    estudiante_id, trabajo_id, titulo, tipo_turno, dia, fecha, desde, hasta
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """, estudianteId, trabajoId, titulo, turno.tipo(), turno.dia(), turno.fecha(),
+                turno.desde(), turno.hasta());
     }
 }

@@ -25,6 +25,10 @@ public record Oferta(
     public static final String PUBLICADA = "PUBLICADA";
     public static final String CERRADA = "CERRADA";
 
+    public boolean estaCerrada() {
+        return CERRADA.equals(estado);
+    }
+
     Oferta conNegocio(String nombre, String barrioDelNegocio) {
         return new Oferta(id, estado, negocioId, nombre, barrioDelNegocio, titulo, descripcion, tareas,
                 categoria, habilidades, turno, pagoPorDia, pagoMensualEstimado, formaDePago, fotoUrl,

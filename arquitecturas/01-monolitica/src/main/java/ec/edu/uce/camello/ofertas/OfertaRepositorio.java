@@ -6,6 +6,7 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.OffsetDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -40,6 +41,20 @@ public class OfertaRepositorio {
     public Optional<Oferta> buscarPorId(long ofertaId) {
         return jdbcTemplate.query(CONSULTA + "WHERE o.id = ?", this::leerOferta, ofertaId)
                 .stream().findFirst();
+    }
+
+    public List<Oferta> buscarPorIds(Collection<Long> ofertaIds) {
+        return jdbcTemplate.query(CONSULTA + "WHERE o.id = ANY (?)", this::leerOferta,
+                (Object) ofertaIds.toArray(Long[]::new));
+    }
+
+    /** Hace esperar a cualquier otra petición que quiera cambiar esta oferta. */
+    public void bloquear(long ofertaId) {
+        jdbcTemplate.queryForList("SELECT id FROM oferta WHERE id = ? FOR UPDATE", ofertaId);
+    }
+
+    public void cambiarEstado(long ofertaId, String estado) {
+        jdbcTemplate.update("UPDATE oferta SET estado = ? WHERE id = ?", estado, ofertaId);
     }
 
     private Oferta leerOferta(ResultSet fila, int numero) throws SQLException {

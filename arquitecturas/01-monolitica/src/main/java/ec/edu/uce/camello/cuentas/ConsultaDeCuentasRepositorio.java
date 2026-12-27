@@ -31,6 +31,21 @@ public class ConsultaDeCuentasRepositorio {
                 vecesPorGustoDe(estudianteId)), estudianteId).stream().findFirst();
     }
 
+    public Optional<DatosDelPostulante> buscarPostulante(long estudianteId) {
+        return jdbcTemplate.query("""
+                SELECT c.id, c.nombre, c.foto_url, e.carrera, e.semestre
+                FROM cuenta c
+                JOIN estudiante e ON e.cuenta_id = c.id
+                WHERE c.id = ? AND e.carrera IS NOT NULL
+                """, (fila, numero) -> new DatosDelPostulante(
+                fila.getLong("id"),
+                fila.getString("nombre"),
+                fila.getString("carrera"),
+                fila.getInt("semestre"),
+                fila.getString("foto_url"),
+                habilidadesDe(estudianteId)), estudianteId).stream().findFirst();
+    }
+
     public Map<Long, DatosDelLocal> consultarLocales() {
         Map<Long, DatosDelLocal> locales = new HashMap<>();
         jdbcTemplate.query("""

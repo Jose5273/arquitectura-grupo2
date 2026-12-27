@@ -1,5 +1,8 @@
 package ec.edu.uce.camello.ofertas;
 
+import static java.util.stream.Collectors.toMap;
+
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
@@ -36,6 +39,26 @@ public class OfertaServicio {
                 .map(oferta -> completar(oferta, locales))
                 .orElseThrow(() -> new ErrorDeNegocio(
                         CodigoDeError.NO_EXISTE, "No encontramos lo que buscas."));
+    }
+
+    public Map<Long, Oferta> buscarOfertas(Collection<Long> ofertaIds) {
+        Map<Long, DatosDelLocal> locales = cuentas.consultarLocales();
+        return ofertas.buscarPorIds(ofertaIds).stream()
+                .collect(toMap(Oferta::id, oferta -> completar(oferta, locales)));
+    }
+
+    /** Se usa dentro de una transacción: nadie más cambia la oferta hasta que termine. */
+    public Oferta buscarOfertaParaCambiar(long ofertaId) {
+        ofertas.bloquear(ofertaId);
+        return buscarOferta(ofertaId);
+    }
+
+    public void cerrarOferta(long ofertaId) {
+        ofertas.cambiarEstado(ofertaId, Oferta.CERRADA);
+    }
+
+    public void reabrirOferta(long ofertaId) {
+        ofertas.cambiarEstado(ofertaId, Oferta.PUBLICADA);
     }
 
     private static Oferta completar(Oferta oferta, Map<Long, DatosDelLocal> locales) {

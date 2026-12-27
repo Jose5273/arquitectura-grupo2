@@ -13,6 +13,7 @@ import ec.edu.uce.camello.cuentas.ConsultaDeCuentasServicio;
 import ec.edu.uce.camello.cuentas.PerfilDelEstudiante;
 import ec.edu.uce.camello.errores.CodigoDeError;
 import ec.edu.uce.camello.errores.ErrorDeNegocio;
+import ec.edu.uce.camello.ofertas.Oferta;
 import ec.edu.uce.camello.ofertas.OfertaServicio;
 
 @Service
@@ -68,6 +69,16 @@ public class EmparejamientoServicio {
 
     public void quitarGuardada(long estudianteId, long ofertaId) {
         guardados.quitar(estudianteId, ofertaId);
+    }
+
+    /** Se usa dentro de una transacción: vuelve a revisar el horario antes de aceptar. */
+    public boolean sigueCabiendo(long estudianteId, long ofertaId) {
+        ocupaciones.bloquearSemanaDe(estudianteId);
+        return !verRecomendacion(estudianteId, ofertaId).choca();
+    }
+
+    public void ocuparHorario(long estudianteId, long trabajoId, Oferta oferta) {
+        ocupaciones.ocupar(estudianteId, trabajoId, oferta.titulo(), oferta.turno());
     }
 
     private PerfilDelEstudiante exigirPerfil(long estudianteId) {
