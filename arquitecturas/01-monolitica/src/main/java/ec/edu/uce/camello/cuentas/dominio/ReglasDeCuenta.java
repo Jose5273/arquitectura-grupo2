@@ -1,10 +1,18 @@
 package ec.edu.uce.camello.cuentas.dominio;
 
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Pattern;
+
+import javax.imageio.ImageIO;
+import javax.imageio.ImageReader;
+import javax.imageio.stream.ImageInputStream;
+import javax.imageio.stream.MemoryCacheImageInputStream;
 
 import ec.edu.uce.camello.errores.CampoInvalido;
 import ec.edu.uce.camello.errores.ErrorDeDatosInvalidos;
@@ -32,7 +40,7 @@ public final class ReglasDeCuenta {
 
     public static CuentaValidada validarRegistro(
             String rol, String nombre, String correo, String aceptaTerminos,
-            boolean llegaFoto, String tipoDeFoto, long pesoDeFoto) {
+            boolean llegaFoto, String tipoDeFoto, long pesoDeFoto, byte[] contenidoDeFoto) {
         List<CampoInvalido> errores = new ArrayList<>();
 
         Rol rolValido = interpretarRol(rol);
@@ -57,7 +65,8 @@ public final class ReglasDeCuenta {
             errores.add(new CampoInvalido("aceptaTerminos", "Acepta los términos para continuar."));
         }
 
-        String extensionDeFoto = validarFoto(llegaFoto, tipoDeFoto, pesoDeFoto, errores);
+        String extensionDeFoto =
+                validarFoto(llegaFoto, tipoDeFoto, pesoDeFoto, contenidoDeFoto, errores);
 
         if (!errores.isEmpty()) {
             throw new ErrorDeDatosInvalidos(errores);
@@ -132,8 +141,10 @@ public final class ReglasDeCuenta {
     }
 
     private static String validarFoto(
-            boolean llegaFoto, String tipoDeFoto, long pesoDeFoto, List<CampoInvalido> errores) {
-        if (!llegaFoto || pesoDeFoto <= 0) {
+            boolean llegaFoto, String tipoDeFoto, long pesoDeFoto,
+            byte[] contenidoDeFoto, List<CampoInvalido> errores) {
+        if (!llegaFoto || pesoDeFoto <= 0
+                || contenidoDeFoto == null || contenidoDeFoto.length == 0) {
             errores.add(new CampoInvalido("foto", "Sube una foto tuya."));
             return null;
         }
@@ -148,6 +159,40 @@ public final class ReglasDeCuenta {
             errores.add(new CampoInvalido("foto", "La foto pesa más de 5 MB."));
             return null;
         }
-        return "image/png".equals(tipo) ? "png" : "jpg";
+        // El tipo declarado por el navegador no basta: la extensión sale del contenido real.
+        String extension = extensionDeImagenValida(contenidoDeFoto);
+        if (extension == null) {
+            errores.add(new CampoInvalido("foto", "La foto debe ser JPG o PNG."));
+        }
+        return extension;
+    }
+
+    private static String extensionDeImagenValida(byte[] contenido) {
+        try (ImageInputStream entrada =
+                new MemoryCacheImageInputStream(new ByteArrayInputStream(contenido))) {
+            Iterator<ImageReader> lectores = ImageIO.getImageReaders(entrada);
+            if (!lectores.hasNext()) {
+                return null;
+            }
+            ImageReader lector = lectores.next();
+            try {
+                lector.setInput(entrada, false, true);
+                String formato = lector.getFormatName().toLowerCase(Locale.ROOT);
+                if (lector.getWidth(0) <= 0 || lector.getHeight(0) <= 0) {
+                    return null;
+                }
+                if ("png".equals(formato)) {
+                    return "png";
+                }
+                if ("jpeg".equals(formato) || "jpg".equals(formato)) {
+                    return "jpg";
+                }
+                return null;
+            } finally {
+                lector.dispose();
+            }
+        } catch (IOException | RuntimeException error) {
+            return null;
+        }
     }
 }

@@ -1,7 +1,7 @@
 # Monolítica
 
 - **Estado:** Confirmada
-- **Responsable:** por asignar
+- **Responsables:** Jhon (núcleo), José (cuentas y ofertas), Bruno (frontend) y Alex (DevOps y pruebas)
 - **Puerto local:** 8081
 
 ## La idea
@@ -37,7 +37,7 @@ docker compose up -d --wait
 
 Para comprobar que responde, abre <http://localhost:8081/v1/salud>.
 
-Las pruebas se ejecutan con `.\mvnw.cmd test` y necesitan la base encendida.
+Las pruebas se ejecutan con `.\mvnw.cmd test` y necesitan la base encendida y `CUENTAS_SECRETO` en `.env` o en las variables de entorno.
 
 Al arrancar, Flyway aplica las migraciones de `src/main/resources/db/migration/` y deja la base lista desde cero. Para revisar los catálogos cargados, abre <http://localhost:8081/v1/catalogos>.
 
@@ -45,7 +45,7 @@ Al arrancar, Flyway aplica las migraciones de `src/main/resources/db/migration/`
 
 Todos los endpoints llevan el prefijo `/v1`:
 
-- `POST /cuentas` — registro en `multipart/form-data` con `rol` (`ESTUDIANTE` o `EMPLEADOR`), `nombre`, `correo`, `aceptaTerminos` y `foto` (JPG o PNG de hasta 5 MB). El estudiante solo puede usar un correo `@uce.edu.ec`. Responde `201` con la cuenta.
+- `POST /cuentas` - registro en `multipart/form-data` con `rol` (`ESTUDIANTE` o `EMPLEADOR`), `nombre`, `correo`, `aceptaTerminos` y `foto` (JPG o PNG de hasta 5 MB). La foto se comprueba por su contenido real, no solo por el tipo declarado. El estudiante solo puede usar un correo `@uce.edu.ec`. Responde `201` con la cuenta.
 - `POST /codigos` — envía un código de 4 números al correo indicado. Responde `202` exista o no la cuenta. El código vence a los 10 minutos y se anula al quinto intento fallido o al pedir uno nuevo.
 - `POST /sesiones` — inicia sesión con `correo` y `codigo`. Responde `201` con `token` de acceso (1 hora), `tokenDeRenovacion` (30 días, uso único), `venceEn`, `cuenta` y `perfilCompleto`. El primer ingreso exitoso marca el correo como verificado.
 - `POST /sesiones/renovacion` — cambia el `tokenDeRenovacion` por tokens nuevos. Reutilizar un token ya gastado cierra esa sesión.
@@ -55,7 +55,7 @@ En local no se envía correo real: cada mensaje se escribe en la bandeja `correo
 
 Quien no sea estudiante puede registrarse con cualquier correo válido; los estudiantes solo con `@uce.edu.ec`. Las rutas privadas exigen un `Bearer` válido y, cuando corresponde, el rol de la cuenta; el resto responde `401 SIN_SESION` o `403 SIN_PERMISO`.
 
-Configuración adicional en `.env`: `CUENTAS_SECRETO` (al menos 32 bytes; firma los tokens y las huellas), `CUENTAS_DIRECTORIO_FOTOS`, `CORREO_LOCAL_ARCHIVO` y `ORIGENES_WEB` (orígenes permitidos por CORS, separados por coma).
+Configuración adicional en `.env`: `CUENTAS_SECRETO` (obligatorio, al menos 32 bytes; firma los tokens y las huellas y sin él la aplicación no arranca), `CUENTAS_DIRECTORIO_FOTOS`, `CORREO_LOCAL_ARCHIVO` y `ORIGENES_WEB` (orígenes permitidos por CORS, separados por coma).
 
 ## Trabajos para ti (CAM-19)
 
