@@ -83,6 +83,16 @@ Al aceptar, se crea el trabajo, se ocupa el horario del estudiante y se cierra l
 
 Los trabajos semanales se califican una vez por mes; los de un solo día, al terminar.
 
+## Perfil del negocio (CAM-24)
+
+- `GET /negocios/yo`: devuelve la cuenta del negocio, su perfil público (`null` si aún no lo guarda) y la dirección exacta. Solo para la cuenta dueña con rol `EMPLEADOR`.
+- `PUT /negocios/yo`: guarda nombre, tipo, barrio, qué ayuda busca, cinco estilos de trabajo, promesas, dirección y, si quiere, qué revisión pide (`IDENTIDAD` y/o `DIRECCION`). Responde `200` con `MiNegocio` actualizado; si algo no cumple, `400 DATOS_INVALIDOS` con los `campos` que fallan y no guarda nada. Reemplaza todos los rasgos anteriores.
+- `GET /negocios/{negocioId}`: perfil público para cualquier cuenta autenticada. Incluye datos del negocio, responsable, foto, desde cuándo está en camello, cuántos estudiantes trabajaron, seguridad y nota visible. No incluye la dirección exacta ni el correo; responde `404 NO_EXISTE` si el negocio no existe o no completó su perfil.
+
+Las reglas están en `ReglasDePerfilNegocio`, sin Spring ni base de datos: nombre de 2 a 80 letras, tipo y barrio del catálogo, dirección obligatoria de 5 a 160 caracteres, de 1 a 15 ayudas únicas sin distinguir mayúsculas (hasta 24 caracteres cada una), exactamente 5 estilos únicos del catálogo, promesas únicas del catálogo (la lista vacía vale) y revisiones únicas entre `IDENTIDAD` y `DIRECCION`.
+
+La revisión es simulada y no se sube ningún documento: pedir una revisión deja su estado en `EN_REVISION` y no pedirla en un perfil nuevo lo deja en `NO_PEDIDA`; editar el perfil después conserva `EN_REVISION` o `REVISADA` si ya se había alcanzado. `NegocioRepositorio` guarda en `negocio` y `negocio_rasgo` dentro de una transacción. La nota visible (promedio con un decimal de las calificaciones de estudiantes que tienen la pareja del negocio en el mismo trabajo y periodo) y los estudiantes distintos con trabajos `TERMINADO` llegan por el puerto `HistorialDelNegocio`, que implementa Postulaciones con sus propias tablas y los ids de oferta de Ofertas. Al renovar o volver a iniciar sesión, `perfilCompleto` ya refleja si el negocio guardó su perfil.
+
 ## Diagrama de bajo nivel
 
 Está en [diagrama-bajo-nivel.md](diagrama-bajo-nivel.md).
