@@ -6,8 +6,7 @@
 --
 -- Barrios:
 -- V2__cargar_catalogos.sql ya incluye 3 barrios base (La Gasca, Miraflores, La Floresta).
--- Antes de aprobar/cerrar CAM-18, agregar aqui los 18 sectores restantes de Quito con sus
--- coordenadas verificadas y la fuente (por ejemplo, OpenStreetMap o Google Maps).
+-- Este archivo agrega los 18 sectores restantes de Quito para completar los 21.
 
 BEGIN;
 
@@ -16,15 +15,15 @@ BEGIN;
 -- Distancias (km_desde_uce) calculadas con la fórmula de Haversine respecto a UCE (-0.1995, -78.5042).
 INSERT INTO barrio (nombre, latitud, longitud, km_desde_uce, orden) VALUES
   ('Santa Clara',       -0.2009742, -78.4972326, 0.79,  4),
-  ('Belisario Quevedo', -0.1856482, -78.5323275, 3.49,  5),
+  ('Belisario Quevedo', -0.19523, -78.50035, 0.64, 5),
   ('La Comuna',         -0.1900074, -78.5099809, 1.24,  6),
   ('Las Casas',         -0.190091,  -78.5062259, 1.07,  7),
   ('La Mariscal',       -0.2070478, -78.4952303, 1.30,  8),
   ('El Girón',          -0.2080132, -78.4895217, 1.89,  9),
   ('El Ejido',          -0.2094018, -78.497199,  1.35, 10),
   ('La Alameda',        -0.2147518, -78.5019026, 1.72, 11),
-  ('San Juan',          -0.2099033, -78.5259131, 2.68, 12),
-  ('Toctiuco',          -0.2091637, -78.5221325, 2.27, 13),
+  ('San Juan', -0.20903, -78.5171, 1.78, 12),
+  ('Toctiuco', -0.209138, -78.522203, 2.27, 13),
   ('El Dorado',         -0.2183907, -78.4964106, 2.27, 14),
   ('San Blas',          -0.2195796, -78.5052372, 2.24, 15),
   ('Iñaquito',          -0.1825751, -78.4705617, 4.19, 16),
@@ -157,14 +156,14 @@ INSERT INTO postulacion (
   id, oferta_id, estudiante_id, estado,
   afinidad_total, afinidad_habilidades, afinidad_experiencia, afinidad_cercania, afinidad_gustos
 ) OVERRIDING SYSTEM VALUE VALUES
-  (1, 1, 1, 'ENVIADA',   89, 36, 20, 19, 14),
-  (2, 4, 2, 'ACEPTADA',  82, 32, 18, 20, 12),
-  (3, 3, 3, 'ACEPTADA',  91, 38, 19, 19, 15),
-  (4, 6, 2, 'ENVIADA',   87, 36, 20, 18, 13),
-  (5, 5, 1, 'RECHAZADA', 62, 24, 15, 14, 9),
-  (6, 7, 1, 'ENVIADA',   85, 35, 18, 19, 13),
-  (7, 8, 4, 'ENVIADA',   78, 30, 16, 18, 14),
-  (8, 20, 3, 'ACEPTADA', 88, 36, 20, 18, 14)
+  (1, 1, 1, 'ENVIADA',   79, 20, 25, 19, 15),
+  (2, 4, 2, 'ACEPTADA',  60, 12, 20, 18, 10),
+  (3, 3, 3, 'ACEPTADA',  98, 40, 25, 18, 15),
+  (4, 6, 2, 'ENVIADA',   86, 40, 12, 19, 15),
+  (5, 5, 1, 'RECHAZADA', 44, 12, 12, 12, 8),
+  (6, 7, 1, 'ENVIADA',   86, 40, 12, 19, 15),
+  (7, 8, 4, 'ENVIADA',   69, 20, 20, 18, 11),
+  (8, 20, 3, 'ACEPTADA', 75, 40, 12, 12, 11)
 ON CONFLICT (id) DO NOTHING;
 
 -- 11. Trabajos (TERMINADO, EN_CURSO y POR_EMPEZAR)
