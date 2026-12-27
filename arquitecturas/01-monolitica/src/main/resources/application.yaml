@@ -23,8 +23,9 @@ server:
 
 camello:
   cuentas:
-    # Secreto para firmar los tokens y calcular las huellas de códigos y renovaciones.
-    secreto: ${CUENTAS_SECRETO:secreto-local-camello-para-cuentas-32-bytes}
+    # Secreto obligatorio para firmar los tokens y calcular las huellas de códigos y renovaciones.
+    # Sin CUENTAS_SECRETO la aplicación no arranca, para no usar una clave conocida.
+    secreto: ${CUENTAS_SECRETO}
     directorio-fotos: ${CUENTAS_DIRECTORIO_FOTOS:fotos}
   correo:
     # Bandeja de prueba local: aquí se escriben los correos que enviaría la aplicación.

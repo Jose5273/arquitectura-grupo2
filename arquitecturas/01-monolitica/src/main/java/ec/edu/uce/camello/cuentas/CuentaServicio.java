@@ -41,7 +41,8 @@ public class CuentaServicio {
                 aceptaTerminos,
                 llegaFoto,
                 llegaFoto ? foto.tipoContenido() : null,
-                llegaFoto ? foto.pesoEnBytes() : 0);
+                llegaFoto ? foto.pesoEnBytes() : 0,
+                llegaFoto ? foto.contenido() : null);
 
         if (cuentas.existeCorreo(validada.correo())) {
             throw new ErrorDeNegocio(CodigoDeError.CUENTA_EXISTENTE, "Ese correo ya está registrado.");

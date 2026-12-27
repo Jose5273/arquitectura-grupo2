@@ -6,7 +6,11 @@ La misma aplicación se construye en **siete arquitecturas sincronizadas**: mism
 
 ## Estado actual
 
-**Fase 0: Descubrir.** Todavía no hay código. Primero acordamos el dominio (DDD estratégico) y los diagramas; recién después se programa. La ruta completa está en [docs/ruta.md](docs/ruta.md).
+**Fase 2: Referencia.** Estamos terminando el monolito y la web, que sirven de base para las demás arquitecturas. El dominio, los diagramas y el contrato ya están listos.
+
+- El avance de cada persona está en el [registro del sprint 1](https://camello-uce.atlassian.net/wiki/spaces/CAM/pages/65987).
+- Los acuerdos del grupo están en [Confluence](https://camello-uce.atlassian.net/wiki/spaces/CAM/overview).
+- La ruta completa está en [docs/ruta.md](docs/ruta.md).
 
 ## Estructura del repositorio
 
@@ -43,6 +47,8 @@ cd arquitectura-grupo2
 git switch dev
 ```
 
+4. Enciende el [monolito](arquitecturas/01-monolitica/README.md#cómo-ejecutarla) y la [web](web/README.md). La web también funciona sola, con datos de ejemplo.
+
 ## Ramas
 
 ```text
@@ -57,12 +63,14 @@ feature/CAM-n-...  ──►  dev  ──►  qa  ──►  main
 
 Grupo 2 · Arquitectura de Software · Carrera de Sistemas de la Información · Facultad de Ingeniería y Ciencias Aplicadas · Universidad Central del Ecuador.
 
-| Integrante | Rol |
-| --- | --- |
-| Jhon Ávila | Coordinación del proyecto |
-| Alexander Chicango | Por asignar |
-| José Cuadro | Por asignar |
-| Bruno Sampedro | Por asignar |
+Los roles cambian en cada arquitectura para que los cuatro pasemos por todo. Jhon coordina el proyecto.
+
+| Integrante | Monolito | Monolito modular | Hexagonal | Microservicios |
+| --- | --- | --- | --- | --- |
+| Jhon Ávila | Núcleo | Cuentas y ofertas | Frontend | DevOps y pruebas |
+| Alexander Chicango | DevOps y pruebas | Núcleo | Cuentas y ofertas | Frontend |
+| José Cuadro | Cuentas y ofertas | Frontend | DevOps y pruebas | Núcleo |
+| Bruno Sampedro | Frontend | DevOps y pruebas | Núcleo | Cuentas y ofertas |
 
 ## Verificación local (equivalente al CI)
 
@@ -71,18 +79,16 @@ Grupo 2 · Arquitectura de Software · Carrera de Sistemas de la Información ·
 npx --yes @redocly/cli lint compartido/contrato/openapi.yaml --skip-rule no-unused-components --skip-rule info-license --skip-rule security-defined
 ```
 
-### Backend (Java 21, cuando exista pom.xml o build.gradle en arquitecturas/)
+### Backend (Java 21 y la base encendida)
 ```bash
-# Con Maven
+cd arquitecturas/01-monolitica
 ./mvnw -B test
-
-# Con Gradle
-./gradlew test --no-daemon
 ```
 
-### Frontend (Node.js 24, cuando exista package.json en web/)
+### Frontend (Node.js 24)
 ```bash
+cd web
 npm ci
-npm run build --if-present
-npm test --if-present
+npm run build
+npm test
 ```
