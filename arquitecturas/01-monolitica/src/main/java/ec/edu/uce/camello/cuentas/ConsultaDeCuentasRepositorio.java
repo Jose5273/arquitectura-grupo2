@@ -9,6 +9,8 @@ import java.util.Optional;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import ec.edu.uce.camello.cuentas.dominio.Rol;
+
 @Repository
 public class ConsultaDeCuentasRepositorio {
 
@@ -58,6 +60,19 @@ public class ConsultaDeCuentasRepositorio {
                     fila.getString("barrio")));
         });
         return locales;
+    }
+
+    public Optional<String> buscarDireccion(long negocioId) {
+        return jdbcTemplate.queryForList("""
+                SELECT direccion
+                FROM negocio
+                WHERE cuenta_id = ? AND direccion IS NOT NULL
+                """, String.class, negocioId).stream().findFirst();
+    }
+
+    public Optional<Rol> buscarRol(long cuentaId) {
+        return jdbcTemplate.queryForList("SELECT rol FROM cuenta WHERE id = ?", String.class, cuentaId)
+                .stream().findFirst().map(Rol::valueOf);
     }
 
     private List<String> habilidadesDe(long estudianteId) {

@@ -48,6 +48,10 @@ public class OfertaRepositorio {
                 (Object) ofertaIds.toArray(Long[]::new));
     }
 
+    public List<Long> idsDelNegocio(long negocioId) {
+        return jdbcTemplate.queryForList("SELECT id FROM oferta WHERE negocio_id = ?", Long.class, negocioId);
+    }
+
     /** Hace esperar a cualquier otra petición que quiera cambiar esta oferta. */
     public void bloquear(long ofertaId) {
         jdbcTemplate.queryForList("SELECT id FROM oferta WHERE id = ? FOR UPDATE", ofertaId);
