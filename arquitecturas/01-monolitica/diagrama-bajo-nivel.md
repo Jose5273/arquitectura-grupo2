@@ -9,11 +9,29 @@ flowchart TB
         direction TB
         CU0["CuentaControlador"]
         CU1["CuentaServicio"]
-        CU2["Correo institucional"]
-        CU3["CuentaRepositorio"]
+        CU2["SesionServicio"]
+        CU3["EmisorDeCodigos"]
+        CU4["ReglasDeCuenta y ReglasDeCodigo"]
+        CU5["ReglasDeSesion"]
+        CU6["TokensDeSesion"]
+        CU7["AlmacenDeFotosLocal"]
+        CU8["CorreoDePruebaLocal"]
+        CU9["CuentaRepositorio"]
+        CU10["CodigoRepositorio"]
+        CU11["SesionRepositorio"]
         CU0 --> CU1
-        CU1 --> CU2
+        CU0 --> CU2
+        CU1 --> CU4
+        CU1 --> CU3
+        CU1 --> CU7
+        CU1 --> CU9
+        CU2 --> CU5
         CU2 --> CU3
+        CU2 --> CU6
+        CU2 --> CU10
+        CU2 --> CU11
+        CU3 --> CU4
+        CU3 --> CU8
     end
     subgraph OF[Ofertas]
         direction TB
@@ -53,13 +71,16 @@ flowchart TB
     EM1 -.-> OF1
     EM1 -.-> CU1
     OF1 -.-> CU1
-    CU3 --> BD
+    CU9 --> BD
+    CU10 --> BD
+    CU11 --> BD
     OF3 --> BD
     EM3 --> BD
     PO3 --> BD
 ```
 
 - Cada carpeta tiene su controlador, su servicio, sus reglas y su repositorio.
+- En Cuentas, `ReglasDeCuenta`, `ReglasDeCodigo`, `ReglasDeSesion` y `TokensDeSesion` no dependen de Spring ni de la base de datos; `AutenticacionInterceptor` comprueba el `Bearer` y el rol antes de entrar a los controladores.
 - Las flechas punteadas son llamadas entre servicios y van en un solo sentido: Postulaciones puede usar a los otros tres, pero Cuentas no conoce a nadie. Así no se llaman en círculo.
 - Cada servicio lee solo sus tablas, y eso facilita separarlos después.
 

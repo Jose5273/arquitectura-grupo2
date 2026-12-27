@@ -11,8 +11,23 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
 
 server:
   port: 8081
   servlet:
     context-path: /v1
+
+camello:
+  cuentas:
+    # Secreto para firmar los tokens y calcular las huellas de códigos y renovaciones.
+    secreto: ${CUENTAS_SECRETO:secreto-local-camello-para-cuentas-32-bytes}
+    directorio-fotos: ${CUENTAS_DIRECTORIO_FOTOS:fotos}
+  correo:
+    # Bandeja de prueba local: aquí se escriben los correos que enviaría la aplicación.
+    archivo: ${CORREO_LOCAL_ARCHIVO:correo-local/bandeja.log}
+  web:
+    origenes: ${ORIGENES_WEB:http://localhost:5173,http://127.0.0.1:5173}
