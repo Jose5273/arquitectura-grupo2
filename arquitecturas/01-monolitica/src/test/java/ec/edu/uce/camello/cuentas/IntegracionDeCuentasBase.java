@@ -4,6 +4,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
@@ -17,6 +19,8 @@ import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
+
+import javax.imageio.ImageIO;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,8 +44,8 @@ abstract class IntegracionDeCuentasBase {
     protected static final Path FOTOS = Path.of("target", "fotos-de-prueba");
     protected static final Instant INICIO = ConfiguracionDeCuentasDePrueba.INICIO;
     protected static final JsonMapper JSON = JsonMapper.builder().build();
-    protected static final byte[] FOTO_PNG = new byte[] {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A};
-    protected static final byte[] FOTO_JPG = new byte[] {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0};
+    protected static final byte[] FOTO_PNG = imagenDePrueba("png");
+    protected static final byte[] FOTO_JPG = imagenDePrueba("jpg");
 
     @Autowired
     protected WebApplicationContext contexto;
@@ -59,6 +63,18 @@ abstract class IntegracionDeCuentasBase {
         reloj.fijar(INICIO);
         Files.deleteIfExists(BANDEJA);
         mockMvc = MockMvcBuilders.webAppContextSetup(contexto).build();
+    }
+
+    protected static byte[] imagenDePrueba(String formato) {
+        BufferedImage imagen = new BufferedImage(2, 2, BufferedImage.TYPE_INT_RGB);
+        try (ByteArrayOutputStream salida = new ByteArrayOutputStream()) {
+            if (!ImageIO.write(imagen, formato, salida)) {
+                throw new IllegalStateException("No se pudo crear la imagen de prueba: " + formato);
+            }
+            return salida.toByteArray();
+        } catch (IOException error) {
+            throw new UncheckedIOException(error);
+        }
     }
 
     protected static String nuevoCorreoEstudiante() {

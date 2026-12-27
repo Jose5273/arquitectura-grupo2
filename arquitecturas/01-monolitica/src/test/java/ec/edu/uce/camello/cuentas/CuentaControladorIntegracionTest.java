@@ -219,6 +219,25 @@ class CuentaControladorIntegracionTest extends IntegracionDeCuentasBase {
     }
 
     @Test
+    void rechazaUnArchivoDeTextoAunqueSeDeclareComoJpg() throws Exception {
+        String correo = nuevoCorreoEstudiante();
+        int fotosAntes = contarFotos();
+        byte[] texto = "esto no es una imagen".getBytes(StandardCharsets.UTF_8);
+
+        mockMvc.perform(registro(
+                        "ESTUDIANTE", "Ana Pérez", correo, "true",
+                        "foto.jpg", "image/jpeg", texto))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("DATOS_INVALIDOS"))
+                .andExpect(jsonPath("$.campos[0].campo").value("foto"))
+                .andExpect(jsonPath("$.campos[0].mensaje").value("La foto debe ser JPG o PNG."));
+
+        assertThat(contarCuentas(correo)).isZero();
+        assertThat(contarFotos()).isEqualTo(fotosAntes);
+        assertThat(contarCorreos(correo)).isZero();
+    }
+
+    @Test
     void rechazaNombreDemasiadoLargoYCorreoInstitucionalParecido() throws Exception {
         MvcResult resultado = mockMvc.perform(registro(
                         "ESTUDIANTE", "x".repeat(81), "ana@uce.edu.ec.com", "true",
