@@ -51,6 +51,8 @@ jobs:
       BD_USUARIO: camello
       BD_CLAVE: camello
       BD_PUERTO: 5432
+      # Valor solo para las pruebas automáticas; en producción es obligatorio configurarlo.
+      CUENTAS_SECRETO: secreto-de-pruebas-del-ci-camello-32-bytes
     steps:
       - name: Descargar codigo
         uses: actions/checkout@v4
