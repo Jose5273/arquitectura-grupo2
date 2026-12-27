@@ -7,6 +7,8 @@ import java.util.Map;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import ec.edu.uce.camello.cuentas.Nota;
+
 /** Promedios del estudiante. Una nota cuenta solo cuando los dos calificaron ese periodo. */
 @Repository
 public class NotaRepositorio {
