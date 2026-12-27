@@ -22,22 +22,37 @@ Toda la aplicación es un solo proyecto que se despliega como una sola unidad: c
 
 ## Cómo ejecutarla
 
-Necesitas Docker Desktop y Java 21. Desde esta carpeta, en PowerShell, crea tu archivo de configuración:
+Necesitas Docker Desktop encendido. Desde esta carpeta (en macOS/Linux usa `cp .env.example .env`):
 
 ```powershell
 Copy-Item .env.example .env
+docker compose up -d --build --wait
 ```
 
-Cambia la clave en `.env` antes de encender la base por primera vez. Después:
+Antes de encenderlo por primera vez, cambia `BD_CLAVE` y `CUENTAS_SECRETO` (mínimo 32 caracteres) en `.env`.
+
+Servicios levantados:
+- **Web (React + Nginx):** <http://localhost:5173>
+- **Backend (Spring Boot):** <http://localhost:8081/v1/salud>
+- **Base de datos (PostgreSQL 17):** `localhost:5434`
+- **Correo de prueba:** ver códigos con `docker compose logs -f correo`
+
+Para detener todo:
 
 ```powershell
-docker compose up -d --wait
+docker compose down
+```
+
+### Desarrollo local (sin contenedores para backend/web)
+
+Si solo quieres encender PostgreSQL y correr Java/Node en tu máquina:
+
+```powershell
+docker compose up -d --wait base-datos
 .\mvnw.cmd spring-boot:run
 ```
 
-Para comprobar que responde, abre <http://localhost:8081/v1/salud>.
-
-Las pruebas se ejecutan con `.\mvnw.cmd test` y necesitan la base encendida y `CUENTAS_SECRETO` en `.env` o en las variables de entorno.
+Las pruebas del backend se ejecutan con `.\mvnw.cmd test` y necesitan la base encendida y `CUENTAS_SECRETO` en `.env` o en las variables de entorno.
 
 Al arrancar, Flyway aplica las migraciones de `src/main/resources/db/migration/` y deja la base lista desde cero. Para revisar los catálogos cargados, abre <http://localhost:8081/v1/catalogos>.
 
