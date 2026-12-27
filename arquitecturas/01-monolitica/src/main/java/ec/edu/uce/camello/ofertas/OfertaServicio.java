@@ -1,0 +1,45 @@
+package ec.edu.uce.camello.ofertas;
+
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.stereotype.Service;
+
+import ec.edu.uce.camello.cuentas.ConsultaDeCuentasServicio;
+import ec.edu.uce.camello.cuentas.DatosDelLocal;
+import ec.edu.uce.camello.errores.CodigoDeError;
+import ec.edu.uce.camello.errores.ErrorDeNegocio;
+
+@Service
+public class OfertaServicio {
+
+    private final OfertaRepositorio ofertas;
+    private final ConsultaDeCuentasServicio cuentas;
+
+    public OfertaServicio(OfertaRepositorio ofertas, ConsultaDeCuentasServicio cuentas) {
+        this.ofertas = ofertas;
+        this.cuentas = cuentas;
+    }
+
+    public List<Oferta> consultarPublicadas() {
+        Map<Long, DatosDelLocal> locales = cuentas.consultarLocales();
+        return ofertas.consultarPublicadas().stream()
+                .filter(oferta -> locales.containsKey(oferta.negocioId()))
+                .map(oferta -> completar(oferta, locales))
+                .toList();
+    }
+
+    public Oferta buscarOferta(long ofertaId) {
+        Map<Long, DatosDelLocal> locales = cuentas.consultarLocales();
+        return ofertas.buscarPorId(ofertaId)
+                .filter(oferta -> locales.containsKey(oferta.negocioId()))
+                .map(oferta -> completar(oferta, locales))
+                .orElseThrow(() -> new ErrorDeNegocio(
+                        CodigoDeError.NO_EXISTE, "No encontramos lo que buscas."));
+    }
+
+    private static Oferta completar(Oferta oferta, Map<Long, DatosDelLocal> locales) {
+        DatosDelLocal local = locales.get(oferta.negocioId());
+        return oferta.conNegocio(local.nombre(), local.barrio());
+    }
+}
