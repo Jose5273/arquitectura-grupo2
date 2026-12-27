@@ -7,6 +7,7 @@ import './estilos/componentes.css'
 import './estilos/plantilla.css'
 import './estilos/cuentas.css'
 import './estilos/trabajos.css'
+import './estilos/empleador.css'
 
 createRoot(document.getElementById('raiz')!).render(
   <StrictMode>
