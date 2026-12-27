@@ -4,6 +4,8 @@ import java.util.Set;
 
 public class CalculadoraDeAfinidad {
 
+    private static final int MINIMO_POR_HABILIDADES = 12;
+
     public Afinidad calcular(PerfilParaAfinidad perfil, OfertaParaAfinidad oferta) {
         int terminados = perfil.terminadosPorCategoria().getOrDefault(oferta.categoria(), 0);
         int vecesElegido = perfil.vecesPorGusto().getOrDefault(oferta.gusto(), 0);
@@ -16,9 +18,12 @@ public class CalculadoraDeAfinidad {
     }
 
     public int puntosPorHabilidades(Set<String> pedidas, Set<String> propias) {
+        if (pedidas.isEmpty()) {
+            return MINIMO_POR_HABILIDADES;
+        }
         long cumplidas = pedidas.stream().filter(propias::contains).count();
         long puntos = Math.round(40.0 * cumplidas / pedidas.size());
-        return (int) Math.max(12, puntos);
+        return (int) Math.max(MINIMO_POR_HABILIDADES, puntos);
     }
 
     public int puntosPorExperiencia(int trabajosTerminados) {
