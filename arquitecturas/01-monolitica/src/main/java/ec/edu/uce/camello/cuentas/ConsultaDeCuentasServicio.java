@@ -5,6 +5,9 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
+import ec.edu.uce.camello.errores.CodigoDeError;
+import ec.edu.uce.camello.errores.ErrorDeNegocio;
+
 /** Lo que Cuentas le presta a las otras partes, para que ninguna lea sus tablas. */
 @Service
 public class ConsultaDeCuentasServicio {
@@ -18,6 +21,11 @@ public class ConsultaDeCuentasServicio {
     /** Está vacío si el estudiante todavía no completa su perfil. */
     public Optional<PerfilDelEstudiante> buscarPerfil(long estudianteId) {
         return repositorio.buscarPerfil(estudianteId);
+    }
+
+    public DatosDelPostulante buscarPostulante(long estudianteId) {
+        return repositorio.buscarPostulante(estudianteId).orElseThrow(() -> new ErrorDeNegocio(
+                CodigoDeError.NO_EXISTE, "No encontramos lo que buscas."));
     }
 
     public Map<Long, DatosDelLocal> consultarLocales() {
