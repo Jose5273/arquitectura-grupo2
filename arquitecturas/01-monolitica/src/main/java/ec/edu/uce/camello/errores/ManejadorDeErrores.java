@@ -9,10 +9,18 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @RestControllerAdvice
 public class ManejadorDeErrores {
+
+    @ExceptionHandler(ErrorDeDatosInvalidos.class)
+    public ProblemDetail responderErrorDeDatosInvalidos(ErrorDeDatosInvalidos error) {
+        return conCampos(error.campos());
+    }
 
     @ExceptionHandler(ErrorDeNegocio.class)
     public ProblemDetail responderErrorDeNegocio(ErrorDeNegocio error) {
@@ -24,9 +32,7 @@ public class ManejadorDeErrores {
         List<CampoInvalido> campos = error.getFieldErrors().stream()
                 .map(campo -> new CampoInvalido(campo.getField(), campo.getDefaultMessage()))
                 .toList();
-        ProblemDetail respuesta = crearRespuesta(CodigoDeError.DATOS_INVALIDOS, "Revisa los campos marcados.");
-        respuesta.setProperty("campos", campos);
-        return respuesta;
+        return conCampos(campos);
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
@@ -34,9 +40,25 @@ public class ManejadorDeErrores {
         return crearRespuesta(CodigoDeError.DATOS_INVALIDOS, "No pudimos leer los datos enviados.");
     }
 
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ProblemDetail responderFotoDemasiadoGrande() {
+        return conCampos(List.of(new CampoInvalido("foto", "La foto pesa más de 5 MB.")));
+    }
+
+    @ExceptionHandler({MissingServletRequestPartException.class, MultipartException.class})
+    public ProblemDetail responderFormularioIlegible() {
+        return crearRespuesta(CodigoDeError.DATOS_INVALIDOS, "No pudimos leer los datos enviados.");
+    }
+
     @ExceptionHandler(NoResourceFoundException.class)
     public ProblemDetail responderNoExiste() {
         return crearRespuesta(CodigoDeError.NO_EXISTE, "No encontramos lo que buscas.");
+    }
+
+    private ProblemDetail conCampos(List<CampoInvalido> campos) {
+        ProblemDetail respuesta = crearRespuesta(CodigoDeError.DATOS_INVALIDOS, "Revisa los campos marcados.");
+        respuesta.setProperty("campos", campos);
+        return respuesta;
     }
 
     private ProblemDetail crearRespuesta(CodigoDeError codigo, String detalle) {

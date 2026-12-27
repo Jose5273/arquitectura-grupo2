@@ -31,3 +31,7 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Datos generados en local ###
+fotos/
+correo-local/
