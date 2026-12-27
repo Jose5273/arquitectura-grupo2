@@ -57,6 +57,15 @@ Quien no sea estudiante puede registrarse con cualquier correo válido; los estu
 
 Configuración adicional en `.env`: `CUENTAS_SECRETO` (obligatorio, al menos 32 bytes; firma los tokens y las huellas y sin él la aplicación no arranca), `CUENTAS_DIRECTORIO_FOTOS`, `CORREO_LOCAL_ARCHIVO` y `ORIGENES_WEB` (orígenes permitidos por CORS, separados por coma).
 
+## Perfil del estudiante (CAM-20)
+
+- `GET /estudiantes/yo`: devuelve la cuenta del estudiante, su perfil (`null` si aún no lo guarda) y su nota visible. Solo el dueño de la cuenta puede consultarlo.
+- `PUT /estudiantes/yo`: guarda carrera, semestre, fecha de nacimiento, habilidades, horario, las seis elecciones del juego de gustos y, si quiere, su sector. Responde `200` con el perfil actualizado; si algo no cumple, `400 DATOS_INVALIDOS` con los `campos` que fallan y no guarda nada. Reemplaza el perfil anterior completo.
+
+Las reglas están en `ReglasDePerfilEstudiante`, sin Spring ni base de datos: carrera y sector del catálogo, semestre del 1 al 10, fecha de nacimiento real, no futura y desde 1900, de 2 a 15 habilidades únicas sin distinguir mayúsculas, hasta 40 clases con horas en punto o y media, `desde` antes de `hasta` y sin cruces el mismo día (tocarse no choca), y exactamente 6 gustos válidos.
+
+El sector es opcional y privado: solo lo devuelven `GET` y `PUT /estudiantes/yo` a su dueño. No aparece en recomendaciones, postulaciones, trabajos ni calificaciones. `EstudianteRepositorio` lee y escribe las tablas del perfil dentro de una transacción, y la nota visible llega por el puerto `NotasDeEstudiantes`, que implementa Postulaciones con sus propias tablas. Al renovar o volver a iniciar sesión, `perfilCompleto` ya refleja si el perfil quedó guardado.
+
 ## Trabajos para ti (CAM-19)
 
 - `GET /recomendaciones`: los trabajos ordenados por afinidad. Cada uno dice si choca, con qué clase, y si queda cerca de la casa del estudiante.
