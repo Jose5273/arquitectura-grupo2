@@ -11,6 +11,10 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+  jackson:
+    deserialization:
+      # Sin esto, una nota de 4.7 se guardaría como 4 sin avisar.
+      accept-float-as-int: false
   servlet:
     multipart:
       max-file-size: 5MB

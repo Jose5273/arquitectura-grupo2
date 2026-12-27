@@ -47,6 +47,10 @@ public class OfertaServicio {
                 .collect(toMap(Oferta::id, oferta -> completar(oferta, locales)));
     }
 
+    public List<Long> idsDelNegocio(long negocioId) {
+        return ofertas.idsDelNegocio(negocioId);
+    }
+
     /** Se usa dentro de una transacción: nadie más cambia la oferta hasta que termine. */
     public Oferta buscarOfertaParaCambiar(long ofertaId) {
         ofertas.bloquear(ofertaId);

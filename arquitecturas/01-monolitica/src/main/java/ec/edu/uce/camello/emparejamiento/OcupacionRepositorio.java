@@ -48,4 +48,8 @@ public class OcupacionRepositorio {
                 """, estudianteId, trabajoId, titulo, turno.tipo(), turno.dia(), turno.fecha(),
                 turno.desde(), turno.hasta());
     }
+
+    public void liberar(long trabajoId) {
+        jdbcTemplate.update("DELETE FROM bloque_ocupado WHERE trabajo_id = ?", trabajoId);
+    }
 }

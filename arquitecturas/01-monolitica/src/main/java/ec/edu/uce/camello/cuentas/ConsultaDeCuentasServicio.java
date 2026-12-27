@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
+import ec.edu.uce.camello.cuentas.dominio.Rol;
 import ec.edu.uce.camello.errores.CodigoDeError;
 import ec.edu.uce.camello.errores.ErrorDeNegocio;
 
@@ -24,11 +25,23 @@ public class ConsultaDeCuentasServicio {
     }
 
     public DatosDelPostulante buscarPostulante(long estudianteId) {
-        return repositorio.buscarPostulante(estudianteId).orElseThrow(() -> new ErrorDeNegocio(
-                CodigoDeError.NO_EXISTE, "No encontramos lo que buscas."));
+        return repositorio.buscarPostulante(estudianteId).orElseThrow(ConsultaDeCuentasServicio::noExiste);
+    }
+
+    /** Solo se muestra a quien ya aceptaron, así que se pide aparte de los datos del local. */
+    public String buscarDireccion(long negocioId) {
+        return repositorio.buscarDireccion(negocioId).orElseThrow(ConsultaDeCuentasServicio::noExiste);
+    }
+
+    public Rol buscarRol(long cuentaId) {
+        return repositorio.buscarRol(cuentaId).orElseThrow(ConsultaDeCuentasServicio::noExiste);
     }
 
     public Map<Long, DatosDelLocal> consultarLocales() {
         return repositorio.consultarLocales();
+    }
+
+    private static ErrorDeNegocio noExiste() {
+        return new ErrorDeNegocio(CodigoDeError.NO_EXISTE, "No encontramos lo que buscas.");
     }
 }

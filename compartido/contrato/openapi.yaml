@@ -61,8 +61,11 @@ info:
     menor y, si empatan, por `id` de menor a mayor.
 
     **Calificaciones.** Un trabajo de un solo día se califica una vez, cuando termina. Uno
-    semanal se califica una vez por mes desde que empieza. Nadie ve la nota del otro hasta que
-    ambos califican el mismo periodo, y los promedios solo cuentan las notas visibles.
+    semanal se califica una vez por mes desde que empieza, y solo por el mes actual. Cuando
+    termina no se abren más meses: queda el último que se trabajó, si falta calificarlo. Los
+    meses anteriores ya no se pueden calificar, pero sus notas se conservan. Nadie ve la nota
+    del otro hasta que ambos califican el mismo periodo, y los promedios solo cuentan las notas
+    visibles.
 
     **Errores.** Todos usan `application/problem+json`. Quien usa la API decide por `codigo`, nunca por
     el texto. Los nombres `type`, `title`, `status` y `detail` son del estándar RFC 9457.
