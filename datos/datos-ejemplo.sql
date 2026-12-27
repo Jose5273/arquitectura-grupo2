@@ -77,8 +77,8 @@ ON CONFLICT (estudiante_id, habilidad) DO NOTHING;
 -- 5. Elecciones del juego (6 rondas por estudiante)
 INSERT INTO eleccion (estudiante_id, ronda, gusto) VALUES
   (1, 1, 'ARREGLAR'),  (1, 2, 'CREAR'),     (1, 3, 'ARREGLAR'), (1, 4, 'ORGANIZAR'), (1, 5, 'CREAR'),     (1, 6, 'ARREGLAR'),
-  (2, 1, 'ENSENAR'),   (2, 2, 'ORGANIZAR'), (2, 3, 'ENSENAR'),  (2, 4, 'ATENDER'),   (2, 5, 'ORGANIZAR'), (2, 6, 'ENSENAR'),
-  (3, 1, 'CREAR'),     (3, 2, 'ARREGLAR'),  (3, 3, 'CREAR'),    (3, 4, 'ATENDER'),   (3, 5, 'CREAR'),     (3, 6, 'ARREGLAR'),
+  (2, 1, 'ENSENAR'),  (2, 2, 'ORGANIZAR'), (2, 3, 'ATENDER'),  (2, 4, 'ENSENAR'),   (2, 5, 'CREAR'), (2, 6, 'ORGANIZAR'),
+  (3, 1, 'ARREGLAR'), (3, 2, 'CREAR'),     (3, 3, 'ARREGLAR'), (3, 4, 'ORGANIZAR'), (3, 5, 'CREAR'), (3, 6, 'ATENDER'),
   (4, 1, 'ORGANIZAR'), (4, 2, 'ARREGLAR'),  (4, 3, 'ORGANIZAR'),(4, 4, 'CREAR'),     (4, 5, 'ATENDER'),   (4, 6, 'ARREGLAR')
 ON CONFLICT (estudiante_id, ronda) DO NOTHING;
 
