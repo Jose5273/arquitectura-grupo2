@@ -57,6 +57,32 @@ Quien no sea estudiante puede registrarse con cualquier correo válido; los estu
 
 Configuración adicional en `.env`: `CUENTAS_SECRETO` (al menos 32 bytes; firma los tokens y las huellas), `CUENTAS_DIRECTORIO_FOTOS`, `CORREO_LOCAL_ARCHIVO` y `ORIGENES_WEB` (orígenes permitidos por CORS, separados por coma).
 
+## Trabajos para ti (CAM-19)
+
+- `GET /recomendaciones`: los trabajos ordenados por afinidad. Cada uno dice si choca, con qué clase, y si queda cerca de la casa del estudiante.
+- `GET /recomendaciones/{ofertaId}`: lo mismo, para un solo trabajo.
+- `PUT` y `DELETE /guardados/{ofertaId}`: guardar un trabajo para después o quitarlo.
+
+Todas son para estudiantes. Si el perfil no está completo, responden `409 PERFIL_INCOMPLETO`, porque sin horario no se puede saber qué trabajo cabe.
+
+## Postular y decidir (CAM-23)
+
+- `POST /postulaciones`: el estudiante postula. La afinidad de ese momento queda guardada y no cambia aunque después edite su perfil.
+- `GET /postulaciones/enviadas`: las postulaciones del estudiante.
+- `GET /postulaciones/recibidas?ofertaId=`: quién postuló a una oferta, de mayor a menor afinidad. Solo las ve el negocio que la publicó.
+- `PUT /postulaciones/{postulacionId}/estado`: aceptar, rechazar o deshacer la decisión.
+
+Al aceptar, se crea el trabajo, se ocupa el horario del estudiante y se cierra la oferta. Se guarda todo junto o no se guarda nada. La decisión se puede deshacer mientras el trabajo no haya empezado.
+
+## Trabajo y calificaciones (CAM-27)
+
+- `GET /trabajos`: los trabajos aceptados, para los dos lados. Aquí aparece la dirección exacta del negocio.
+- `PUT /trabajos/{trabajoId}/estado`: el negocio marca cuándo empieza y cuándo termina. Uno de un solo día pasa directo a terminado.
+- `GET` y `POST /trabajos/{trabajoId}/calificaciones`: ver las notas del trabajo y calificar. La nota del otro aparece cuando los dos ya calificaron.
+- `GET /calificaciones?cuentaId=`: las notas visibles que recibió una cuenta.
+
+Los trabajos semanales se califican una vez por mes; los de un solo día, al terminar.
+
 ## Diagrama de bajo nivel
 
 Está en [diagrama-bajo-nivel.md](diagrama-bajo-nivel.md).
