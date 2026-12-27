@@ -81,6 +81,12 @@ public class EmparejamientoServicio {
         ocupaciones.ocupar(estudianteId, trabajoId, oferta.titulo(), oferta.turno());
     }
 
+    /** Al terminar, el horario queda libre y el estudiante gana experiencia en esa categoría. */
+    public void registrarTrabajoTerminado(long estudianteId, long trabajoId, String categoria) {
+        ocupaciones.liberar(trabajoId);
+        experiencia.sumarTerminado(estudianteId, categoria);
+    }
+
     private PerfilDelEstudiante exigirPerfil(long estudianteId) {
         return cuentas.buscarPerfil(estudianteId).orElseThrow(() -> new ErrorDeNegocio(
                 CodigoDeError.PERFIL_INCOMPLETO, "Completa tu perfil para seguir."));

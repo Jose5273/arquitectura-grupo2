@@ -26,4 +26,12 @@ public class ExperienciaRepositorio {
         }, estudianteId);
         return terminados;
     }
+
+    public void sumarTerminado(long estudianteId, String categoria) {
+        jdbcTemplate.update("""
+                INSERT INTO experiencia (estudiante_id, categoria, cantidad)
+                VALUES (?, ?, 1)
+                ON CONFLICT (estudiante_id, categoria) DO UPDATE SET cantidad = experiencia.cantidad + 1
+                """, estudianteId, categoria);
+    }
 }
