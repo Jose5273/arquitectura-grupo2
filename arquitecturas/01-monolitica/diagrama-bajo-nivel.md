@@ -86,5 +86,7 @@ flowchart TB
 - `ConsultaDeCuentasServicio` entrega a las otras partes el perfil del estudiante y los datos del local. Emparejamiento usa el sector para saber qué queda cerca, pero no lo devuelve.
 - `EvaluadorDeOfertas` junta el choque, la afinidad y la cercanía. No depende de Spring ni de la base de datos.
 - Al aceptar, `PostulacionServicio` guarda en una sola transacción la decisión, el trabajo, el horario ocupado y la oferta cerrada. Si algo falla, no se guarda nada.
+- `EstadoDeTrabajo` y `PeriodoDeCalificacion` dicen cuándo avanza un trabajo y qué mes se califica. Tampoco dependen de Spring ni de la base de datos.
+- Un trabajo semanal que ya terminó solo se puede calificar por su último mes.
 
 Los nombres de las clases son una propuesta.
