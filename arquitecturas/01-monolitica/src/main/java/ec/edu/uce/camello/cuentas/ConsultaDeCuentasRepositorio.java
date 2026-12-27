@@ -1,0 +1,81 @@
+package ec.edu.uce.camello.cuentas;
+
+import java.time.LocalTime;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public class ConsultaDeCuentasRepositorio {
+
+    private final JdbcTemplate jdbcTemplate;
+
+    public ConsultaDeCuentasRepositorio(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
+    }
+
+    public Optional<PerfilDelEstudiante> buscarPerfil(long estudianteId) {
+        return jdbcTemplate.query("""
+                SELECT carrera, sector
+                FROM estudiante
+                WHERE cuenta_id = ? AND carrera IS NOT NULL
+                """, (fila, numero) -> new PerfilDelEstudiante(
+                fila.getString("carrera"),
+                fila.getString("sector"),
+                habilidadesDe(estudianteId),
+                clasesDe(estudianteId),
+                vecesPorGustoDe(estudianteId)), estudianteId).stream().findFirst();
+    }
+
+    public Map<Long, DatosDelLocal> consultarLocales() {
+        Map<Long, DatosDelLocal> locales = new HashMap<>();
+        jdbcTemplate.query("""
+                SELECT cuenta_id, nombre, barrio
+                FROM negocio
+                WHERE nombre IS NOT NULL
+                """, fila -> {
+            locales.put(fila.getLong("cuenta_id"), new DatosDelLocal(
+                    fila.getString("nombre"),
+                    fila.getString("barrio")));
+        });
+        return locales;
+    }
+
+    private List<String> habilidadesDe(long estudianteId) {
+        return jdbcTemplate.queryForList("""
+                SELECT habilidad
+                FROM estudiante_habilidad
+                WHERE estudiante_id = ?
+                ORDER BY orden
+                """, String.class, estudianteId);
+    }
+
+    private List<ClaseDelEstudiante> clasesDe(long estudianteId) {
+        return jdbcTemplate.query("""
+                SELECT dia, desde, hasta, materia
+                FROM clase
+                WHERE estudiante_id = ?
+                """, (fila, numero) -> new ClaseDelEstudiante(
+                fila.getString("dia"),
+                fila.getObject("desde", LocalTime.class),
+                fila.getObject("hasta", LocalTime.class),
+                fila.getString("materia")), estudianteId);
+    }
+
+    private Map<String, Integer> vecesPorGustoDe(long estudianteId) {
+        Map<String, Integer> veces = new HashMap<>();
+        jdbcTemplate.query("""
+                SELECT gusto, count(*) AS veces
+                FROM eleccion
+                WHERE estudiante_id = ?
+                GROUP BY gusto
+                """, fila -> {
+            veces.put(fila.getString("gusto"), fila.getInt("veces"));
+        }, estudianteId);
+        return veces;
+    }
+}

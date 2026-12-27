@@ -7,8 +7,11 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
@@ -33,6 +36,26 @@ public class ManejadorDeErrores {
                 .map(campo -> new CampoInvalido(campo.getField(), campo.getDefaultMessage()))
                 .toList();
         return conCampos(campos);
+    }
+
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    public ProblemDetail responderParametrosInvalidos(HandlerMethodValidationException error) {
+        List<CampoInvalido> campos = error.getParameterValidationResults().stream()
+                .map(resultado -> new CampoInvalido(
+                        resultado.getMethodParameter().getParameterName(),
+                        resultado.getResolvableErrors().getFirst().getDefaultMessage()))
+                .toList();
+        return conCampos(campos);
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ProblemDetail responderParametroIlegible(MethodArgumentTypeMismatchException error) {
+        return conCampos(List.of(new CampoInvalido(error.getName(), "Este valor no es válido")));
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ProblemDetail responderParametroFaltante(MissingServletRequestParameterException error) {
+        return conCampos(List.of(new CampoInvalido(error.getParameterName(), "Este dato es obligatorio")));
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
