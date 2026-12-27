@@ -1,7 +1,7 @@
 # Monolítica
 
 - **Estado:** Confirmada
-- **Responsable:** por asignar
+- **Responsables:** Jhon (núcleo), José (cuentas y ofertas), Bruno (frontend) y Alex (DevOps y pruebas)
 - **Puerto local:** 8081
 
 ## La idea

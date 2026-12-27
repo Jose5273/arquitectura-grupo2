@@ -13,11 +13,11 @@ El proyecto avanza en seis fases. Cada fase se divide en sprints de máximo dos 
 
 ## Fase 0, paso a paso
 
-- [ ] Leer la presentación de bases y votar el nombre.
+- [x] Elegir el nombre: Camello.
 - [ ] Confirmar con el ingeniero el alcance y las tres arquitecturas por definir.
-- [ ] Crear el tablero de Jira y repartir roles.
+- [x] Crear el tablero de Jira y repartir roles.
 - [ ] Taller de DDD estratégico (una hora, todo el grupo).
-- [ ] Cerrar el lenguaje ubicuo y el mapa de contextos.
+- [x] Cerrar el lenguaje ubicuo y el mapa de contextos.
 
 ## Ideas extra (elegimos dos o tres)
 
