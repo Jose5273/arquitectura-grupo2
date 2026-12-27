@@ -1,4 +1,4 @@
-﻿import { Navigate, Route, Routes } from 'react-router'
+import { Navigate, Route, Routes } from 'react-router'
 import { useSesion } from '../hooks/useSesion'
 import { CrearPerfil } from '../paginas/cuentas/CrearPerfil'
 import { Cuentas } from '../paginas/cuentas/Cuentas'
