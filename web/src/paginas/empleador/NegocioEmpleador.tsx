@@ -423,19 +423,19 @@ export function NegocioEmpleador() {
           {seguridad && (
             <section className="empleador-seguridad" aria-label="Estado de verificación">
               <p className="seguridad-fila">
-                <span className="visto" aria-hidden="true">✓</span>
+                {seguridad.correoVerificado && <span className="visto" aria-hidden="true">✓</span>}
                 Correo institucional/personal
                 <span className="seguridad-estado">
                   {seguridad.correoVerificado ? 'Verificado' : 'Pendiente'}
                 </span>
               </p>
               <p className="seguridad-fila">
-                <span className="visto" aria-hidden="true">✓</span>
+                {seguridad.identidad === 'REVISADA' && <span className="visto" aria-hidden="true">✓</span>}
                 Identidad
                 <span className="seguridad-estado">{nombreDeRevision(seguridad.identidad)}</span>
               </p>
               <p className="seguridad-fila">
-                <span className="visto" aria-hidden="true">✓</span>
+                {seguridad.direccion === 'REVISADA' && <span className="visto" aria-hidden="true">✓</span>}
                 Dirección
                 <span className="seguridad-estado">{nombreDeRevision(seguridad.direccion)}</span>
               </p>

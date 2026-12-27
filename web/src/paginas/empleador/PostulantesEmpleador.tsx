@@ -45,9 +45,9 @@ export function ListaDePostulantes({
               <ul className="arcos" aria-label={`Desglose de afinidad de ${postulante.nombre}`}>
                 {[
                   { nombre: 'Habilidades', valor: afinidad.habilidades, max: 40 },
-                  { nombre: 'Experiencia', valor: afinidad.experiencia, max: 20 },
+                  { nombre: 'Experiencia', valor: afinidad.experiencia, max: 25 },
                   { nombre: 'Cercanía', valor: afinidad.cercania, max: 20 },
-                  { nombre: 'Gustos', valor: afinidad.gustos, max: 20 },
+                  { nombre: 'Gustos', valor: afinidad.gustos, max: 15 },
                 ].map((parte) => (
                   <li key={parte.nombre} className="arco">
                     <div className="arco-marco">
