@@ -24,6 +24,11 @@ class CalculadoraDeAfinidadTest {
     }
 
     @Test
+    void daElMinimoSiLaOfertaNoPideHabilidades() {
+        assertThat(puntos(Set.of())).isEqualTo(12);
+    }
+
+    @Test
     void redondeaAlEnteroMasCercano() {
         assertThat(puntos(Set.of("Computadoras", "Excel", "Redes"))).isEqualTo(27);
     }
