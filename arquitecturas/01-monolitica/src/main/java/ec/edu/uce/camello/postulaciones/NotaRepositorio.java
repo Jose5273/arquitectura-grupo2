@@ -2,12 +2,15 @@ package ec.edu.uce.camello.postulaciones;
 
 import java.math.BigDecimal;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
-/** Promedios del estudiante. Una nota cuenta solo cuando los dos calificaron ese periodo. */
+import ec.edu.uce.camello.cuentas.NotaDelNegocio;
+
+/** Promedios del estudiante y del negocio. Una nota cuenta solo cuando los dos calificaron ese periodo. */
 @Repository
 public class NotaRepositorio {
 
@@ -35,6 +38,36 @@ public class NotaRepositorio {
                 WHERE p.estudiante_id = ? AND c.autor = 'EMPLEADOR' AND
                 """ + ES_VISIBLE, (fila, numero) -> new Nota(
                 fila.getBigDecimal("promedio"), fila.getInt("cantidad")), estudianteId);
+    }
+
+    /** Promedio visible que los estudiantes dieron al negocio a través de sus trabajos. */
+    public NotaDelNegocio notaDelNegocio(List<Long> ofertaIds) {
+        if (ofertaIds.isEmpty()) {
+            return new NotaDelNegocio(null, 0);
+        }
+        return jdbcTemplate.queryForObject("""
+                SELECT round(avg(c.nota), 1) AS promedio, count(*) AS cantidad
+                FROM calificacion c
+                JOIN trabajo t ON t.id = c.trabajo_id
+                JOIN postulacion p ON p.id = t.postulacion_id
+                WHERE p.oferta_id = ANY (?) AND c.autor = 'ESTUDIANTE' AND
+                """ + ES_VISIBLE, (fila, numero) -> new NotaDelNegocio(
+                fila.getBigDecimal("promedio"), fila.getInt("cantidad")),
+                (Object) ofertaIds.toArray(Long[]::new));
+    }
+
+    /** Estudiantes distintos con al menos un trabajo terminado en las ofertas del negocio. */
+    public int estudiantesQueTrabajaron(List<Long> ofertaIds) {
+        if (ofertaIds.isEmpty()) {
+            return 0;
+        }
+        Integer total = jdbcTemplate.queryForObject("""
+                SELECT count(DISTINCT p.estudiante_id)
+                FROM trabajo t
+                JOIN postulacion p ON p.id = t.postulacion_id
+                WHERE p.oferta_id = ANY (?) AND t.estado = 'TERMINADO'
+                """, Integer.class, (Object) ofertaIds.toArray(Long[]::new));
+        return total == null ? 0 : total;
     }
 
     /** Oferta de cada trabajo terminado con su nota, del más nuevo al más antiguo. */
