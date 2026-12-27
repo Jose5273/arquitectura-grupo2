@@ -1,8 +1,12 @@
-import { Navigate, Route, Routes } from 'react-router'
+﻿import { Navigate, Route, Routes } from 'react-router'
 import { useSesion } from '../hooks/useSesion'
 import { CrearPerfil } from '../paginas/cuentas/CrearPerfil'
 import { Cuentas } from '../paginas/cuentas/Cuentas'
 import { EnConstruccion } from '../paginas/EnConstruccion'
+import { EquipoEmpleador } from '../paginas/empleador/EquipoEmpleador'
+import { InicioEmpleador } from '../paginas/empleador/InicioEmpleador'
+import { NegocioEmpleador } from '../paginas/empleador/NegocioEmpleador'
+import { PostulantesEmpleador } from '../paginas/empleador/PostulantesEmpleador'
 import { DetalleDeTrabajo } from '../paginas/trabajos/DetalleDeTrabajo'
 import { Inicio } from '../paginas/trabajos/Inicio'
 import { PerfilDeNegocio } from '../paginas/trabajos/PerfilDeNegocio'
@@ -23,10 +27,10 @@ const rutasDeEstudiante = (
 
 const rutasDeEmpleador = (
   <>
-    <Route index element={<EnConstruccion titulo="Inicio" tarjeta="CAM-22" />} />
-    <Route path="postulantes" element={<EnConstruccion titulo="Postulantes" tarjeta="CAM-22" />} />
-    <Route path="equipo" element={<EnConstruccion titulo="Equipo" tarjeta="CAM-22" />} />
-    <Route path="negocio" element={<EnConstruccion titulo="Negocio" tarjeta="CAM-22" />} />
+    <Route index element={<InicioEmpleador />} />
+    <Route path="postulantes" element={<PostulantesEmpleador />} />
+    <Route path="equipo" element={<EquipoEmpleador />} />
+    <Route path="negocio" element={<NegocioEmpleador />} />
   </>
 )
 
