@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -62,7 +63,7 @@ public final class ReglasDePerfilEstudiante {
             EstudianteEditable datos,
             Set<String> carrerasValidas,
             Set<String> barriosValidos,
-            Set<String> gustosValidos,
+            Map<String, Integer> aparicionesPorGusto,
             LocalDate hoy) {
         EstudianteEditable entrada = datos == null
                 ? new EstudianteEditable(null, null, null, null, null, null, null)
@@ -75,7 +76,7 @@ public final class ReglasDePerfilEstudiante {
         List<String> habilidades = leerHabilidades(entrada.habilidades(), errores);
         String sector = leerSector(entrada.sector(), barriosValidos, errores);
         List<ClaseDelEstudiante> clases = leerClases(entrada.clases(), errores);
-        List<String> elecciones = leerElecciones(entrada.elecciones(), gustosValidos, errores);
+        List<String> elecciones = leerElecciones(entrada.elecciones(), aparicionesPorGusto, errores);
 
         if (!errores.isEmpty()) {
             throw new ErrorDeDatosInvalidos(errores);
@@ -258,18 +259,29 @@ public final class ReglasDePerfilEstudiante {
     }
 
     private static List<String> leerElecciones(
-            List<String> elecciones, Set<String> gustosValidos, List<CampoInvalido> errores) {
+            List<String> elecciones,
+            Map<String, Integer> aparicionesPorGusto,
+            List<CampoInvalido> errores) {
         if (elecciones == null || elecciones.size() != RONDAS_DEL_JUEGO) {
             errores.add(new CampoInvalido(
                     "elecciones", "Elige una carta en cada una de las 6 rondas."));
             return List.of();
         }
         List<String> limpias = new ArrayList<>();
+        Map<String, Integer> vecesElegido = new HashMap<>();
         for (String eleccion : elecciones) {
             String limpia = eleccion == null ? "" : eleccion.trim();
-            if (!gustosValidos.contains(limpia)) {
+            Integer apariciones = aparicionesPorGusto.get(limpia);
+            if (apariciones == null) {
                 errores.add(new CampoInvalido(
                         "elecciones", "Elige una carta en cada una de las 6 rondas."));
+                return List.of();
+            }
+            int veces = vecesElegido.merge(limpia, 1, Integer::sum);
+            if (veces > apariciones) {
+                errores.add(new CampoInvalido(
+                        "elecciones",
+                        "No puedes elegir un gusto más veces de las que aparece en el juego."));
                 return List.of();
             }
             limpias.add(limpia);

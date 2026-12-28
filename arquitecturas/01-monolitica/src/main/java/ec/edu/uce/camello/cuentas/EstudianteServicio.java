@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -54,7 +55,7 @@ public class EstudianteServicio {
                 datos,
                 nombresDeCarreras(listas),
                 nombresDeBarrios(listas),
-                codigosDeGustos(listas),
+                aparicionesDeGustos(listas),
                 LocalDate.now(reloj));
         estudiantes.guardarPerfil(cuentaId, perfil);
         return armarPerfil(cuenta);
@@ -116,10 +117,10 @@ public class EstudianteServicio {
                 .collect(Collectors.toSet());
     }
 
-    private static Set<String> codigosDeGustos(Catalogos listas) {
+    private static Map<String, Integer> aparicionesDeGustos(Catalogos listas) {
         return listas.gustos().stream()
-                .map(Catalogos.Gusto::codigo)
-                .collect(Collectors.toSet());
+                .collect(Collectors.toMap(
+                        Catalogos.Gusto::codigo, Catalogos.Gusto::aparicionesEnElJuego));
     }
 
     private static ErrorDeNegocio noExiste() {
