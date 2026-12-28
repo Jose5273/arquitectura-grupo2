@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { direccionDeFoto } from '../../api/arquitecturas'
 import { pedir } from '../../api/cliente'
@@ -5,18 +6,25 @@ import type { components } from '../../api/tipos'
 import { Boton } from '../../componentes/Boton'
 import { Etiqueta } from '../../componentes/Etiqueta'
 import { Tarjeta } from '../../componentes/Tarjeta'
-import { formatearFecha } from '../../utilidades/formatos'
+import { useCatalogos } from '../../hooks/useCatalogos'
+import { useSesion } from '../../hooks/useSesion'
+import { formatearFecha, textoDeError } from '../../utilidades/formatos'
 import { mostrarHora, nombreDelDia } from '../../utilidades/horas'
 import {
   formatearExperiencia,
   formatearOcupacion,
   formatearSectorPrivado,
+  quitarDeGuardados,
 } from '../../utilidades/perfil'
 import { Cargando, ErrorConReintentar, Vacio } from '../trabajos/estados'
+import { VistaRapida } from '../trabajos/Inicio'
 import { ListaDeTrabajos } from '../trabajos/Trabajos'
+import { FormularioDePerfil } from './FormularioDePerfil'
+import { SeccionDeNotas } from './SeccionDeNotas'
 
 type Esquemas = components['schemas']
 type Estudiante = Esquemas['Estudiante']
+type Calificacion = Esquemas['Calificacion']
 type PaginaDeRecomendaciones = Esquemas['PaginaDeRecomendaciones']
 type Recomendacion = Esquemas['Recomendacion']
 type Catalogos = Esquemas['Catalogos']
@@ -198,5 +206,209 @@ export function SeccionGuardados({
         </>
       )}
     </section>
+  )
+}
+
+export function MiPerfil() {
+  const sesion = useSesion()
+  const cuentaId = sesion?.cuenta.id
+  const { carga: cargaCatalogos, reintentar: reintentarCatalogos } = useCatalogos()
+  const catalogos = cargaCatalogos.estado === 'listo' ? cargaCatalogos.catalogos : null
+
+  const [estudiante, setEstudiante] = useState<Estudiante | null>(null)
+  const [cargandoPerfil, setCargandoPerfil] = useState(true)
+  const [errorPerfil, setErrorPerfil] = useState<string | null>(null)
+  const [reintentoPerfil, setReintentoPerfil] = useState(0)
+  const [trabajosTerminados, setTrabajosTerminados] = useState<number | null>(null)
+
+  const [editando, setEditando] = useState(false)
+  const [avisoGuardado, setAvisoGuardado] = useState('')
+
+  const [calificaciones, setCalificaciones] = useState<Calificacion[] | null>(null)
+  const [cargandoNotas, setCargandoNotas] = useState(true)
+  const [errorNotas, setErrorNotas] = useState<string | null>(null)
+  const [reintentoNotas, setReintentoNotas] = useState(0)
+
+  const [paginaGuardados, setPaginaGuardados] = useState(0)
+  const [guardados, setGuardados] = useState<PaginaDeRecomendaciones | null>(null)
+  const [cargandoGuardados, setCargandoGuardados] = useState(true)
+  const [errorGuardados, setErrorGuardados] = useState<string | null>(null)
+  const [reintentoGuardados, setReintentoGuardados] = useState(0)
+  const [vistaRapida, setVistaRapida] = useState<Recomendacion | null>(null)
+  const secuenciaGuardados = useRef(0)
+
+  useEffect(() => {
+    let vigente = true
+    setCargandoPerfil(true)
+    setErrorPerfil(null)
+    pedir('get', '/estudiantes/yo')
+      .then((respuesta) => {
+        if (vigente) setEstudiante(respuesta)
+      })
+      .catch((fallo: unknown) => {
+        if (vigente) setErrorPerfil(textoDeError(fallo))
+      })
+      .finally(() => {
+        if (vigente) setCargandoPerfil(false)
+      })
+    return () => {
+      vigente = false
+    }
+  }, [reintentoPerfil])
+
+  useEffect(() => {
+    let vigente = true
+    cargarCantidadDeTrabajosTerminados().then((cantidad) => {
+      if (vigente) setTrabajosTerminados(cantidad)
+    })
+    return () => {
+      vigente = false
+    }
+  }, [reintentoPerfil])
+
+  useEffect(() => {
+    if (!cuentaId) return
+    let vigente = true
+    setCargandoNotas(true)
+    setErrorNotas(null)
+    pedir('get', '/calificaciones', { consulta: { cuentaId } })
+      .then((respuesta) => {
+        if (vigente) setCalificaciones(respuesta)
+      })
+      .catch((fallo: unknown) => {
+        if (vigente) setErrorNotas(textoDeError(fallo))
+      })
+      .finally(() => {
+        if (vigente) setCargandoNotas(false)
+      })
+    return () => {
+      vigente = false
+    }
+  }, [cuentaId, reintentoNotas])
+
+  useEffect(() => {
+    const mia = ++secuenciaGuardados.current
+    setCargandoGuardados(true)
+    setErrorGuardados(null)
+    pedir('get', '/recomendaciones', {
+      consulta: { soloGuardadas: true, pagina: paginaGuardados },
+    })
+      .then((respuesta) => {
+        if (mia === secuenciaGuardados.current) setGuardados(respuesta)
+      })
+      .catch((fallo: unknown) => {
+        if (mia !== secuenciaGuardados.current) return
+        setErrorGuardados(textoDeError(fallo))
+      })
+      .finally(() => {
+        if (mia === secuenciaGuardados.current) setCargandoGuardados(false)
+      })
+  }, [paginaGuardados, reintentoGuardados])
+
+  /** Al quitar una oferta en Guardados, desaparece de esa lista enseguida. */
+  function manejarCambioDeGuardado(ofertaId: number, guardada: boolean) {
+    if (guardada) return
+    if (!guardados) return
+    const siguiente = quitarDeGuardados(guardados, ofertaId)
+    setGuardados(siguiente)
+    // Si la página quedó vacía pero hay más guardados, se piden los que siguen.
+    if (siguiente.elementos.length === 0 && siguiente.total > 0) {
+      if (paginaGuardados > 0) setPaginaGuardados(paginaGuardados - 1)
+      else setReintentoGuardados((n) => n + 1)
+    }
+    setVistaRapida((actual) => (actual && actual.oferta.id === ofertaId ? null : actual))
+  }
+
+  const kmDe = (barrio: string) => catalogos?.barrios.find((uno) => uno.nombre === barrio)?.kmDesdeUce
+
+  return (
+    <div className="pagina-mi-perfil">
+      <h1>Mi perfil</h1>
+
+      {avisoGuardado && (
+        <p className="aviso-info" role="status">
+          {avisoGuardado}
+        </p>
+      )}
+
+      <section className="perfil-seccion" aria-label="Mis datos">
+        {cargandoPerfil && <Cargando texto="Cargando tu perfil…" />}
+        {errorPerfil && (
+          <ErrorConReintentar
+            mensaje={errorPerfil}
+            alReintentar={() => setReintentoPerfil((n) => n + 1)}
+          />
+        )}
+        {!cargandoPerfil && !errorPerfil && estudiante && !editando && (
+          <FichaDeDatosPersonales
+            estudiante={estudiante}
+            trabajosTerminados={trabajosTerminados}
+            alEditar={() => {
+              setAvisoGuardado('')
+              setEditando(true)
+            }}
+          />
+        )}
+        {!cargandoPerfil && !errorPerfil && estudiante && estudiante.perfil && editando && (
+          <>
+            {cargaCatalogos.estado === 'cargando' && (
+              <Tarjeta>
+                <Cargando texto="Cargando opciones para editar tu perfil…" />
+              </Tarjeta>
+            )}
+            {cargaCatalogos.estado === 'error' && (
+              <Tarjeta>
+                <ErrorConReintentar
+                  mensaje={cargaCatalogos.mensaje}
+                  alReintentar={reintentarCatalogos}
+                />
+              </Tarjeta>
+            )}
+            {cargaCatalogos.estado === 'listo' && (
+              <FormularioDePerfil
+                correo={estudiante.correo}
+                perfilOriginal={estudiante.perfil}
+                catalogos={cargaCatalogos.catalogos}
+                alGuardar={(actualizado) => {
+                  setEstudiante(actualizado)
+                  setEditando(false)
+                  setAvisoGuardado('Cambios guardados en tu perfil.')
+                  setReintentoGuardados((n) => n + 1)
+                }}
+                alCancelar={() => setEditando(false)}
+              />
+            )}
+          </>
+        )}
+      </section>
+
+      <SeccionGuardados
+        pagina={guardados}
+        catalogos={catalogos}
+        cargando={cargandoGuardados}
+        error={errorGuardados}
+        alReintentar={() => setReintentoGuardados((n) => n + 1)}
+        alCambiarPagina={setPaginaGuardados}
+        alVistaRapida={setVistaRapida}
+        alCambiarGuardado={manejarCambioDeGuardado}
+      />
+
+      {vistaRapida && (
+        <VistaRapida
+          recomendacion={vistaRapida}
+          kmDesdeUce={kmDe(vistaRapida.oferta.barrio)}
+          alCerrar={() => setVistaRapida(null)}
+          alCambiarGuardado={manejarCambioDeGuardado}
+        />
+      )}
+
+      <SeccionDeNotas
+        nota={estudiante?.nota ?? null}
+        calificaciones={calificaciones}
+        cargando={cargandoNotas}
+        error={errorNotas}
+        alReintentar={() => setReintentoNotas((n) => n + 1)}
+      />
+    </div>
   )
 }

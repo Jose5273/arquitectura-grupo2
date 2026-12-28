@@ -13,12 +13,14 @@ const abrir = (ruta: string) =>
     </MemoryRouter>,
   )
 
-test('las rutas de CAM-21 abren sus páginas', async () => {
+test('las rutas de CAM-21 y CAM-29 abren sus páginas', async () => {
   guardarSesion(await pedir('post', '/sesiones', { cuerpo: { correo: 'dani@uce.edu.ec', codigo: '1234' } }))
   expect(abrir('/')).toContain('Inicio')
   expect(abrir('/trabajo')).toContain('Trabajo')
   expect(abrir('/trabajo/1')).toContain('Cargando el trabajo')
   expect(abrir('/negocios/1')).toContain('Cargando el negocio')
+  expect(abrir('/perfil')).toContain('Mi perfil')
+  expect(abrir('/perfil')).not.toContain('En construcción')
 })
 
 test('las rutas de CAM-25 abren sus páginas', async () => {
