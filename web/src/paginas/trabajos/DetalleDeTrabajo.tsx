@@ -6,6 +6,7 @@ import type { components } from '../../api/tipos'
 import { Boton } from '../../componentes/Boton'
 import { Etiqueta } from '../../componentes/Etiqueta'
 import { Tarjeta } from '../../componentes/Tarjeta'
+import { BotonPostular } from '../postulaciones/BotonPostular'
 import {
   enlaceAMaps,
   formatearDinero,
@@ -64,17 +65,18 @@ const MODOS: { modo: Modo; nombre: string }[] = [
   { modo: 'transit', nombre: 'Bus' },
 ]
 
-/** Mapa ilustrado propio: al tocarlo abre Google Maps con la ruta al barrio, sin dirección exacta. */
-export function MapaDelBarrio({ barrio }: { barrio: string }) {
+/** Mapa ilustrado propio: el dibujo lleva el barrio; el enlace lleva la dirección exacta si existe. */
+export function MapaDelBarrio({ barrio, destino }: { barrio: string; destino?: string }) {
   const [modo, setModo] = useState<Modo>('walking')
+  const enlace = destino ?? barrio
   return (
     <div className="mapa-bloque">
       <a
         className="mapa-enlace"
-        href={enlaceAMaps(barrio, modo)}
+        href={enlaceAMaps(enlace, modo)}
         target="_blank"
         rel="noreferrer"
-        aria-label={`Abrir en Google Maps la ruta hasta ${barrio}`}
+        aria-label={`Abrir en Google Maps la ruta hasta ${enlace}`}
       >
         <svg className="mapa-dibujo" viewBox="0 0 320 170" aria-hidden="true">
           <rect width="320" height="170" fill="#f8f7f3" />
@@ -108,9 +110,9 @@ export function MapaDelBarrio({ barrio }: { barrio: string }) {
           </Boton>
         ))}
       </div>
-      <p>La dirección exacta aparece cuando te aceptan.</p>
+      {!destino && <p>La dirección exacta aparece cuando te aceptan.</p>}
       <p>
-        <a href={enlaceAMaps(barrio, modo)} target="_blank" rel="noreferrer">
+        <a href={enlaceAMaps(enlace, modo)} target="_blank" rel="noreferrer">
           Abrir en Google Maps
         </a>
       </p>
@@ -141,6 +143,7 @@ export function VistaDeDetalle({
         Pago por día: {formatearDinero(oferta.pagoPorDia)} · {nombreDePago(oferta.formaDePago)} ·{' '}
         {nombreDeCategoria(oferta.categoria)}
       </p>
+      <BotonPostular oferta={oferta} choque={choque} />
       {cercaDeTuCasa && <Etiqueta tono="tinta">Cerca de tu casa</Etiqueta>}
       {choque && <p className="choque">Choca con {choque.con}</p>}
 

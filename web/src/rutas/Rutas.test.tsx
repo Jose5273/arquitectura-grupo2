@@ -21,6 +21,13 @@ test('las rutas de CAM-21 abren sus páginas', async () => {
   expect(abrir('/negocios/1')).toContain('Cargando el negocio')
 })
 
+test('las rutas de CAM-25 abren sus páginas', async () => {
+  guardarSesion(await pedir('post', '/sesiones', { cuerpo: { correo: 'dani@uce.edu.ec', codigo: '1234' } }))
+  expect(abrir('/aceptados')).toContain('Cargando tus aceptados')
+  expect(abrir('/historial')).toContain('Cargando tu historial')
+  expect(abrir('/trabajos/1/calificar')).toContain('Cargando la calificación')
+})
+
 test('sin sesión se ve la entrada en cualquier dirección', () => {
   expect(abrir('/trabajo')).toContain('Busco camello')
 })
