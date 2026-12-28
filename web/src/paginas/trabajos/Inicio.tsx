@@ -10,7 +10,7 @@ import {
   MESES,
   etiquetaDiaCorta,
   formatearFecha,
-  formatearKm,
+  formatearLugar,
   formatearPago,
   formatearTurno,
   textoDeError,
@@ -60,8 +60,7 @@ export function VistaRapida({
   alCerrar: () => void
 }) {
   const { oferta, choque, afinidad } = recomendacion
-  const lugar =
-    kmDesdeUce !== undefined ? `${oferta.barrio}, a ${formatearKm(kmDesdeUce)}` : oferta.barrio
+  const lugar = formatearLugar(oferta.barrio, kmDesdeUce)
   const dialogo = useRef<HTMLDialogElement>(null)
 
   // `showModal()` atrapa el foco y Escape cierra solo; al cerrar vuelve al botón que abrió.

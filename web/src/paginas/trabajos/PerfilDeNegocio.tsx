@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router'
+import { direccionDeFoto } from '../../api/arquitecturas'
 import { pedir } from '../../api/cliente'
 import { ErrorDeApi } from '../../api/errores'
 import type { components } from '../../api/tipos'
@@ -25,7 +26,7 @@ export function VistaDeNegocio({ negocio }: { negocio: Negocio }) {
   ]
   return (
     <>
-      {negocio.fotoUrl && <img className="foto-negocio" src={negocio.fotoUrl} alt="" />}
+      {negocio.fotoUrl && <img className="foto-negocio" src={direccionDeFoto(negocio.fotoUrl)} alt="" />}
       <h1>{negocio.nombreNegocio}</h1>
       <p>
         {negocio.tipo} · {negocio.barrio}

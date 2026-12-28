@@ -1,9 +1,11 @@
 import { Link } from 'react-router'
+import { direccionDeFoto } from '../../api/arquitecturas'
 import type { components } from '../../api/tipos'
 import { Boton } from '../../componentes/Boton'
+import { Etiqueta } from '../../componentes/Etiqueta'
 import { Icono } from '../../componentes/Icono'
 import {
-  formatearKm,
+  formatearLugar,
   formatearPago,
   formatearTurno,
   nombreDeCategoria,
@@ -48,7 +50,7 @@ export function DibujoDeCategoria({
 export function FotoOImagen({ recomendacion, acotado }: { recomendacion: Recomendacion; acotado?: boolean }) {
   const { oferta } = recomendacion
   if (oferta.fotoUrl) {
-    return <img className="foto-oferta" src={oferta.fotoUrl} alt="" />
+    return <img className="foto-oferta" src={direccionDeFoto(oferta.fotoUrl)} alt="" />
   }
   return (
     <DibujoDeCategoria categoria={oferta.categoria} atenuado={recomendacion.choque !== null} acotado={acotado} />
@@ -63,9 +65,8 @@ interface Props {
 }
 
 export function TarjetaDeTrabajo({ recomendacion, kmDesdeUce, alVistaRapida }: Props) {
-  const { oferta, choque, afinidad } = recomendacion
-  const lugar =
-    kmDesdeUce !== undefined ? `${oferta.barrio}, a ${formatearKm(kmDesdeUce)}` : oferta.barrio
+  const { oferta, choque, afinidad, cercaDeTuCasa } = recomendacion
+  const lugar = formatearLugar(oferta.barrio, kmDesdeUce)
   return (
     <article className="tarjeta tarjeta-trabajo">
       <FotoOImagen recomendacion={recomendacion} />
@@ -79,6 +80,11 @@ export function TarjetaDeTrabajo({ recomendacion, kmDesdeUce, alVistaRapida }: P
       </p>
       <p className="pago-destacado">{formatearPago(oferta)}</p>
       <p className="afinidad-linea">Va contigo {afinidad.total} de 100</p>
+      {cercaDeTuCasa && (
+        <p>
+          <Etiqueta tono="tinta">Cerca de tu casa</Etiqueta>
+        </p>
+      )}
       {choque && <p className="choque">Choca con {choque.con}</p>}
       {alVistaRapida && (
         <Boton variante="borde" chico onClick={() => alVistaRapida(recomendacion)}>

@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router'
-import { expect, test } from 'vitest'
+import { afterEach, expect, test, vi } from 'vitest'
 import type { components } from '../../api/tipos'
 import { MapaDelBarrio, VistaDeDetalle } from './DetalleDeTrabajo'
 import { ErrorConReintentar } from './estados'
@@ -79,6 +79,8 @@ const trabajoDe = (estado: Esquemas['EstadoDeTrabajo']): Esquemas['Trabajo'] => 
 const ver = (elemento: React.ReactNode) =>
   renderToStaticMarkup(<MemoryRouter>{elemento}</MemoryRouter>)
 
+afterEach(() => vi.unstubAllEnvs())
+
 test('la tarjeta muestra afinidad, turno, pago y km, sin choque', () => {
   const html = ver(<TarjetaDeTrabajo recomendacion={sinChoque} kmDesdeUce={0.8} />)
   expect(html).toContain('Página web para una cafetería')
@@ -95,6 +97,20 @@ test('la tarjeta con choque lo dice y atenúa el dibujo', () => {
   const html = ver(<TarjetaDeTrabajo recomendacion={conChoque} kmDesdeUce={0.8} />)
   expect(html).toContain('Choca con Programación Web')
   expect(html).toContain('dibujo-atenuado')
+})
+
+test('la tarjeta dice «Cerca de tu casa» solo cuando el servidor lo marca', () => {
+  expect(ver(<TarjetaDeTrabajo recomendacion={sinChoque} />)).toContain('Cerca de tu casa')
+  expect(ver(<TarjetaDeTrabajo recomendacion={conChoque} />)).not.toContain('Cerca de tu casa')
+})
+
+test('la tarjeta y el negocio piden la foto subida a la API', () => {
+  vi.stubEnv('VITE_API_URL', 'http://localhost:8081/v1')
+  const fotoUrl = '/fotos/archivo.png'
+  const src = 'src="http://localhost:8081/v1/fotos/archivo.png"'
+  const conFoto = { ...sinChoque, oferta: { ...sinChoque.oferta, fotoUrl } }
+  expect(ver(<TarjetaDeTrabajo recomendacion={conFoto} />)).toContain(src)
+  expect(ver(<VistaDeNegocio negocio={{ ...negocio, fotoUrl }} />)).toContain(src)
 })
 
 test('la lista vacía tiene su mensaje', () => {

@@ -1,5 +1,6 @@
 import { useEffect, useId, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
+import { direccionDeFoto } from '../../api/arquitecturas'
 import { pedir } from '../../api/cliente'
 import type { components } from '../../api/tipos'
 import { Boton } from '../../componentes/Boton'
@@ -77,7 +78,11 @@ export function ListaDeOfertas({ ofertas }: { ofertas: Oferta[] }) {
         <li key={oferta.id}>
           <Tarjeta className="empleador-tarjeta">
             {oferta.fotoUrl && (
-              <img className="empleador-foto-oferta" src={oferta.fotoUrl} alt={oferta.titulo} />
+              <img
+                className="empleador-foto-oferta"
+                src={direccionDeFoto(oferta.fotoUrl)}
+                alt={oferta.titulo}
+              />
             )}
             <div className="empleador-cabecera-fila">
               <div>

@@ -117,6 +117,17 @@ test('las pantallas de empleador usan componentes del proyecto y nombres legible
   expect(calificacionesHtml).not.toContain('RESPETO_MIS_CLASES')
 })
 
+test('la lista de ofertas pide la foto subida a la API', () => {
+  vi.stubEnv('VITE_API_URL', 'http://localhost:8081/v1')
+  const html = renderToStaticMarkup(
+    <MemoryRouter>
+      <ListaDeOfertas ofertas={[{ ...ofertaBase, fotoUrl: '/fotos/a.png' }]} />
+    </MemoryRouter>,
+  )
+  vi.unstubAllEnvs()
+  expect(html).toContain('src="http://localhost:8081/v1/fotos/a.png"')
+})
+
 test('la nota solo permite enteros del 1 al 5 y el formulario expone step=1', () => {
   expect(validarCalificacion({ nota: '4.5', etiquetas: [], comentario: '' }).errores.nota).toBeTruthy()
   expect(validarCalificacion({ nota: '0', etiquetas: [], comentario: '' }).errores.nota).toBeTruthy()

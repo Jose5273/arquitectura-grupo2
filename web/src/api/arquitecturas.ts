@@ -36,6 +36,11 @@ export function arquitecturaActual(): Arquitectura {
   )
 }
 
+/** Las fotos subidas llegan como `/fotos/...` y las sirve la API, no la web. */
+export function direccionDeFoto(fotoUrl: string): string {
+  return fotoUrl.startsWith('/fotos/') ? (arquitecturaActual().url ?? '') + fotoUrl : fotoUrl
+}
+
 export function elegirArquitectura(codigo: string) {
   localStorage.setItem(CLAVE, codigo)
 }
