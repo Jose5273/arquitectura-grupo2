@@ -34,4 +34,10 @@ public record Oferta(
                 categoria, habilidades, turno, pagoPorDia, pagoMensualEstimado, formaDePago, fotoUrl,
                 publicadaEn);
     }
+
+    Oferta conFoto(String nuevaFotoUrl) {
+        return new Oferta(id, estado, negocioId, nombreNegocio, barrio, titulo, descripcion, tareas,
+                categoria, habilidades, turno, pagoPorDia, pagoMensualEstimado, formaDePago, nuevaFotoUrl,
+                publicadaEn);
+    }
 }

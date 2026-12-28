@@ -48,6 +48,17 @@ public class ConsultaDeCuentasRepositorio {
                 habilidadesDe(estudianteId)), estudianteId).stream().findFirst();
     }
 
+    /** Vacío si la cuenta no es un negocio con el perfil completo. */
+    public Optional<DatosDelLocal> buscarLocal(long negocioId) {
+        return jdbcTemplate.query("""
+                SELECT nombre, barrio
+                FROM negocio
+                WHERE cuenta_id = ? AND nombre IS NOT NULL
+                """, (fila, numero) -> new DatosDelLocal(
+                fila.getString("nombre"),
+                fila.getString("barrio")), negocioId).stream().findFirst();
+    }
+
     public Map<Long, DatosDelLocal> consultarLocales() {
         Map<Long, DatosDelLocal> locales = new HashMap<>();
         jdbcTemplate.query("""
