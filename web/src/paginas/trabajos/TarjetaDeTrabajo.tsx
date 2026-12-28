@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { direccionDeFoto } from '../../api/arquitecturas'
 import type { components } from '../../api/tipos'
 import { Boton } from '../../componentes/Boton'
+import { Etiqueta } from '../../componentes/Etiqueta'
 import { Icono } from '../../componentes/Icono'
 import {
   formatearKm,
@@ -64,7 +65,7 @@ interface Props {
 }
 
 export function TarjetaDeTrabajo({ recomendacion, kmDesdeUce, alVistaRapida }: Props) {
-  const { oferta, choque, afinidad } = recomendacion
+  const { oferta, choque, afinidad, cercaDeTuCasa } = recomendacion
   const lugar =
     kmDesdeUce !== undefined ? `${oferta.barrio}, a ${formatearKm(kmDesdeUce)}` : oferta.barrio
   return (
@@ -80,6 +81,11 @@ export function TarjetaDeTrabajo({ recomendacion, kmDesdeUce, alVistaRapida }: P
       </p>
       <p className="pago-destacado">{formatearPago(oferta)}</p>
       <p className="afinidad-linea">Va contigo {afinidad.total} de 100</p>
+      {cercaDeTuCasa && (
+        <p>
+          <Etiqueta tono="tinta">Cerca de tu casa</Etiqueta>
+        </p>
+      )}
       {choque && <p className="choque">Choca con {choque.con}</p>}
       {alVistaRapida && (
         <Boton variante="borde" chico onClick={() => alVistaRapida(recomendacion)}>

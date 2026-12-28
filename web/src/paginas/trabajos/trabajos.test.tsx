@@ -99,6 +99,11 @@ test('la tarjeta con choque lo dice y atenúa el dibujo', () => {
   expect(html).toContain('dibujo-atenuado')
 })
 
+test('la tarjeta dice «Cerca de tu casa» solo cuando el servidor lo marca', () => {
+  expect(ver(<TarjetaDeTrabajo recomendacion={sinChoque} />)).toContain('Cerca de tu casa')
+  expect(ver(<TarjetaDeTrabajo recomendacion={conChoque} />)).not.toContain('Cerca de tu casa')
+})
+
 test('la tarjeta y el negocio piden la foto subida a la API', () => {
   vi.stubEnv('VITE_API_URL', 'http://localhost:8081/v1')
   const fotoUrl = '/fotos/archivo.png'
