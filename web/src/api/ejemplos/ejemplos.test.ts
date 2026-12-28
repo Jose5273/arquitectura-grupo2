@@ -1,5 +1,8 @@
 import { expect, test } from 'vitest'
 import { pedir } from '../cliente'
+import type { components } from '../tipos'
+
+type Esquemas = components['schemas']
 
 test('las recomendaciones siguen el orden y los puntajes del contrato', async () => {
   const { elementos, total } = await pedir('get', '/recomendaciones')
@@ -32,10 +35,27 @@ test('aceptar crea el trabajo y cierra la oferta; deshacer lo revierte', async (
   const oferta = () => pedir('get', '/ofertas/{ofertaId}', { ruta: { ofertaId: 1 } })
   await decidir('ACEPTADA')
   expect((await oferta()).estado).toBe('CERRADA')
-  expect(await pedir('get', '/trabajos')).toHaveLength(2)
+  expect(await pedir('get', '/trabajos')).toHaveLength(3)
   await decidir('ENVIADA')
   expect((await oferta()).estado).toBe('PUBLICADA')
-  expect(await pedir('get', '/trabajos')).toHaveLength(1)
+  expect(await pedir('get', '/trabajos')).toHaveLength(2)
+})
+
+test('se califica un trabajo en curso una vez por periodo', async () => {
+  const opciones = {
+    ruta: { trabajoId: 2 },
+    cuerpo: {
+      nota: 4,
+      etiquetas: ['PAGO_A_TIEMPO'] as Esquemas['CalificacionNueva']['etiquetas'],
+      comentario: 'Muy bien.',
+    },
+  }
+  const periodo = await pedir('post', '/trabajos/{trabajoId}/calificaciones', opciones)
+  expect(periodo.mia?.nota).toBe(4)
+  expect(periodo.mia?.tituloDelTrabajo).toBe('Ordenar el catálogo de una librería')
+  await expect(
+    pedir('post', '/trabajos/{trabajoId}/calificaciones', opciones),
+  ).rejects.toMatchObject({ codigo: 'YA_CALIFICASTE' })
 })
 
 test('solo se califica una vez por periodo', async () => {
