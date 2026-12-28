@@ -3,6 +3,7 @@ import { direccionDeFoto } from '../../api/arquitecturas'
 import type { components } from '../../api/tipos'
 import { Boton } from '../../componentes/Boton'
 import { Etiqueta } from '../../componentes/Etiqueta'
+import { BotonGuardar } from '../../componentes/BotonGuardar'
 import { Icono } from '../../componentes/Icono'
 import {
   formatearLugar,
@@ -62,9 +63,15 @@ interface Props {
   /** Km desde la UCE según `GET /catalogos`; si no llegó, solo se muestra el barrio. */
   kmDesdeUce?: number
   alVistaRapida?: (recomendacion: Recomendacion) => void
+  alCambiarGuardado?: (ofertaId: number, guardada: boolean) => void
 }
 
-export function TarjetaDeTrabajo({ recomendacion, kmDesdeUce, alVistaRapida }: Props) {
+export function TarjetaDeTrabajo({
+  recomendacion,
+  kmDesdeUce,
+  alVistaRapida,
+  alCambiarGuardado,
+}: Props) {
   const { oferta, choque, afinidad, cercaDeTuCasa } = recomendacion
   const lugar = formatearLugar(oferta.barrio, kmDesdeUce)
   return (
@@ -86,11 +93,18 @@ export function TarjetaDeTrabajo({ recomendacion, kmDesdeUce, alVistaRapida }: P
         </p>
       )}
       {choque && <p className="choque">Choca con {choque.con}</p>}
-      {alVistaRapida && (
-        <Boton variante="borde" chico onClick={() => alVistaRapida(recomendacion)}>
-          Vista rápida
-        </Boton>
-      )}
+      <div className="tarjeta-acciones">
+        <BotonGuardar
+          ofertaId={oferta.id}
+          guardada={recomendacion.guardada}
+          alCambiar={alCambiarGuardado}
+        />
+        {alVistaRapida && (
+          <Boton variante="borde" chico onClick={() => alVistaRapida(recomendacion)}>
+            Vista rápida
+          </Boton>
+        )}
+      </div>
     </article>
   )
 }

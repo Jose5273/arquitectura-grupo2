@@ -4,6 +4,7 @@ import { pedir } from '../../api/cliente'
 import { ErrorDeApi } from '../../api/errores'
 import type { components } from '../../api/tipos'
 import { Boton } from '../../componentes/Boton'
+import { BotonGuardar } from '../../componentes/BotonGuardar'
 import { Etiqueta } from '../../componentes/Etiqueta'
 import { Tarjeta } from '../../componentes/Tarjeta'
 import { BotonPostular } from '../postulaciones/BotonPostular'
@@ -123,9 +124,11 @@ export function MapaDelBarrio({ barrio, destino }: { barrio: string; destino?: s
 export function VistaDeDetalle({
   recomendacion,
   kmDesdeUce,
+  alCambiarGuardado,
 }: {
   recomendacion: Recomendacion
   kmDesdeUce?: number
+  alCambiarGuardado?: (ofertaId: number, guardada: boolean) => void
 }) {
   const { oferta, choque, afinidad, cercaDeTuCasa } = recomendacion
   const lugar = formatearLugar(oferta.barrio, kmDesdeUce)
@@ -146,6 +149,13 @@ export function VistaDeDetalle({
       <BotonPostular oferta={oferta} choque={choque} />
       {cercaDeTuCasa && <Etiqueta tono="tinta">Cerca de tu casa</Etiqueta>}
       {choque && <p className="choque">Choca con {choque.con}</p>}
+      <div className="detalle-acciones">
+        <BotonGuardar
+          ofertaId={oferta.id}
+          guardada={recomendacion.guardada}
+          alCambiar={alCambiarGuardado}
+        />
+      </div>
 
       <section className="detalle-seccion" aria-label="Tu afinidad con este trabajo">
         <h2>Tu afinidad</h2>
@@ -258,7 +268,13 @@ export function DetalleDeTrabajo() {
         </p>
       )}
       {!cargando && !error && recomendacion && (
-        <VistaDeDetalle recomendacion={recomendacion} kmDesdeUce={kmDesdeUce} />
+        <VistaDeDetalle
+          recomendacion={recomendacion}
+          kmDesdeUce={kmDesdeUce}
+          alCambiarGuardado={(_, guardada) =>
+            setRecomendacion((actual) => (actual ? { ...actual, guardada } : actual))
+          }
+        />
       )}
     </>
   )

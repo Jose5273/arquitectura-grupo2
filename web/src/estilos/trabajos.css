@@ -298,6 +298,8 @@
 }
 
 .vista-rapida-dialogo {
+  /* El navegador pone texto negro a los <dialog>. */
+  color: var(--tinta);
   width: calc(100% - 2rem);
   max-width: 32rem;
   max-height: calc(100dvh - 2rem);

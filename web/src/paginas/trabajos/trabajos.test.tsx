@@ -156,13 +156,17 @@ test('el mapa codifica tildes y espacios y no lleva origen', () => {
   expect(html).not.toContain('origin=')
 })
 
-test('la vista rápida trae descripción, empleador y el enlace al detalle', () => {
+test('la vista rápida trae descripción, empleador, guardar, el enlace al detalle y cerrar', () => {
   const html = ver(<VistaRapida recomendacion={sinChoque} kmDesdeUce={0.8} alCerrar={() => {}} />)
   expect(html).toContain('<dialog')
   expect(html).toContain('Una página sencilla con el menú y la ubicación.')
   expect(html).toContain('Cafetería La Gasca')
   expect(html).toContain('href="/negocios/2"')
+  expect(html).toContain('Guardar')
+  expect(html).toContain('Ver propuesta en detalle')
   expect(html).toContain('href="/trabajo/2"')
+  expect(html).toContain('boton-enlace')
+  expect(html.indexOf('Guardar')).toBeLessThan(html.indexOf('Ver propuesta en detalle'))
   expect(html).toContain('Cerrar')
 })
 
