@@ -110,6 +110,7 @@ class EstudianteControladorIntegracionTest extends PruebaConDatos {
                 .andExpect(jsonPath("$.perfil.clases[0].materia").value("Programación Web"))
                 .andExpect(jsonPath("$.perfil.clases[1].desde").value("10:00"))
                 .andExpect(jsonPath("$.perfil.clases[1].hasta").value("12:00"))
+                .andExpect(jsonPath("$.perfil.clases[1].materia").value("Bases de Datos"))
                 .andExpect(jsonPath("$.perfil.elecciones",
                         contains("ARREGLAR", "ENSENAR", "CREAR", "ORGANIZAR", "ATENDER", "ARREGLAR")))
                 .andExpect(jsonPath("$.nota.cantidad").value(0));
@@ -206,6 +207,51 @@ class EstudianteControladorIntegracionTest extends PruebaConDatos {
     }
 
     @Test
+    void noGuardaEleccionesQueRepitenUnGustoMasDeLoQueApareceEnElJuego() throws Exception {
+        long estudiante = crearCuenta(Rol.ESTUDIANTE, "Ana Pérez");
+        String sesion = sesionDe(estudiante, Rol.ESTUDIANTE);
+
+        Map<String, Object> repetido = perfilValido("La Floresta");
+        repetido.put("elecciones", List.of(
+                "ARREGLAR", "ARREGLAR", "ARREGLAR", "ARREGLAR", "ARREGLAR", "ARREGLAR"));
+        guardar(sesion, repetido)
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.codigo").value("DATOS_INVALIDOS"))
+                .andExpect(jsonPath("$.campos[0].campo").value("elecciones"));
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT count(*) FROM estudiante WHERE cuenta_id = ? AND carrera IS NOT NULL",
+                Integer.class, estudiante)).isZero();
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT count(*) FROM eleccion WHERE estudiante_id = ?",
+                Integer.class, estudiante)).isZero();
+
+        guardar(sesion, perfilValido("La Floresta")).andExpect(status().isOk());
+
+        Map<String, Object> otraVez = perfilValido("La Floresta");
+        otraVez.put("elecciones", List.of(
+                "ENSENAR", "ENSENAR", "ENSENAR", "CREAR", "ORGANIZAR", "ATENDER"));
+        guardar(sesion, otraVez)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("DATOS_INVALIDOS"))
+                .andExpect(jsonPath("$.campos[0].campo").value("elecciones"));
+        ver(sesion)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.perfil.elecciones",
+                        contains("ARREGLAR", "ENSENAR", "CREAR", "ORGANIZAR", "ATENDER", "ARREGLAR")));
+
+        long negocio = crearNegocio("Cafetería Central", "La Gasca");
+        long oferta = crearOferta(
+                negocio, "Página web de la cafetería", "PAGINAS_WEB",
+                "MARTES", "14:00", "16:00", "Páginas web");
+        mockMvc.perform(post("/postulaciones")
+                        .header(HttpHeaders.AUTHORIZATION, sesion)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"ofertaId\":" + oferta + "}"))
+                .andExpect(status().isCreated());
+    }
+
+    @Test
     void reemplazaHabilidadesClasesYEleccionesYQuitaElSector() throws Exception {
         long estudiante = crearCuenta(Rol.ESTUDIANTE, "Ana Pérez");
         String sesion = sesionDe(estudiante, Rol.ESTUDIANTE);
@@ -232,7 +278,8 @@ class EstudianteControladorIntegracionTest extends PruebaConDatos {
                 .andExpect(jsonPath("$.perfil.clases[0].dia").value("MARTES"))
                 .andExpect(jsonPath("$.perfil.clases[0].desde").value("14:00"))
                 .andExpect(jsonPath("$.perfil.clases[0].hasta").value("16:00"))
-                .andExpect(jsonPath("$.perfil.clases[0].materia").isEmpty())
+                .andExpect(jsonPath("$.perfil.clases[0].materia").doesNotExist())
+                .andExpect(content().string(not(containsString("\"materia\""))))
                 .andExpect(jsonPath("$.perfil.elecciones",
                         contains("ENSENAR", "ENSENAR", "ORGANIZAR", "CREAR", "ATENDER", "CREAR")));
 
@@ -253,6 +300,11 @@ class EstudianteControladorIntegracionTest extends PruebaConDatos {
         assertThat(jdbcTemplate.queryForObject(
                 "SELECT sector FROM estudiante WHERE cuenta_id = ?", String.class, estudiante))
                 .isNull();
+
+        ver(sesion)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.perfil.clases[0].materia").doesNotExist())
+                .andExpect(content().string(not(containsString("\"materia\""))));
     }
 
     @Test

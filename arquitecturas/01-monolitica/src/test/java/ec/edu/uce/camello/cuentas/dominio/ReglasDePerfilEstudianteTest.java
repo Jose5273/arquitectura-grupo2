@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.IntStream;
 
@@ -24,8 +25,8 @@ class ReglasDePerfilEstudianteTest {
     private static final LocalDate HOY = LocalDate.of(2026, 12, 27);
     private static final Set<String> CARRERAS = Set.of("Sistemas de Información", "Pedagogía");
     private static final Set<String> BARRIOS = Set.of("La Gasca", "Miraflores", "La Floresta");
-    private static final Set<String> GUSTOS =
-            Set.of("ARREGLAR", "ENSENAR", "CREAR", "ORGANIZAR", "ATENDER");
+    private static final Map<String, Integer> APARICIONES = Map.of(
+            "ARREGLAR", 3, "ENSENAR", 2, "CREAR", 2, "ORGANIZAR", 3, "ATENDER", 2);
     private static final List<String> ELECCIONES =
             List.of("ARREGLAR", "ENSENAR", "CREAR", "ORGANIZAR", "ATENDER", "ARREGLAR");
 
@@ -153,7 +154,7 @@ class ReglasDePerfilEstudianteTest {
     }
 
     @Test
-    void exigeSeisEleccionesDeGustosValidos() {
+    void exigeSeisEleccionesValidasSinSuperarLasAparicionesDelJuego() {
         assertCampo(conElecciones(null), "elecciones");
         assertCampo(conElecciones(List.of(
                 "ARREGLAR", "ENSENAR", "CREAR", "ORGANIZAR", "ATENDER")), "elecciones");
@@ -163,10 +164,31 @@ class ReglasDePerfilEstudianteTest {
                 "ARREGLAR", "ENSENAR", "CREAR", "ORGANIZAR", "ATENDER", "ARREGLAR", "CREAR")),
                 "elecciones");
 
-        List<String> repetidas = List.of(
-                "ARREGLAR", "ARREGLAR", "ARREGLAR", "ARREGLAR", "ARREGLAR", "ARREGLAR");
-        assertThat(validar(conElecciones(repetidas)).elecciones())
-                .containsExactlyElementsOf(repetidas);
+        assertCampo(conElecciones(List.of(
+                "ARREGLAR", "ARREGLAR", "ARREGLAR", "ARREGLAR", "ARREGLAR", "ARREGLAR")),
+                "elecciones");
+        assertCampo(conElecciones(List.of(
+                "ARREGLAR", "ARREGLAR", "ARREGLAR", "ARREGLAR", "ENSENAR", "CREAR")),
+                "elecciones");
+        assertCampo(conElecciones(List.of(
+                "ENSENAR", "ENSENAR", "ENSENAR", "CREAR", "ORGANIZAR", "ATENDER")),
+                "elecciones");
+        assertCampo(conElecciones(List.of(
+                "CREAR", "CREAR", "CREAR", "ENSENAR", "ORGANIZAR", "ATENDER")),
+                "elecciones");
+        assertCampo(conElecciones(List.of(
+                "ORGANIZAR", "ORGANIZAR", "ORGANIZAR", "ORGANIZAR", "ENSENAR", "CREAR")),
+                "elecciones");
+        assertCampo(conElecciones(List.of(
+                "ATENDER", "ATENDER", "ATENDER", "ENSENAR", "CREAR", "ORGANIZAR")),
+                "elecciones");
+
+        List<String> enElMaximo = List.of(
+                "ARREGLAR", "ARREGLAR", "ARREGLAR", "ENSENAR", "ENSENAR", "CREAR");
+        assertThat(validar(conElecciones(enElMaximo)).elecciones())
+                .containsExactlyElementsOf(enElMaximo);
+        assertThat(validar(conElecciones(ELECCIONES)).elecciones())
+                .containsExactlyElementsOf(ELECCIONES);
     }
 
     @Test
@@ -183,7 +205,7 @@ class ReglasDePerfilEstudianteTest {
     }
 
     private static ReglasDePerfilEstudiante.PerfilValidado validar(EstudianteEditable datos) {
-        return ReglasDePerfilEstudiante.validar(datos, CARRERAS, BARRIOS, GUSTOS, HOY);
+        return ReglasDePerfilEstudiante.validar(datos, CARRERAS, BARRIOS, APARICIONES, HOY);
     }
 
     private static void assertCampo(EstudianteEditable datos, String campo) {
