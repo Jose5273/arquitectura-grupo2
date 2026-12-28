@@ -52,6 +52,58 @@ public class OfertaRepositorio {
         return jdbcTemplate.queryForList("SELECT id FROM oferta WHERE negocio_id = ?", Long.class, negocioId);
     }
 
+    public long crear(long negocioId, ReglasDeOferta.OfertaValidada datos) {
+        Long ofertaId = jdbcTemplate.queryForObject("""
+                INSERT INTO oferta (
+                    negocio_id, titulo, descripcion, categoria, tipo_turno, dia, fecha,
+                    desde, hasta, pago_por_dia, forma_de_pago
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                RETURNING id
+                """, Long.class,
+                negocioId,
+                datos.titulo(),
+                datos.descripcion(),
+                datos.categoria(),
+                datos.turno().tipo(),
+                datos.turno().dia(),
+                datos.turno().fecha(),
+                datos.turno().desde(),
+                datos.turno().hasta(),
+                datos.pagoPorDia(),
+                datos.formaDePago());
+        for (int posicion = 0; posicion < datos.habilidades().size(); posicion++) {
+            jdbcTemplate.update("""
+                    INSERT INTO oferta_habilidad (oferta_id, habilidad, orden)
+                    VALUES (?, ?, ?)
+                    """, ofertaId, datos.habilidades().get(posicion), posicion + 1);
+        }
+        for (int posicion = 0; posicion < datos.tareas().size(); posicion++) {
+            jdbcTemplate.update("""
+                    INSERT INTO oferta_tarea (oferta_id, orden, descripcion)
+                    VALUES (?, ?, ?)
+                    """, ofertaId, posicion + 1, datos.tareas().get(posicion));
+        }
+        return ofertaId;
+    }
+
+    public List<Oferta> listarDelNegocio(long negocioId, int pagina, int tamano) {
+        return jdbcTemplate.query(CONSULTA + """
+                WHERE o.negocio_id = ?
+                ORDER BY o.publicada_en DESC, o.id DESC
+                LIMIT ? OFFSET ?
+                """, this::leerOferta, negocioId, tamano, (long) pagina * tamano);
+    }
+
+    public int contarDelNegocio(long negocioId) {
+        return jdbcTemplate.queryForObject(
+                "SELECT count(*) FROM oferta WHERE negocio_id = ?", Integer.class, negocioId);
+    }
+
+    public void actualizarFoto(long ofertaId, String fotoUrl) {
+        jdbcTemplate.update("UPDATE oferta SET foto_url = ? WHERE id = ?", fotoUrl, ofertaId);
+    }
+
     /** Hace esperar a cualquier otra petición que quiera cambiar esta oferta. */
     public void bloquear(long ofertaId) {
         jdbcTemplate.queryForList("SELECT id FROM oferta WHERE id = ? FOR UPDATE", ofertaId);

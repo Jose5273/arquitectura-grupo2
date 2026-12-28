@@ -45,6 +45,14 @@ public class CuentaRepositorio {
                 """, this::mapearCuenta, cuentaId).stream().findFirst();
     }
 
+    public Optional<String> buscarFotoUrl(long cuentaId) {
+        return jdbcTemplate.queryForList("""
+                SELECT foto_url
+                FROM cuenta
+                WHERE id = ?
+                """, String.class, cuentaId).stream().findFirst();
+    }
+
     public Cuenta crear(ReglasDeCuenta.CuentaValidada datos, String fotoUrl) {
         Long id = jdbcTemplate.queryForObject("""
                 INSERT INTO cuenta (rol, nombre, correo, correo_verificado, foto_url)

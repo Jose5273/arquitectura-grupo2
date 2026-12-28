@@ -37,6 +37,11 @@ public class ConsultaDeCuentasServicio {
         return repositorio.buscarRol(cuentaId).orElseThrow(ConsultaDeCuentasServicio::noExiste);
     }
 
+    /** Vacío si la cuenta no es un negocio con el perfil completo. */
+    public Optional<DatosDelLocal> buscarLocal(long negocioId) {
+        return repositorio.buscarLocal(negocioId);
+    }
+
     public Map<Long, DatosDelLocal> consultarLocales() {
         return repositorio.consultarLocales();
     }
