@@ -2,9 +2,12 @@ import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router'
 import { expect, test } from 'vitest'
+import { ErrorDeApi } from '../../api/errores'
 import { ofertas } from '../../api/ejemplos/ofertas'
 import type { components } from '../../api/tipos'
 import { AccionDeCalificar } from './AccionDeCalificar'
+import { VistaDeAceptados } from './Aceptados'
+import { VistaDePostular } from './BotonPostular'
 import { VistaDeCalificar } from './Calificar'
 
 type Esquemas = components['schemas']
@@ -19,6 +22,25 @@ const trabajo = (cambios: Partial<Esquemas['Trabajo']>): Esquemas['Trabajo'] => 
   direccion: 'Calle de ejemplo N24-10',
   puedoCalificar: true,
   ...cambios,
+})
+
+test('aceptados muestra el estado de cada postulación y la dirección exacta', () => {
+  const postulacion = (id: number, estado: Esquemas['EstadoDePostulacion']) => ({
+    id,
+    ofertaId: 1,
+    estado,
+    afinidad: { total: 67, habilidades: 20, experiencia: 20, cercania: 12, gustos: 15 },
+    enviadaEn: '2026-12-22T10:00:00-05:00',
+    oferta: fija,
+  })
+  const html = ver(
+    <VistaDeAceptados
+      postulaciones={[postulacion(1, 'ENVIADA'), postulacion(2, 'ACEPTADA'), postulacion(3, 'RECHAZADA')]}
+      trabajos={[trabajo({})]}
+    />,
+  )
+  for (const texto of ['Enviada', 'Aceptada', 'Rechazada']) expect(html).toContain(texto)
+  expect(html).toContain(encodeURIComponent('Calle de ejemplo N24-10, Quito'))
 })
 
 test('calificar aparece solo con permiso, en trabajos fijos y de un día', () => {
@@ -61,4 +83,21 @@ test('un mes ya calificado no impide calificar el siguiente', () => {
   const html = ver(<VistaDeCalificar trabajo={trabajo({})} periodos={periodos} />)
   expect(html).toContain('<form')
   expect(html).toContain('4 de 5')
+})
+
+test('postular se bloquea con choque o cerrada, y muestra el estado si ya postuló', () => {
+  const base = { cerrada: false, hayChoque: false }
+  expect(ver(<VistaDePostular {...base} />)).not.toContain('disabled')
+  expect(ver(<VistaDePostular {...base} hayChoque />)).toContain('disabled')
+  expect(ver(<VistaDePostular {...base} cerrada />)).not.toContain('<button')
+  expect(ver(<VistaDePostular {...base} estado="RECHAZADA" />)).toContain('Rechazada')
+})
+
+test('cada error al postular dice qué pasó, y el perfil incompleto lleva al perfil', () => {
+  const conError = (codigo: ErrorDeApi['codigo'], mensaje: string) =>
+    ver(<VistaDePostular cerrada={false} hayChoque={false} error={new ErrorDeApi(codigo, mensaje)} />)
+  expect(conError('CHOCA_CON_HORARIO', 'Choca con Física.')).toContain('Choca con Física.')
+  expect(conError('OFERTA_CERRADA', 'Ya eligieron a otra persona.')).toContain('Ya eligieron')
+  expect(conError('YA_POSTULASTE', 'Ya postulaste a este trabajo.')).toContain('Ya postulaste')
+  expect(conError('PERFIL_INCOMPLETO', 'x')).toContain('href="/perfil"')
 })

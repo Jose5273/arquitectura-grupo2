@@ -5,6 +5,7 @@ import { ErrorDeApi } from '../../api/errores'
 import type { components } from '../../api/tipos'
 import { Boton } from '../../componentes/Boton'
 import { Tarjeta } from '../../componentes/Tarjeta'
+import { BotonPostular } from '../postulaciones/BotonPostular'
 import { clasesDeUnDia, diasDelMes, fechaISO, trabajosDeUnDia } from '../../utilidades/calendario'
 import {
   MESES,
@@ -100,6 +101,7 @@ export function VistaRapida({
         <p>
           <Link to={`/trabajo/${oferta.id}`}>Ver propuesta en detalle</Link>
         </p>
+        <BotonPostular oferta={oferta} choque={choque} />
         <Boton variante="borde" chico autoFocus onClick={() => dialogo.current?.close()}>
           Cerrar
         </Boton>

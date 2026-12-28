@@ -11,6 +11,7 @@ import { DetalleDeTrabajo } from '../paginas/trabajos/DetalleDeTrabajo'
 import { Inicio } from '../paginas/trabajos/Inicio'
 import { PerfilDeNegocio } from '../paginas/trabajos/PerfilDeNegocio'
 import { Trabajos } from '../paginas/trabajos/Trabajos'
+import { Aceptados } from '../paginas/postulaciones/Aceptados'
 import { Calificar } from '../paginas/postulaciones/Calificar'
 import { PlantillaConMenu } from '../plantillas/PlantillaConMenu'
 
@@ -20,7 +21,7 @@ const rutasDeEstudiante = (
     <Route path="trabajo" element={<Trabajos />} />
     <Route path="trabajo/:ofertaId" element={<DetalleDeTrabajo />} />
     <Route path="negocios/:negocioId" element={<PerfilDeNegocio />} />
-    <Route path="aceptados" element={<EnConstruccion titulo="Aceptados" tarjeta="CAM-25" />} />
+    <Route path="aceptados" element={<Aceptados />} />
     <Route path="historial" element={<EnConstruccion titulo="Historial" tarjeta="CAM-25" />} />
     <Route path="trabajos/:trabajoId/calificar" element={<Calificar />} />
     <Route path="perfil" element={<EnConstruccion titulo="Mi perfil" tarjeta="CAM-29" />} />
