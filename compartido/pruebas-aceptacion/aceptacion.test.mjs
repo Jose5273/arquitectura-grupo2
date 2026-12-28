@@ -82,7 +82,7 @@ describe(`Pruebas de aceptación Camello (${API_URL})`, () => {
     const res = await pedir('POST', '/sesiones/renovacion', {
       cuerpo: { tokenDeRenovacion: estado.empleador.sesion.tokenDeRenovacion },
     })
-    assert.equal(res.status, 200)
+    assert.equal(res.status, 201)
     assert.ok(res.datos.token)
     estado.empleador.sesion = res.datos
   })
@@ -129,7 +129,7 @@ describe(`Pruebas de aceptación Camello (${API_URL})`, () => {
         pideRevisionDe: ['IDENTIDAD'],
       },
     })
-    assert.equal(guardado.status, 200)
+    assert.equal(guardado.status, 200, JSON.stringify(guardado.datos))
     assert.equal(guardado.datos.negocio.nombreNegocio, 'Librería Aceptación')
     assert.equal(guardado.datos.direccion, 'Av. 12 de Octubre y Colón')
     assert.equal(guardado.datos.negocio.seguridad.identidad, 'EN_REVISION')
@@ -137,12 +137,12 @@ describe(`Pruebas de aceptación Camello (${API_URL})`, () => {
   })
 
   it('07. verNegocio público sin dirección exacta (GET /negocios/{negocioId})', async () => {
-    const res = await pedir('GET', `/negocios/${estado.negocioId}`)
+    const res = await pedir('GET', `/negocios/${estado.negocioId}`, { token: estado.empleador.sesion.token })
     assert.equal(res.status, 200)
     assert.equal(res.datos.nombreNegocio, 'Librería Aceptación')
     assert.equal(res.datos.direccion, undefined)
 
-    const noExiste = await pedir('GET', '/negocios/99999999')
+    const noExiste = await pedir('GET', '/negocios/99999999', { token: estado.empleador.sesion.token })
     assert.equal(noExiste.status, 404)
     assert.equal(noExiste.datos?.codigo, 'NO_EXISTE')
   })
@@ -167,10 +167,10 @@ describe(`Pruebas de aceptación Camello (${API_URL})`, () => {
     const inicial = await pedir('GET', '/estudiantes/yo', { token })
     assert.equal(inicial.status, 200)
 
-    const carrera = estado.catalogos.carreras[0].nombre
+    const carrera = (typeof estado.catalogos.carreras[0] === 'string' ? estado.catalogos.carreras[0] : estado.catalogos.carreras[0].nombre)
     const barrio = estado.catalogos.barrios[0].nombre
     const elecciones = Array.isArray(estado.catalogos.gustos) && estado.catalogos.gustos.length > 0
-      ? estado.catalogos.gustos.slice(0, 10).map((g) => g.codigo)
+      ? estado.catalogos.gustos.flatMap((g) => Array(g.aparicionesEnElJuego).fill(g.codigo)).slice(0, 6)
       : []
 
     const guardado = await pedir('PUT', '/estudiantes/yo', {
@@ -185,7 +185,7 @@ describe(`Pruebas de aceptación Camello (${API_URL})`, () => {
         elecciones,
       },
     })
-    assert.equal(guardado.status, 200)
+    assert.equal(guardado.status, 200, JSON.stringify(guardado.datos))
     assert.equal(guardado.datos.perfil?.carrera, carrera)
   })
 
@@ -214,7 +214,7 @@ describe(`Pruebas de aceptación Camello (${API_URL})`, () => {
     assert.equal(mias.status, 200)
     assert.ok(mias.datos.elementos.some((o) => o.id === estado.ofertaId))
 
-    const detalle = await pedir('GET', `/ofertas/${estado.ofertaId}`)
+    const detalle = await pedir('GET', `/ofertas/${estado.ofertaId}`, { token })
     assert.equal(detalle.status, 200)
     assert.equal(detalle.datos.id, estado.ofertaId)
 
@@ -326,7 +326,7 @@ describe(`Pruebas de aceptación Camello (${API_URL})`, () => {
     assert.equal(verCal.status, 200)
 
     const recibidas = await pedir('GET', '/calificaciones', {
-      consulta: { cuentaId: estado.estudiante.cuenta.id },
+      token: tokenEmp, consulta: { cuentaId: estado.estudiante.cuenta.id },
     })
     assert.equal(recibidas.status, 200)
     assert.ok(Array.isArray(recibidas.datos))

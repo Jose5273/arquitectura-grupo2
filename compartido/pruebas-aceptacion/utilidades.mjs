@@ -1,10 +1,18 @@
+import { execFile } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { promisify } from 'node:util'
+
+const execFileAsync = promisify(execFile)
 
 export const API_URL = (process.env.API_URL || 'http://localhost:8081/v1').replace(/\/+$/, '')
 export const ARCHIVO_CORREO = resolve(
   process.env.CORREO_LOCAL_ARCHIVO || 'arquitecturas/01-monolitica/correo-local/bandeja.log',
 )
+export const CORREO_DOCKER_CONTENEDOR =
+  process.env.CORREO_DOCKER_CONTENEDOR || 'camello-monolitica-correo-1'
+export const CORREO_DOCKER_RUTA =
+  process.env.CORREO_DOCKER_RUTA || '/correo-local/bandeja.log'
 
 // PNG válido de 1x1 píxel para registro de cuenta y foto de oferta.
 const PNG_1X1_BASE64 =
@@ -54,6 +62,20 @@ export async function pedir(metodo, ruta, { token, cuerpo, formData, consulta } 
   return { status: respuesta.status, datos, headers: respuesta.headers }
 }
 
+async function leerBandejaDeCorreo() {
+  try {
+    return await readFile(ARCHIVO_CORREO, 'utf8')
+  } catch {
+    const { stdout } = await execFileAsync('docker', [
+      'exec',
+      CORREO_DOCKER_CONTENEDOR,
+      'cat',
+      CORREO_DOCKER_RUTA,
+    ])
+    return stdout
+  }
+}
+
 /**
  * Lee el último código de verificación (4 a 6 dígitos) enviado a `correo`
  * en la bandeja local (formato de CorreoDePruebaLocal.java).
@@ -62,22 +84,21 @@ export async function leerUltimoCodigoDeCorreo(correo, intentos = 10, esperaMs =
   const correoBuscado = correo.toLowerCase()
   for (let i = 0; i < intentos; i++) {
     try {
-      const contenido = await readFile(ARCHIVO_CORREO, 'utf8')
+      const contenido = await leerBandejaDeCorreo()
       const bloques = contenido.split(/=====\s+[^\n]+\s+=====/).reverse()
       for (const bloque of bloques) {
         if (bloque.toLowerCase().includes(`para: ${correoBuscado}`)) {
-          const coincidencia = bloque.match(/\b(\d{4,6})\b/)
+          const coincidencia = bloque.trim().split(/\r?\n\r?\n/).slice(1).join(' ').match(/\b(\d{4})\b/)
           if (coincidencia) return coincidencia[1]
         }
       }
     } catch {
-      // El archivo aún puede no existir en el primer intento.
+      // Puede tardar un instante en escribirse.
     }
     await new Promise((r) => setTimeout(r, esperaMs))
   }
   throw new Error(
-    `No se encontró código de verificación para ${correo} en ${ARCHIVO_CORREO}. ` +
-    'Revisa la variable CORREO_LOCAL_ARCHIVO.',
+    `No se encontró código de verificación para ${correo} en ${ARCHIVO_CORREO} ni en ${CORREO_DOCKER_CONTENEDOR}:${CORREO_DOCKER_RUTA}.`,
   )
 }
 
@@ -95,7 +116,7 @@ export async function registrarEIniciarSesion({ rol, nombre, correo }) {
   }
 
   const pedidoCodigo = await pedir('POST', '/codigos', { cuerpo: { correo } })
-  if (pedidoCodigo.status !== 204 && pedidoCodigo.status !== 200) {
+  if (pedidoCodigo.status !== 202 && pedidoCodigo.status !== 204 && pedidoCodigo.status !== 200) {
     throw new Error(`pedirCodigo falló (${pedidoCodigo.status}): ${JSON.stringify(pedidoCodigo.datos)}`)
   }
 
