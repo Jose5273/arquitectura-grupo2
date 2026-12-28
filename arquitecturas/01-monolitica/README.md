@@ -22,22 +22,37 @@ Toda la aplicación es un solo proyecto que se despliega como una sola unidad: c
 
 ## Cómo ejecutarla
 
-Necesitas Docker Desktop y Java 21. Desde esta carpeta, en PowerShell, crea tu archivo de configuración:
+Necesitas Docker Desktop encendido. Desde esta carpeta (en macOS/Linux usa `cp .env.example .env`):
 
 ```powershell
 Copy-Item .env.example .env
+docker compose up -d --build --wait
 ```
 
-Cambia la clave en `.env` antes de encender la base por primera vez. Después:
+Antes de encenderlo por primera vez, cambia `BD_CLAVE` y `CUENTAS_SECRETO` (mínimo 32 caracteres) en `.env`.
+
+Servicios levantados:
+- **Web (React + Nginx):** <http://localhost:5173>
+- **Backend (Spring Boot):** <http://localhost:8081/v1/salud>
+- **Base de datos (PostgreSQL 17):** `localhost:5434`
+- **Correo de prueba:** ver códigos con `docker compose logs -f correo`
+
+Para detener todo:
 
 ```powershell
-docker compose up -d --wait
+docker compose down
+```
+
+### Desarrollo local (sin contenedores para backend/web)
+
+Si solo quieres encender PostgreSQL y correr Java/Node en tu máquina:
+
+```powershell
+docker compose up -d --wait base-datos
 .\mvnw.cmd spring-boot:run
 ```
 
-Para comprobar que responde, abre <http://localhost:8081/v1/salud>.
-
-Las pruebas se ejecutan con `.\mvnw.cmd test` y necesitan la base encendida y `CUENTAS_SECRETO` en `.env` o en las variables de entorno.
+Las pruebas del backend se ejecutan con `.\mvnw.cmd test` y necesitan la base encendida y `CUENTAS_SECRETO` en `.env` o en las variables de entorno.
 
 Al arrancar, Flyway aplica las migraciones de `src/main/resources/db/migration/` y deja la base lista desde cero. Para revisar los catálogos cargados, abre <http://localhost:8081/v1/catalogos>.
 
@@ -91,6 +106,16 @@ Al aceptar, se crea el trabajo, se ocupa el horario del estudiante y se cierra l
 - `GET /calificaciones?cuentaId=`: las notas visibles que recibió una cuenta.
 
 Los trabajos semanales se califican una vez por mes; los de un solo día, al terminar.
+
+## Perfil del negocio (CAM-24)
+
+- `GET /negocios/yo`: devuelve la cuenta del negocio, su perfil público (`null` si aún no lo guarda) y la dirección exacta. Solo para la cuenta dueña con rol `EMPLEADOR`.
+- `PUT /negocios/yo`: guarda nombre, tipo, barrio, qué ayuda busca, cinco estilos de trabajo, promesas, dirección y, si quiere, qué revisión pide (`IDENTIDAD` y/o `DIRECCION`). Responde `200` con `MiNegocio` actualizado; si algo no cumple, `400 DATOS_INVALIDOS` con los `campos` que fallan y no guarda nada. Reemplaza todos los rasgos anteriores.
+- `GET /negocios/{negocioId}`: perfil público para cualquier cuenta autenticada. Incluye datos del negocio, responsable, foto, desde cuándo está en camello, cuántos estudiantes trabajaron, seguridad y nota visible. No incluye la dirección exacta ni el correo; responde `404 NO_EXISTE` si el negocio no existe o no completó su perfil.
+
+Las reglas están en `ReglasDePerfilNegocio`, sin Spring ni base de datos: nombre de 2 a 80 letras, tipo y barrio del catálogo, dirección obligatoria de 5 a 160 caracteres, de 1 a 15 ayudas únicas sin distinguir mayúsculas (hasta 24 caracteres cada una), exactamente 5 estilos únicos del catálogo, promesas únicas del catálogo (la lista vacía vale) y revisiones únicas entre `IDENTIDAD` y `DIRECCION`.
+
+La revisión es simulada y no se sube ningún documento: pedir una revisión deja su estado en `EN_REVISION` y no pedirla en un perfil nuevo lo deja en `NO_PEDIDA`; editar el perfil después conserva `EN_REVISION` o `REVISADA` si ya se había alcanzado. `NegocioRepositorio` guarda en `negocio` y `negocio_rasgo` dentro de una transacción. La nota visible (promedio con un decimal de las calificaciones de estudiantes que tienen la pareja del negocio en el mismo trabajo y periodo) y los estudiantes distintos con trabajos `TERMINADO` llegan por el puerto `HistorialDelNegocio`, que implementa Postulaciones con sus propias tablas y los ids de oferta de Ofertas. Al renovar o volver a iniciar sesión, `perfilCompleto` ya refleja si el negocio guardó su perfil.
 
 ## Diagrama de bajo nivel
 
