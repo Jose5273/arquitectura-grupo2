@@ -67,3 +67,52 @@
 .detalle-acciones {
   margin-top: 0.75rem;
 }
+
+/* Formulario de edición */
+.formulario-perfil-tarjeta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+.formulario-perfil-tarjeta h2 {
+  margin: 0;
+}
+
+.correo-fijo {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  background: var(--fondo);
+  border-radius: var(--radio-campo);
+  overflow-wrap: anywhere;
+}
+
+.formulario-perfil {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+.bloque-edicion {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--linea);
+}
+
+.bloque-edicion:first-of-type {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.bloque-edicion h3 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.acciones-edicion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
