@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest'
-import { arquitecturaActual, elegirArquitectura, listarArquitecturas } from './arquitecturas'
+import { arquitecturaActual, direccionDeFoto, elegirArquitectura, listarArquitecturas } from './arquitecturas'
 
 afterEach(() => vi.unstubAllEnvs())
 
@@ -16,6 +16,13 @@ test('lo elegido en la web gana a VITE_API_URL', () => {
   vi.stubEnv('VITE_API_URL', 'http://localhost:8083/v1')
   elegirArquitectura('microservicios')
   expect(arquitecturaActual().url).toBe('http://localhost:8084/v1')
+})
+
+test('las fotos subidas se piden a la API y las demás rutas no cambian', () => {
+  vi.stubEnv('VITE_API_URL', 'http://localhost:8081/v1/')
+  expect(direccionDeFoto('/fotos/archivo.png')).toBe('http://localhost:8081/v1/fotos/archivo.png')
+  expect(direccionDeFoto('/logo.png')).toBe('/logo.png')
+  expect(direccionDeFoto('https://camello.example/fotos/a.png')).toBe('https://camello.example/fotos/a.png')
 })
 
 test('una dirección desconocida se agrega a la lista', () => {

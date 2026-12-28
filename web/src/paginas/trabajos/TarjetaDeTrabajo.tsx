@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { direccionDeFoto } from '../../api/arquitecturas'
 import type { components } from '../../api/tipos'
 import { Boton } from '../../componentes/Boton'
 import { Icono } from '../../componentes/Icono'
@@ -48,7 +49,7 @@ export function DibujoDeCategoria({
 export function FotoOImagen({ recomendacion, acotado }: { recomendacion: Recomendacion; acotado?: boolean }) {
   const { oferta } = recomendacion
   if (oferta.fotoUrl) {
-    return <img className="foto-oferta" src={oferta.fotoUrl} alt="" />
+    return <img className="foto-oferta" src={direccionDeFoto(oferta.fotoUrl)} alt="" />
   }
   return (
     <DibujoDeCategoria categoria={oferta.categoria} atenuado={recomendacion.choque !== null} acotado={acotado} />
