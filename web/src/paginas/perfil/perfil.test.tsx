@@ -9,6 +9,7 @@ import { alternarGuardado, BotonGuardar } from '../../componentes/BotonGuardar'
 import { VistaDeDetalle } from '../trabajos/DetalleDeTrabajo'
 import { VistaRapida } from '../trabajos/Inicio'
 import { TarjetaDeTrabajo } from '../trabajos/TarjetaDeTrabajo'
+import { SeccionDeNotas } from './SeccionDeNotas'
 
 const estudianteInicial = structuredClone(estado.estudiante)
 const guardadasIniciales = new Set(estado.guardadas)
@@ -48,6 +49,38 @@ test('alternarGuardado vuelve al estado anterior y avisa si la petición falla',
   })
   expect(alQuitar.guardada).toBe(true)
   expect(alQuitar.error).toContain('No encontramos')
+})
+
+test('las notas muestran promedio, arcos, reseñas y estado vacío', async () => {
+  const calificaciones = await pedir('get', '/calificaciones', {
+    consulta: { cuentaId: estudianteInicial.id },
+  })
+  const conNotas = ver(
+    <SeccionDeNotas
+      nota={estudianteInicial.nota}
+      calificaciones={calificaciones}
+      cargando={false}
+      error={null}
+      alReintentar={() => {}}
+    />,
+  )
+  expect(conNotas).toContain('4,8 de 5')
+  expect(conNotas).toContain('5 de 5')
+  expect(conNotas).toContain('«Dejó todo funcionando.»')
+  expect(conNotas).toContain('Cafetería La Gasca')
+  expect(conNotas).toContain('Fue puntual')
+
+  const sinNotas = ver(
+    <SeccionDeNotas
+      nota={{ promedio: null, cantidad: 0 }}
+      calificaciones={[]}
+      cargando={false}
+      error={null}
+      alReintentar={() => {}}
+    />,
+  )
+  expect(sinNotas).toContain('Sin notas todavía')
+  expect(sinNotas).toContain('Todavía no tienes notas visibles')
 })
 
 test('BotonGuardar usa aria-pressed y aparece en tarjeta, vista rápida y detalle', async () => {
