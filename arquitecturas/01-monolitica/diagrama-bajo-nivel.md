@@ -59,9 +59,11 @@ flowchart TB
         OF1["OfertaServicio"]
         OF2["Turno"]
         OF3["OfertaRepositorio"]
+        OF4["ReglasDeOferta"]
         OF0 --> OF1
         OF1 --> OF2
-        OF2 --> OF3
+        OF1 --> OF4
+        OF1 --> OF3
     end
     subgraph EM[Emparejamiento]
         direction TB
@@ -116,7 +118,8 @@ flowchart TB
 - Cada servicio lee solo sus tablas, y eso facilita separarlos después. `EstudianteRepositorio` atiende `estudiante`, `clase`, `estudiante_habilidad` y `eleccion`; `NegocioRepositorio` atiende `negocio`, `negocio_rasgo` y las columnas públicas de `cuenta` (dueña del módulo); la nota visible de estudiantes y negocios y los estudiantes que trabajaron los calcula `NotaRepositorio` en Postulaciones con `calificacion`, `trabajo` y `postulacion` (y los ids de oferta que presta Ofertas para el negocio), y llegan a Cuentas por los puertos.
 - `EstudianteServicio` devuelve el sector solo en `/estudiantes/yo` a su dueño; `ConsultaDeCuentasServicio` no lo expone a las otras partes ni se escribe en los registros.
 - `NegocioServicio` devuelve la dirección exacta y el correo solo en `/negocios/yo` a su dueño; `/negocios/{negocioId}` arma el perfil público sin dirección exacta ni correo. La revisión es simulada: pedirla deja el estado en `EN_REVISION`, no pedirla en un perfil nuevo deja `NO_PEDIDA`, y editar después no borra `EN_REVISION` ni `REVISADA`.
-- `ConsultaDeCuentasServicio` entrega a las otras partes el perfil del estudiante y los datos del local. Emparejamiento usa el sector para saber qué queda cerca, pero no lo devuelve.
+- `ConsultaDeCuentasServicio` entrega a las otras partes el perfil del estudiante y los datos del local. Emparejamiento usa el sector para saber qué queda cerca, pero no lo devuelve. Ofertas pide ahí el nombre y el barrio del negocio para armar cada oferta.
+- En Ofertas, `ReglasDeOferta` valida los datos de la oferta y su foto sin Spring ni base de datos. `OfertaRepositorio` solo usa las tablas `oferta`, `oferta_habilidad` y `oferta_tarea`; la foto se guarda con el `AlmacenDeFotos` de Cuentas.
 - `EvaluadorDeOfertas` junta el choque, la afinidad y la cercanía. No depende de Spring ni de la base de datos.
 - Al aceptar, `PostulacionServicio` guarda en una sola transacción la decisión, el trabajo, el horario ocupado y la oferta cerrada. Si algo falla, no se guarda nada.
 - `EstadoDeTrabajo` y `PeriodoDeCalificacion` dicen cuándo avanza un trabajo y qué mes se califica. Tampoco dependen de Spring ni de la base de datos.

@@ -117,6 +117,17 @@ Las reglas están en `ReglasDePerfilNegocio`, sin Spring ni base de datos: nombr
 
 La revisión es simulada y no se sube ningún documento: pedir una revisión deja su estado en `EN_REVISION` y no pedirla en un perfil nuevo lo deja en `NO_PEDIDA`; editar el perfil después conserva `EN_REVISION` o `REVISADA` si ya se había alcanzado. `NegocioRepositorio` guarda en `negocio` y `negocio_rasgo` dentro de una transacción. La nota visible (promedio con un decimal de las calificaciones de estudiantes que tienen la pareja del negocio en el mismo trabajo y periodo) y los estudiantes distintos con trabajos `TERMINADO` llegan por el puerto `HistorialDelNegocio`, que implementa Postulaciones con sus propias tablas y los ids de oferta de Ofertas. Al renovar o volver a iniciar sesión, `perfilCompleto` ya refleja si el negocio guardó su perfil.
 
+## Publicar ofertas con foto (CAM-28)
+
+- `POST /ofertas`: el negocio publica una oferta sin foto. Toma su nombre y barrio del perfil; si el perfil no está completo responde `409 PERFIL_INCOMPLETO`. Responde `201` con la oferta publicada y `fotoUrl` en `null`.
+- `GET /ofertas/mias`: las ofertas del negocio autenticado, incluidas las cerradas, de la más nueva a la más antigua; se pagina con `pagina` (desde 0) y `tamano` (1 a 50, por defecto 20).
+- `GET /ofertas/{ofertaId}`: cualquier cuenta autenticada ve una oferta publicada o cerrada. Si no existe responde `404 NO_EXISTE`.
+- `PUT /ofertas/{ofertaId}/foto`: sube o cambia la foto en `multipart/form-data` con el campo `foto` (JPG o PNG de hasta 5 MB, comprobado por su contenido real). Solo el dueño puede cambiarla; otro negocio recibe `403 SIN_PERMISO`. Al reemplazarla se borra la foto anterior.
+
+Las reglas están en `ReglasDeOferta`, sin Spring ni base de datos: título de 5 a 80 caracteres, descripción de 10 a 500, hasta 6 tareas de hasta 120 caracteres, categoría del catálogo, de 1 a 5 habilidades únicas sin distinguir mayúsculas de hasta 24 caracteres, turno `SEMANAL` con día del catálogo o `UNICO` con fecha de hoy en adelante, horas en punto o y media (`HH:mm`) con `desde` antes de `hasta`, pago por día entre $1 y $500 con hasta dos decimales y forma de pago `TRANSFERENCIA` o `EFECTIVO`. En una oferta semanal el pago mensual estimado es el pago por día por 4; en una de un solo día es `null`.
+
+`OfertaServicio` lee y guarda solo en las tablas `oferta`, `oferta_habilidad` y `oferta_tarea`; el nombre y el barrio del negocio llegan por `ConsultaDeCuentasServicio`, y la foto se guarda con el `AlmacenDeFotos` de Cuentas. Al aceptar una postulación, `PostulacionServicio` cierra la oferta y las recomendaciones dejan de mostrarla porque solo leen ofertas `PUBLICADA`.
+
 ## Diagrama de bajo nivel
 
 Está en [diagrama-bajo-nivel.md](diagrama-bajo-nivel.md).
