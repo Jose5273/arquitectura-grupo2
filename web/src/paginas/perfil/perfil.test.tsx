@@ -12,6 +12,11 @@ import { VistaDeDetalle } from '../trabajos/DetalleDeTrabajo'
 import { VistaRapida } from '../trabajos/Inicio'
 import { TarjetaDeTrabajo } from '../trabajos/TarjetaDeTrabajo'
 import { FormularioDePerfil } from './FormularioDePerfil'
+import {
+  cargarCantidadDeTrabajosTerminados,
+  FichaDeDatosPersonales,
+  SeccionGuardados,
+} from './MiPerfil'
 import { SeccionDeNotas } from './SeccionDeNotas'
 
 const estudianteInicial = structuredClone(estado.estudiante)
@@ -112,6 +117,66 @@ test('alternarGuardado vuelve al estado anterior y avisa si la petición falla',
   expect(alQuitar.error).toContain('No encontramos')
 })
 
+test('la ficha de datos personales muestra correo solo lectura y sector con «Solo tú lo ves»', () => {
+  const html = ver(<FichaDeDatosPersonales estudiante={estudianteInicial} alEditar={() => {}} />)
+  expect(html).toContain('Datos personales')
+  expect(html).toContain('Dani Paredes')
+  expect(html).toContain('dani@uce.edu.ec')
+  expect(html).not.toContain('<input')
+  expect(html).toContain('12 de mayo de 2004')
+  expect(html).toContain('Estudiante de Sistemas de Información, 7.º semestre')
+  expect(html).toContain('La Gasca. Solo tú lo ves')
+  expect(html).toContain('Editar perfil')
+  expect(html).not.toContain('Número de cuenta')
+})
+
+test('la ficha de datos personales muestra los tres textos de experiencia entre ocupación y sector', () => {
+  const conVarios = ver(
+    <FichaDeDatosPersonales estudiante={estudianteInicial} trabajosTerminados={4} />,
+  )
+  expect(conVarios).toContain('Experiencia')
+  expect(conVarios).toContain('4 trabajos realizados')
+  expect(conVarios.indexOf('Ocupación')).toBeLessThan(conVarios.indexOf('Experiencia'))
+  expect(conVarios.indexOf('Experiencia')).toBeLessThan(conVarios.indexOf('Sector donde vives'))
+
+  expect(
+    ver(<FichaDeDatosPersonales estudiante={estudianteInicial} trabajosTerminados={1} />),
+  ).toContain('1 trabajo realizado')
+
+  expect(
+    ver(<FichaDeDatosPersonales estudiante={estudianteInicial} trabajosTerminados={0} />),
+  ).toContain('Todavía ninguno')
+})
+
+test('la ficha de datos personales se muestra igual sin la fila Experiencia si falla la consulta de trabajos', async () => {
+  expect(await cargarCantidadDeTrabajosTerminados()).toBe(1)
+
+  const cantidad = await cargarCantidadDeTrabajosTerminados(async () => {
+    throw new ErrorDeApi('SIN_CONEXION', 'Sin conexión.')
+  })
+  expect(cantidad).toBeNull()
+
+  const html = ver(
+    <FichaDeDatosPersonales estudiante={estudianteInicial} trabajosTerminados={cantidad} />,
+  )
+  expect(html).toContain('Datos personales')
+  expect(html).toContain('Dani Paredes')
+  expect(html).toContain('Ocupación')
+  expect(html).toContain('Sector donde vives')
+  expect(html).not.toContain('Experiencia')
+})
+
+test('la ficha de datos personales usa direccionDeFoto para la foto del estudiante', () => {
+  vi.stubEnv('VITE_API_URL', 'http://localhost:8081/v1')
+  const html = ver(
+    <FichaDeDatosPersonales
+      estudiante={{ ...estudianteInicial, fotoUrl: '/fotos/dani.png' }}
+      alEditar={() => {}}
+    />,
+  )
+  expect(html).toContain('src="http://localhost:8081/v1/fotos/dani.png"')
+})
+
 test('el PUT conserva clases sin materia opcional y elecciones válidas', async () => {
   const antes = await pedir('get', '/estudiantes/yo')
   const borrador = borradorDesdePerfil(antes.perfil!)
@@ -199,4 +264,32 @@ test('BotonGuardar usa aria-pressed y aparece en tarjeta, vista rápida y detall
     expect(vista).toContain('aria-pressed=')
     expect(vista).not.toContain('Solo tú lo ves')
   }
+})
+
+test('la sección de guardados muestra las ofertas guardadas y su estado vacío', async () => {
+  const pagina = await pedir('get', '/recomendaciones', { consulta: { soloGuardadas: true } })
+  const llena = ver(
+    <SeccionGuardados
+      pagina={pagina}
+      catalogos={catalogos}
+      cargando={false}
+      error={null}
+      alReintentar={() => {}}
+    />,
+  )
+  expect(llena).toContain('Trabajos guardados')
+  expect(llena).toContain('aria-pressed="true"')
+  expect(llena).toContain('Guardado')
+
+  const vacia = ver(
+    <SeccionGuardados
+      pagina={{ pagina: 0, tamano: 20, total: 0, elementos: [] }}
+      catalogos={catalogos}
+      cargando={false}
+      error={null}
+      alReintentar={() => {}}
+    />,
+  )
+  expect(vacia).toContain('Todavía no tienes trabajos guardados')
+  expect(vacia).toContain('Explorar trabajos')
 })

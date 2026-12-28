@@ -68,6 +68,87 @@
   margin-top: 0.75rem;
 }
 
+/* Ficha «Datos personales» */
+.datos-personales {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.perfil-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.foto-perfil {
+  width: 4.5rem;
+  height: 4.5rem;
+  object-fit: contain;
+  background: var(--menta);
+  border-radius: var(--arco);
+  flex-shrink: 0;
+}
+
+.perfil-identidad {
+  display: grid;
+  gap: 0.25rem;
+  margin-right: auto;
+}
+
+.perfil-identidad h2 {
+  margin: 0;
+}
+
+.ficha-datos {
+  display: grid;
+  margin: 0;
+  border-top: 1px solid var(--linea);
+}
+
+.ficha-fila {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--linea);
+}
+
+.ficha-fila dt {
+  color: var(--tinta-suave);
+  font-size: 0.9375rem;
+}
+
+.ficha-fila dd {
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.perfil-resumen-bloques {
+  display: grid;
+  gap: 1rem;
+}
+
+.perfil-resumen-bloques h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.lista-clases-resumen {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.clase-resumen {
+  padding: 0.5rem 0.75rem;
+  background: var(--arena);
+  border-radius: 0.25rem;
+  font-size: 0.9375rem;
+}
+
 /* Formulario de edición */
 .formulario-perfil-tarjeta {
   display: grid;
