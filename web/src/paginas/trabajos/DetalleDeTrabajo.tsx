@@ -9,7 +9,7 @@ import { Tarjeta } from '../../componentes/Tarjeta'
 import {
   enlaceAMaps,
   formatearDinero,
-  formatearKm,
+  formatearLugar,
   formatearPago,
   formatearTurno,
   nombreDeCategoria,
@@ -126,8 +126,7 @@ export function VistaDeDetalle({
   kmDesdeUce?: number
 }) {
   const { oferta, choque, afinidad, cercaDeTuCasa } = recomendacion
-  const lugar =
-    kmDesdeUce !== undefined ? `${oferta.barrio}, a ${formatearKm(kmDesdeUce)}` : oferta.barrio
+  const lugar = formatearLugar(oferta.barrio, kmDesdeUce)
   return (
     <>
       <FotoOImagen recomendacion={recomendacion} acotado />

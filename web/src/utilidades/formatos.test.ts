@@ -5,6 +5,7 @@ import {
   formatearDinero,
   formatearFecha,
   formatearKm,
+  formatearLugar,
   formatearNota,
   formatearPago,
   formatearTurno,
@@ -38,6 +39,8 @@ test('el dinero usa coma decimal y el pago dice al mes o por un día', () => {
 test('los kilómetros y las notas usan coma decimal', () => {
   expect(formatearKm(0.8)).toBe('0,8 km')
   expect(formatearKm(1)).toBe('1 km')
+  expect(formatearLugar('La Gasca', 0.8)).toBe('La Gasca, a 0,8 km')
+  expect(formatearLugar('La Gasca')).toBe('La Gasca')
   expect(formatearNota({ promedio: 4.5 })).toBe('4,5 de 5')
   expect(formatearNota({ promedio: null })).toBe('Sin notas todavía')
 })

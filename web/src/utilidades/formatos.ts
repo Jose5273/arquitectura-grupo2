@@ -84,6 +84,10 @@ export function formatearKm(km: number): string {
   return `${String(km).replace('.', ',')} km`
 }
 
+/** «La Gasca, a 0,8 km» o, si no se conoce la distancia, solo el barrio. */
+export const formatearLugar = (barrio: string, km?: number) =>
+  km === undefined ? barrio : `${barrio}, a ${formatearKm(km)}`
+
 /** Promedio con coma decimal: «4,5 de 5». Sin notas visibles: «Sin notas todavía». */
 export function formatearNota(nota: Pick<Nota, 'promedio'>): string {
   return nota.promedio === null ? 'Sin notas todavía' : `${String(nota.promedio).replace('.', ',')} de 5`

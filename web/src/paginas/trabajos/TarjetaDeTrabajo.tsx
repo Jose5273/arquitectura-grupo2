@@ -5,7 +5,7 @@ import { Boton } from '../../componentes/Boton'
 import { Etiqueta } from '../../componentes/Etiqueta'
 import { Icono } from '../../componentes/Icono'
 import {
-  formatearKm,
+  formatearLugar,
   formatearPago,
   formatearTurno,
   nombreDeCategoria,
@@ -66,8 +66,7 @@ interface Props {
 
 export function TarjetaDeTrabajo({ recomendacion, kmDesdeUce, alVistaRapida }: Props) {
   const { oferta, choque, afinidad, cercaDeTuCasa } = recomendacion
-  const lugar =
-    kmDesdeUce !== undefined ? `${oferta.barrio}, a ${formatearKm(kmDesdeUce)}` : oferta.barrio
+  const lugar = formatearLugar(oferta.barrio, kmDesdeUce)
   return (
     <article className="tarjeta tarjeta-trabajo">
       <FotoOImagen recomendacion={recomendacion} />
