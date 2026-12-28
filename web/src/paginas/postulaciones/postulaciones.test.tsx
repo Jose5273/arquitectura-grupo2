@@ -5,10 +5,12 @@ import { expect, test } from 'vitest'
 import { ErrorDeApi } from '../../api/errores'
 import { ofertas } from '../../api/ejemplos/ofertas'
 import type { components } from '../../api/tipos'
+import { formatearTurno } from '../../utilidades/formatos'
 import { AccionDeCalificar } from './AccionDeCalificar'
 import { VistaDeAceptados } from './Aceptados'
 import { VistaDePostular } from './BotonPostular'
 import { VistaDeCalificar } from './Calificar'
+import { VistaDeHistorial } from './Historial'
 
 type Esquemas = components['schemas']
 
@@ -41,6 +43,23 @@ test('aceptados muestra el estado de cada postulación y la dirección exacta', 
   )
   for (const texto of ['Enviada', 'Aceptada', 'Rechazada']) expect(html).toContain(texto)
   expect(html).toContain(encodeURIComponent('Calle de ejemplo N24-10, Quito'))
+})
+
+test('historial muestra tarjetas con lo ganado en un día y el pago mensual de un fijo', () => {
+  const html = ver(
+    <VistaDeHistorial
+      trabajos={[
+        trabajo({ id: 1, estado: 'TERMINADO', oferta: deUnDia }),
+        trabajo({ id: 2, estado: 'TERMINADO', oferta: fija, puedoCalificar: false }),
+      ]}
+    />,
+  )
+  expect(html).toContain('lista-trabajos')
+  expect(html).toContain(deUnDia.nombreNegocio)
+  expect(html).toContain(formatearTurno(deUnDia.turno))
+  expect(html).toContain('$25 ganados')
+  expect(html).toContain('$60 al mes')
+  expect(html).toContain('boton-primario')
 })
 
 test('calificar aparece solo con permiso, en trabajos fijos y de un día', () => {
