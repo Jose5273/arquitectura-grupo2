@@ -434,6 +434,65 @@ class NegocioControladorIntegracionTest extends PruebaConDatos {
     }
 
     @Test
+    void rechazaElCaracterNuloEnNombreDireccionYBuscaAyudaEnYNoGuardaNada() throws Exception {
+        long negocio = crearCuenta(Rol.EMPLEADOR, "Raúl Mena");
+        String sesion = sesionDe(negocio, Rol.EMPLEADOR);
+        String nulo = "\0";
+
+        Map<String, Object> conNombreNulo = negocioValido();
+        conNombreNulo.put("nombreNegocio", "Librería" + nulo + " El Portal");
+        guardar(sesion, conNombreNulo)
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.codigo").value("DATOS_INVALIDOS"))
+                .andExpect(jsonPath("$.campos[0].campo").value("nombreNegocio"))
+                .andExpect(jsonPath("$.campos[0].mensaje")
+                        .value("El texto contiene un carácter no permitido."));
+
+        Map<String, Object> conDireccionNula = negocioValido();
+        conDireccionNula.put("direccion", "Calle" + nulo + " de ejemplo N24-10");
+        guardar(sesion, conDireccionNula)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("DATOS_INVALIDOS"))
+                .andExpect(jsonPath("$.campos[0].campo").value("direccion"))
+                .andExpect(jsonPath("$.campos[0].mensaje")
+                        .value("El texto contiene un carácter no permitido."));
+
+        Map<String, Object> conAyudaNula = negocioValido();
+        conAyudaNula.put("buscaAyudaEn", List.of("Computa" + nulo + "doras"));
+        guardar(sesion, conAyudaNula)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("DATOS_INVALIDOS"))
+                .andExpect(jsonPath("$.campos[0].campo").value("buscaAyudaEn"))
+                .andExpect(jsonPath("$.campos[0].mensaje")
+                        .value("El texto contiene un carácter no permitido."));
+
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT count(*) FROM negocio WHERE cuenta_id = ? AND nombre IS NOT NULL",
+                Integer.class, negocio)).isZero();
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT count(*) FROM negocio_rasgo WHERE negocio_id = ?", Integer.class, negocio))
+                .isZero();
+
+        guardar(sesion, negocioValido()).andExpect(status().isOk());
+
+        Map<String, Object> segundoConNombreNulo = negocioValido();
+        segundoConNombreNulo.put("nombreNegocio", "Otro" + nulo + " Negocio");
+        segundoConNombreNulo.put("buscaAyudaEn", List.of("Excel", "Lectura"));
+        guardar(sesion, segundoConNombreNulo)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("DATOS_INVALIDOS"))
+                .andExpect(jsonPath("$.campos[0].campo").value("nombreNegocio"));
+
+        verMiNegocio(sesion)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.negocio.nombreNegocio").value("Librería El Portal"))
+                .andExpect(jsonPath("$.negocio.buscaAyudaEn",
+                        containsInAnyOrder("Computadoras", "Inventario")))
+                .andExpect(jsonPath("$.direccion").value("Calle de ejemplo N24-10"));
+    }
+
+    @Test
     void elPerfilPublicoNoExisteSiNoHayPerfilONoExisteLaCuenta() throws Exception {
         long estudiante = crearCuenta(Rol.ESTUDIANTE, "Ana Pérez");
         long empleadorSinPerfil = crearCuenta(Rol.EMPLEADOR, "Raúl Mena");

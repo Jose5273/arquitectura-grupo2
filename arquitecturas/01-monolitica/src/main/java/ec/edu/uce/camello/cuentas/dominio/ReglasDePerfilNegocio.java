@@ -9,6 +9,7 @@ import java.util.Set;
 import ec.edu.uce.camello.cuentas.NegocioEditable;
 import ec.edu.uce.camello.errores.CampoInvalido;
 import ec.edu.uce.camello.errores.ErrorDeDatosInvalidos;
+import ec.edu.uce.camello.errores.TextoInvalido;
 
 /** Reglas del perfil del negocio: datos, promesas, estilo y revisión simulada. Sin Spring ni base de datos. */
 public final class ReglasDePerfilNegocio {
@@ -101,7 +102,9 @@ public final class ReglasDePerfilNegocio {
 
     private static String leerNombre(String nombre, List<CampoInvalido> errores) {
         String limpio = nombre == null ? "" : nombre.trim();
-        if (limpio.isEmpty()) {
+        if (TextoInvalido.contieneCaracterNulo(limpio)) {
+            errores.add(new CampoInvalido("nombreNegocio", TextoInvalido.MENSAJE));
+        } else if (limpio.isEmpty()) {
             errores.add(new CampoInvalido("nombreNegocio", "Escribe el nombre del negocio."));
         } else if (limpio.length() < LONGITUD_MINIMA_NOMBRE) {
             errores.add(new CampoInvalido(
@@ -124,7 +127,9 @@ public final class ReglasDePerfilNegocio {
 
     private static String leerDireccion(String direccion, List<CampoInvalido> errores) {
         String limpio = direccion == null ? "" : direccion.trim();
-        if (limpio.isEmpty()) {
+        if (TextoInvalido.contieneCaracterNulo(limpio)) {
+            errores.add(new CampoInvalido("direccion", TextoInvalido.MENSAJE));
+        } else if (limpio.isEmpty()) {
             errores.add(new CampoInvalido("direccion", "Escribe la dirección del local."));
         } else if (limpio.length() < LONGITUD_MINIMA_DIRECCION) {
             errores.add(new CampoInvalido("direccion", "La dirección lleva al menos 5 caracteres."));
@@ -149,8 +154,13 @@ public final class ReglasDePerfilNegocio {
         Set<String> vistas = new HashSet<>();
         boolean formatoInvalido = false;
         boolean repetida = false;
+        boolean caracterInvalido = false;
         for (String valor : buscaAyudaEn) {
             String limpia = valor == null ? "" : valor.trim();
+            if (TextoInvalido.contieneCaracterNulo(limpia)) {
+                caracterInvalido = true;
+                continue;
+            }
             if (limpia.isEmpty() || limpia.length() > LONGITUD_MAXIMA_BUSQUEDA) {
                 formatoInvalido = true;
                 continue;
@@ -161,11 +171,15 @@ public final class ReglasDePerfilNegocio {
             }
             limpias.add(limpia);
         }
-        if (formatoInvalido) {
-            errores.add(new CampoInvalido("buscaAyudaEn", "Cada ayuda lleva de 1 a 24 caracteres."));
-        }
-        if (repetida) {
-            errores.add(new CampoInvalido("buscaAyudaEn", "No repitas lo que buscas."));
+        if (caracterInvalido) {
+            errores.add(new CampoInvalido("buscaAyudaEn", TextoInvalido.MENSAJE));
+        } else {
+            if (formatoInvalido) {
+                errores.add(new CampoInvalido("buscaAyudaEn", "Cada ayuda lleva de 1 a 24 caracteres."));
+            }
+            if (repetida) {
+                errores.add(new CampoInvalido("buscaAyudaEn", "No repitas lo que buscas."));
+            }
         }
         return limpias;
     }

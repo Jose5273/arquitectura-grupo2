@@ -172,6 +172,14 @@ class ReglasDePerfilNegocioTest {
     }
 
     @Test
+    void rechazaElCaracterNuloEnNombreDireccionYBuscaAyudaEn() {
+        String nulo = "\0";
+        assertCaracterNulo(conNombre("Librería" + nulo + " El Portal"), "nombreNegocio");
+        assertCaracterNulo(conDireccion("Calle" + nulo + " de ejemplo N24-10"), "direccion");
+        assertCaracterNulo(conBuscaAyudaEn(List.of("Computa" + nulo + "doras")), "buscaAyudaEn");
+    }
+
+    @Test
     void juntaLosErroresDeLosCamposObligatoriosEnUnaSolaRespuesta() {
         assertThatThrownBy(() -> ReglasDePerfilNegocio.validar(null, TIPOS, BARRIOS))
                 .isInstanceOfSatisfying(ErrorDeDatosInvalidos.class, error -> {
@@ -205,6 +213,15 @@ class ReglasDePerfilNegocioTest {
                 .isInstanceOfSatisfying(ErrorDeDatosInvalidos.class, error -> {
                     assertThat(error.codigo()).isEqualTo(CodigoDeError.DATOS_INVALIDOS);
                     assertThat(error.campos()).extracting(CampoInvalido::campo).contains(campo);
+                });
+    }
+
+    private static void assertCaracterNulo(NegocioEditable datos, String campo) {
+        assertThatThrownBy(() -> validar(datos))
+                .isInstanceOfSatisfying(ErrorDeDatosInvalidos.class, error -> {
+                    assertThat(error.codigo()).isEqualTo(CodigoDeError.DATOS_INVALIDOS);
+                    assertThat(error.campos()).containsExactly(
+                            new CampoInvalido(campo, "El texto contiene un carácter no permitido."));
                 });
     }
 

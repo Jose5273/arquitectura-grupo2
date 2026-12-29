@@ -12,6 +12,7 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
@@ -250,6 +251,56 @@ class CuentaControladorIntegracionTest extends IntegracionDeCuentasBase {
         assertThat(campos).hasSize(2);
         assertThat(campos.get(0).get("mensaje").asString()).isEqualTo("El nombre admite hasta 80 letras.");
         assertThat(campos.get(1).get("mensaje").asString()).isEqualTo("Usa tu correo @uce.edu.ec");
+    }
+
+    @Test
+    void rechazaElCaracterNuloEnNombreYCorreoSinCrearLaCuenta() throws Exception {
+        String correo = nuevoCorreoEstudiante();
+        int fotosAntes = contarFotos();
+        int cuentasAntes = jdbc.queryForObject("SELECT count(*) FROM cuenta", Integer.class);
+        String nulo = "\0";
+
+        mockMvc.perform(registro(
+                        "ESTUDIANTE", "Ana" + nulo + "Pérez", correo, "true",
+                        "foto.png", "image/png", FOTO_PNG))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.codigo").value("DATOS_INVALIDOS"))
+                .andExpect(jsonPath("$.campos[0].campo").value("nombre"))
+                .andExpect(jsonPath("$.campos[0].mensaje")
+                        .value("El texto contiene un carácter no permitido."));
+        assertThat(contarCuentas(correo)).isZero();
+        assertThat(contarFotos()).isEqualTo(fotosAntes);
+        assertThat(contarCorreos(correo)).isZero();
+
+        String correoConNulo = "ana" + nulo + "@uce.edu.ec";
+        mockMvc.perform(registro(
+                        "ESTUDIANTE", "Ana Pérez", correoConNulo, "true",
+                        "foto.png", "image/png", FOTO_PNG))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("DATOS_INVALIDOS"))
+                .andExpect(jsonPath("$.campos[0].campo").value("correo"))
+                .andExpect(jsonPath("$.campos[0].mensaje").value("Revisa tu correo."));
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM cuenta", Integer.class))
+                .isEqualTo(cuentasAntes);
+        assertThat(contarFotos()).isEqualTo(fotosAntes);
+
+        mockMvc.perform(post("/codigos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(JSON.writeValueAsString(Map.of("correo", correoConNulo))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("DATOS_INVALIDOS"))
+                .andExpect(jsonPath("$.campos[0].campo").value("correo"))
+                .andExpect(jsonPath("$.campos[0].mensaje").value("Revisa tu correo."));
+
+        mockMvc.perform(post("/sesiones")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(JSON.writeValueAsString(
+                                Map.of("correo", correoConNulo, "codigo", "1234"))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("DATOS_INVALIDOS"))
+                .andExpect(jsonPath("$.campos[0].campo").value("correo"))
+                .andExpect(jsonPath("$.campos[0].mensaje").value("Revisa tu correo."));
     }
 
     @Test

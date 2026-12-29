@@ -21,6 +21,7 @@ import javax.imageio.stream.MemoryCacheImageInputStream;
 
 import ec.edu.uce.camello.errores.CampoInvalido;
 import ec.edu.uce.camello.errores.ErrorDeDatosInvalidos;
+import ec.edu.uce.camello.errores.TextoInvalido;
 
 /** Reglas de una oferta y de su foto. Sin Spring ni base de datos. */
 public final class ReglasDeOferta {
@@ -116,7 +117,9 @@ public final class ReglasDeOferta {
 
     private static String leerTitulo(String titulo, List<CampoInvalido> errores) {
         String limpio = limpiar(titulo);
-        if (limpio.length() < LONGITUD_MINIMA_TITULO) {
+        if (TextoInvalido.contieneCaracterNulo(limpio)) {
+            errores.add(new CampoInvalido("titulo", TextoInvalido.MENSAJE));
+        } else if (limpio.length() < LONGITUD_MINIMA_TITULO) {
             errores.add(new CampoInvalido(
                     "titulo", "El título lleva al menos 5 caracteres."));
         } else if (limpio.length() > LONGITUD_MAXIMA_TITULO) {
@@ -128,7 +131,9 @@ public final class ReglasDeOferta {
 
     private static String leerDescripcion(String descripcion, List<CampoInvalido> errores) {
         String limpia = limpiar(descripcion);
-        if (limpia.length() < LONGITUD_MINIMA_DESCRIPCION) {
+        if (TextoInvalido.contieneCaracterNulo(limpia)) {
+            errores.add(new CampoInvalido("descripcion", TextoInvalido.MENSAJE));
+        } else if (limpia.length() < LONGITUD_MINIMA_DESCRIPCION) {
             errores.add(new CampoInvalido(
                     "descripcion", "La descripción lleva al menos 10 caracteres."));
         } else if (limpia.length() > LONGITUD_MAXIMA_DESCRIPCION) {
@@ -148,15 +153,22 @@ public final class ReglasDeOferta {
         }
         List<String> limpias = new ArrayList<>();
         boolean formatoInvalido = false;
+        boolean caracterInvalido = false;
         for (String tarea : tareas) {
             String limpia = limpiar(tarea);
+            if (TextoInvalido.contieneCaracterNulo(limpia)) {
+                caracterInvalido = true;
+                continue;
+            }
             if (limpia.isEmpty() || limpia.length() > LONGITUD_MAXIMA_TAREA) {
                 formatoInvalido = true;
                 continue;
             }
             limpias.add(limpia);
         }
-        if (formatoInvalido) {
+        if (caracterInvalido) {
+            errores.add(new CampoInvalido("tareas", TextoInvalido.MENSAJE));
+        } else if (formatoInvalido) {
             errores.add(new CampoInvalido("tareas", "Cada tarea lleva de 1 a 120 caracteres."));
         }
         return limpias;
@@ -185,8 +197,13 @@ public final class ReglasDeOferta {
         Set<String> vistas = new HashSet<>();
         boolean formatoInvalido = false;
         boolean repetida = false;
+        boolean caracterInvalido = false;
         for (String habilidad : habilidades) {
             String limpia = limpiar(habilidad);
+            if (TextoInvalido.contieneCaracterNulo(limpia)) {
+                caracterInvalido = true;
+                continue;
+            }
             if (limpia.isEmpty() || limpia.length() > LONGITUD_MAXIMA_HABILIDAD) {
                 formatoInvalido = true;
                 continue;
@@ -197,12 +214,16 @@ public final class ReglasDeOferta {
             }
             limpias.add(limpia);
         }
-        if (formatoInvalido) {
-            errores.add(new CampoInvalido(
-                    "habilidades", "Cada habilidad lleva de 1 a 24 caracteres."));
-        }
-        if (repetida) {
-            errores.add(new CampoInvalido("habilidades", "No repitas habilidades."));
+        if (caracterInvalido) {
+            errores.add(new CampoInvalido("habilidades", TextoInvalido.MENSAJE));
+        } else {
+            if (formatoInvalido) {
+                errores.add(new CampoInvalido(
+                        "habilidades", "Cada habilidad lleva de 1 a 24 caracteres."));
+            }
+            if (repetida) {
+                errores.add(new CampoInvalido("habilidades", "No repitas habilidades."));
+            }
         }
         return limpias;
     }
