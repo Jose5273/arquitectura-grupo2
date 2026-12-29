@@ -1,12 +1,13 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { pedir } from '../../api/cliente'
 import type { components } from '../../api/tipos'
 import { Boton } from '../../componentes/Boton'
 import { Etiqueta } from '../../componentes/Etiqueta'
-import { Tarjeta } from '../../componentes/Tarjeta'
 import { formatearNota } from '../../utilidades/formatos'
+import { ArcosDeNota } from '../perfil/SeccionDeNotas'
 import { Cargando, ErrorConReintentar, Vacio } from '../trabajos/estados'
+import { AvatarPersona } from './AvatarPersona'
 import { extraerError } from './erroresFormulario'
 import { nombreDeEstadoDeOferta, nombreDeEstadoDePostulacion } from './etiquetas'
 
@@ -14,65 +15,208 @@ type Oferta = components['schemas']['Oferta']
 type PostulacionRecibida = components['schemas']['PostulacionRecibida']
 type Estado = components['schemas']['EstadoDePostulacion']
 
+export function ContenidoPerfilPostulante({
+  postulacion,
+  alDecidir,
+  mostrarHistorial,
+  alAlternarHistorial,
+}: {
+  postulacion: PostulacionRecibida
+  alDecidir: (postulacionId: number, estado: Estado) => void
+  mostrarHistorial: boolean
+  alAlternarHistorial: () => void
+}) {
+  const { id, estado, postulante } = postulacion
+  return (
+    <div className="emp-perfil-modal">
+      <AvatarPersona fotoUrl={postulante.fotoUrl} nombre={postulante.nombre} grande />
+      <div>
+        <h2>{postulante.nombre}</h2>
+        <p className="empleador-dato">
+          {postulante.carrera}, {postulante.semestre}.º semestre
+        </p>
+      </div>
+
+      <div className="emp-nota-inline">
+        {postulante.nota.promedio !== null && <ArcosDeNota valor={postulante.nota.promedio} />}
+        <span className="empleador-dato">
+          {formatearNota(postulante.nota)}
+          {postulante.nota.cantidad > 0 ? ` (${postulante.nota.cantidad})` : ''}
+        </span>
+      </div>
+
+      {postulante.habilidades.length > 0 ? (
+        <ul className="lista-etiquetas" aria-label="Habilidades">
+          {postulante.habilidades.map((habilidad) => (
+            <li key={habilidad}>
+              <Etiqueta tono="arena">{habilidad}</Etiqueta>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="empleador-dato">Sin habilidades registradas.</p>
+      )}
+
+      <Boton
+        variante="borde"
+        aria-expanded={mostrarHistorial}
+        onClick={alAlternarHistorial}
+      >
+        {mostrarHistorial ? 'Ocultar historial de trabajos' : 'Ver historial de trabajos'}
+      </Boton>
+
+      {mostrarHistorial && (
+        <div className="emp-historial-postulante">
+          <strong>Trabajos terminados</strong>
+          {postulante.historial.length === 0 ? (
+            <p className="empleador-dato">Aún no tiene trabajos terminados en camello.</p>
+          ) : (
+            <ul>
+              {postulante.historial.map((item, idx) => (
+                <li key={`${item.titulo}-${idx}`}>
+                  {item.titulo} ·{' '}
+                  {item.nota !== null
+                    ? `${String(item.nota).replace('.', ',')} de 5`
+                    : 'Nota aún no visible'}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+
+      {estado === 'ENVIADA' ? (
+        <>
+          <Boton onClick={() => alDecidir(id, 'ACEPTADA')}>Seleccionar</Boton>
+          <Boton variante="borde" onClick={() => alDecidir(id, 'RECHAZADA')}>
+            Esta vez no
+          </Boton>
+        </>
+      ) : (
+        <Boton variante="borde" onClick={() => alDecidir(id, 'ENVIADA')}>
+          Deshacer elección
+        </Boton>
+      )}
+    </div>
+  )
+}
+
+function ModalPerfilPostulante({
+  postulacion,
+  alCerrar,
+  alDecidir,
+}: {
+  postulacion: PostulacionRecibida
+  alCerrar: () => void
+  alDecidir: (postulacionId: number, estado: Estado) => void
+}) {
+  const dialogo = useRef<HTMLDialogElement>(null)
+  const [mostrarHistorial, setMostrarHistorial] = useState(false)
+
+  useEffect(() => {
+    const el = dialogo.current
+    if (el && typeof el.showModal === 'function' && !el.open) el.showModal()
+  }, [])
+
+  return (
+    <dialog
+      ref={dialogo}
+      className="vista-rapida-dialogo emp-dialogo-perfil"
+      aria-label={`Perfil de ${postulacion.postulante.nombre}`}
+      onClose={alCerrar}
+      onClick={(evento) => {
+        if (evento.target === dialogo.current) dialogo.current?.close()
+      }}
+    >
+      <div className="vista-rapida">
+        <div className="emp-modal-cabecera">
+          <button
+            type="button"
+            className="emp-boton-cerrar"
+            aria-label="Cerrar"
+            onClick={() => dialogo.current?.close()}
+          >
+            ×
+          </button>
+        </div>
+        <ContenidoPerfilPostulante
+          postulacion={postulacion}
+          mostrarHistorial={mostrarHistorial}
+          alAlternarHistorial={() => setMostrarHistorial((prev) => !prev)}
+          alDecidir={(postulacionId, estado) => {
+            alDecidir(postulacionId, estado)
+            dialogo.current?.close()
+          }}
+        />
+      </div>
+    </dialog>
+  )
+}
+
 export function ListaDePostulantes({
   postulaciones,
   alDecidir,
+  alVerPerfil,
 }: {
   postulaciones: PostulacionRecibida[]
   alDecidir: (postulacionId: number, estado: Estado) => void
+  alVerPerfil?: (postulacion: PostulacionRecibida) => void
 }) {
   if (postulaciones.length === 0) return <Vacio>No hay postulaciones para esta oferta.</Vacio>
 
   return (
-    <ul className="empleador-lista">
-      {postulaciones.map(({ id, estado, afinidad, postulante }) => {
+    <ul className="emp-grid-arcos">
+      {postulaciones.map((postulacion) => {
+        const { id, estado, afinidad, postulante } = postulacion
         const tono = estado === 'ACEPTADA' ? 'tinta' : estado === 'RECHAZADA' ? 'arena' : 'clara'
         return (
           <li key={id}>
-            <Tarjeta className="empleador-tarjeta">
+            <article className="emp-tarjeta-arco">
+              <div className="emp-tarjeta-arco-foto">
+                <AvatarPersona fotoUrl={postulante.fotoUrl} nombre={postulante.nombre} grande />
+              </div>
+
               <div className="empleador-cabecera-fila">
                 <div>
-                  <h2>{postulante.nombre}</h2>
+                  <h2>
+                    <button
+                      type="button"
+                      className="emp-tarjeta-nombre-boton"
+                      onClick={() => alVerPerfil?.(postulacion)}
+                    >
+                      {postulante.nombre}
+                    </button>
+                  </h2>
                   <p className="empleador-dato">
-                    {postulante.carrera} · Semestre {postulante.semestre}
+                    {postulante.carrera}, {postulante.semestre}.º semestre
                   </p>
                 </div>
                 <Etiqueta tono={tono}>{nombreDeEstadoDePostulacion(estado)}</Etiqueta>
               </div>
 
-              <p className="afinidad-linea">Afinidad total: {afinidad.total} de 100</p>
-
-              <ul className="arcos" aria-label={`Desglose de afinidad de ${postulante.nombre}`}>
+              <ul className="arcos-emp" aria-label={`Desglose de afinidad de ${postulante.nombre}`}>
                 {[
                   { nombre: 'Habilidades', valor: afinidad.habilidades, max: 40 },
                   { nombre: 'Experiencia', valor: afinidad.experiencia, max: 25 },
                   { nombre: 'Cercanía', valor: afinidad.cercania, max: 20 },
                   { nombre: 'Gustos', valor: afinidad.gustos, max: 15 },
                 ].map((parte) => (
-                  <li key={parte.nombre} className="arco">
-                    <div className="arco-marco">
+                  <li key={parte.nombre} className="arco-emp">
+                    <div className="arco-emp-marco">
                       <div
-                        className="arco-relleno"
-                        style={{ height: `${Math.min(100, Math.round((parte.valor / parte.max) * 100))}%` }}
+                        className="arco-emp-relleno"
+                        style={{
+                          height: `${Math.min(100, Math.round((parte.valor / parte.max) * 100))}%`,
+                        }}
                       />
+                      <span className="arco-emp-numero">{parte.valor}</span>
                     </div>
-                    <span className="arco-numero">{parte.valor}</span>
-                    <span className="arco-nombre">{parte.nombre}</span>
+                    <span className="arco-emp-nombre">{parte.nombre}</span>
                   </li>
                 ))}
               </ul>
 
-              {postulante.habilidades.length > 0 ? (
-                <ul className="lista-etiquetas">
-                  {postulante.habilidades.map((habilidad) => (
-                    <li key={habilidad}>
-                      <Etiqueta tono="clara">{habilidad}</Etiqueta>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="empleador-dato">Sin habilidades registradas.</p>
-              )}
+              <p className="afinidad-linea">{afinidad.total} de 100</p>
 
               <p className="empleador-dato">
                 Nota: {formatearNota(postulante.nota)}
@@ -86,7 +230,7 @@ export function ListaDePostulantes({
                       Aceptar
                     </Boton>
                     <Boton variante="borde" chico onClick={() => alDecidir(id, 'RECHAZADA')}>
-                      Rechazar
+                      Esta vez no
                     </Boton>
                   </>
                 ) : (
@@ -95,7 +239,7 @@ export function ListaDePostulantes({
                   </Boton>
                 )}
               </div>
-            </Tarjeta>
+            </article>
           </li>
         )
       })}
@@ -108,6 +252,7 @@ export function PostulantesEmpleador() {
   const [params, setParams] = useSearchParams()
   const [ofertas, setOfertas] = useState<Oferta[]>([])
   const [postulaciones, setPostulaciones] = useState<PostulacionRecibida[]>([])
+  const [perfilAbierto, setPerfilAbierto] = useState<PostulacionRecibida | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [cargandoOfertas, setCargandoOfertas] = useState(true)
   const [cargandoPostulantes, setCargandoPostulantes] = useState(false)
@@ -136,7 +281,6 @@ export function PostulantesEmpleador() {
     return () => {
       vigente = false
     }
-    // Solo carga la lista de ofertas al montar la pantalla.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [recarga])
 
@@ -178,13 +322,15 @@ export function PostulantesEmpleador() {
   return (
     <div className="empleador-pagina">
       <header className="empleador-encabezado">
-        <h1>Postulantes</h1>
-        <p className="ayuda">Ordenados de mayor a menor afinidad. Solo ves datos académicos y de experiencia.</p>
+        <h1>¿Con quién te quedas?</h1>
+        <p className="ayuda">Ordenados de mayor a menor afinidad. Toca un nombre para ver su perfil e historial.</p>
       </header>
 
       {ofertas.length > 0 && (
-        <div className="campo empleador-selector-oferta">
-          <label htmlFor={idSelectOferta}>Oferta</label>
+        <div className="campo emp-selector-pildora">
+          <label className="sr-only" htmlFor={idSelectOferta}>
+            Oferta
+          </label>
           <select
             id={idSelectOferta}
             value={ofertaId || ''}
@@ -210,6 +356,15 @@ export function PostulantesEmpleador() {
       ) : (
         <ListaDePostulantes
           postulaciones={postulaciones}
+          alDecidir={(postulacionId, estado) => void decidir(postulacionId, estado)}
+          alVerPerfil={setPerfilAbierto}
+        />
+      )}
+
+      {perfilAbierto && (
+        <ModalPerfilPostulante
+          postulacion={perfilAbierto}
+          alCerrar={() => setPerfilAbierto(null)}
           alDecidir={(postulacionId, estado) => void decidir(postulacionId, estado)}
         />
       )}
