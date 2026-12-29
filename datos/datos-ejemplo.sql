@@ -2,7 +2,8 @@
 -- Todos los nombres, correos y negocios son ficticios (sin datos de personas reales).
 --
 -- Carga con un solo comando contra PostgreSQL en ejecución (con migraciones V1-V6 aplicadas):
---   Get-Content datos\datos-ejemplo.sql -Raw -Encoding UTF8 | docker exec -i camello-db psql -U camello -d camello -v ON_ERROR_STOP=1
+--   docker cp datos/datos-ejemplo.sql camello-monolitica-base-datos-1:/tmp/datos-ejemplo.sql
+--   docker exec camello-monolitica-base-datos-1 psql -U camello -d camello -v ON_ERROR_STOP=1 -f /tmp/datos-ejemplo.sql
 --
 -- Barrios:
 -- V2__cargar_catalogos.sql ya incluye 3 barrios base (La Gasca, Miraflores, La Floresta).
@@ -92,10 +93,10 @@ ON CONFLICT (cuenta_id) DO NOTHING;
 
 -- 7. Rasgos de negocios
 INSERT INTO negocio_rasgo (negocio_id, tipo, valor) VALUES
-  (5, 'ESTILO', 'EXPLICA_AL_INICIO'),   (5, 'ESTILO', 'HORARIO_CONVERSABLE'), (5, 'PROMESA', 'FALTAR_EN_EXAMENES'), (5, 'BUSCA_AYUDA', 'Organizar libros'),
-  (6, 'ESTILO', 'EN_EQUIPO'),           (6, 'ESTILO', 'TRANQUILO'),           (6, 'PROMESA', 'DA_ALMUERZO'),        (6, 'BUSCA_AYUDA', 'Atención y redes'),
-  (7, 'ESTILO', 'A_TU_RITMO'),          (7, 'ESTILO', 'HORARIO_FIJO'),        (7, 'PROMESA', 'PAGA_EL_MISMO_DIA'),  (7, 'BUSCA_AYUDA', 'Inventario'),
-  (8, 'ESTILO', 'DEJA_DESCUBRIR'),      (8, 'ESTILO', 'CON_MOVIMIENTO'),      (8, 'PROMESA', 'DA_ALMUERZO'),        (8, 'BUSCA_AYUDA', 'Audio y eventos')
+  (5, 'ESTILO', 'EXPLICA_AL_INICIO'),   (5, 'ESTILO', 'TRANQUILO'),           (5, 'ESTILO', 'ENSENA_DESDE_CERO'), (5, 'ESTILO', 'HORARIO_CONVERSABLE'), (5, 'ESTILO', 'A_TU_RITMO'), (5, 'PROMESA', 'FALTAR_EN_EXAMENES'), (5, 'BUSCA_AYUDA', 'Organizar libros'),
+  (6, 'ESTILO', 'EXPLICA_AL_INICIO'),   (6, 'ESTILO', 'TRANQUILO'),           (6, 'ESTILO', 'ENSENA_DESDE_CERO'), (6, 'ESTILO', 'HORARIO_CONVERSABLE'), (6, 'ESTILO', 'EN_EQUIPO'),           (6, 'PROMESA', 'DA_ALMUERZO'),        (6, 'BUSCA_AYUDA', 'Atención y redes'),
+  (7, 'ESTILO', 'EXPLICA_AL_INICIO'),   (7, 'ESTILO', 'CON_MOVIMIENTO'),      (7, 'ESTILO', 'BUSCA_EXPERIENCIA'), (7, 'ESTILO', 'HORARIO_FIJO'),        (7, 'ESTILO', 'A_TU_RITMO'),        (7, 'PROMESA', 'PAGA_EL_MISMO_DIA'),  (7, 'BUSCA_AYUDA', 'Inventario'),
+  (8, 'ESTILO', 'DEJA_DESCUBRIR'),      (8, 'ESTILO', 'CON_MOVIMIENTO'),      (8, 'ESTILO', 'BUSCA_EXPERIENCIA'), (8, 'ESTILO', 'HORARIO_CONVERSABLE'), (8, 'ESTILO', 'EN_EQUIPO'),      (8, 'PROMESA', 'DA_ALMUERZO'),        (8, 'BUSCA_AYUDA', 'Audio y eventos')
 ON CONFLICT (negocio_id, tipo, valor) DO NOTHING;
 
 -- 8. 20 ofertas (semanales y únicas; cubren libre, choque, borde exacto y cerrada)
