@@ -6,12 +6,12 @@ import { Icono } from './Icono'
 
 const TRAZO_MARCADOR = 'M6 4H18V20L12 16L6 20Z'
 
-export interface ResultadoDeGuardado {
+interface ResultadoDeGuardado {
   guardada: boolean
   error: string | null
 }
 
-export type EnvioDeGuardado = (metodo: 'put' | 'delete', ofertaId: number) => Promise<void>
+type EnvioDeGuardado = (metodo: 'put' | 'delete', ofertaId: number) => Promise<void>
 
 const enviarAlServidor: EnvioDeGuardado = (metodo, ofertaId) =>
   pedir(metodo, '/guardados/{ofertaId}', { ruta: { ofertaId } }).then(() => undefined)

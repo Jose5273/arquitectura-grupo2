@@ -178,7 +178,6 @@ export function SeccionGuardados({
             catalogos={catalogos}
             alVistaRapida={alVistaRapida}
             alCambiarGuardado={alCambiarGuardado}
-            textoVacio="Todavía no tienes trabajos guardados."
           />
           {alCambiarPagina && pagina.total > pagina.tamano && (
             <div className="paginacion">

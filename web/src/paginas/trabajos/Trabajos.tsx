@@ -21,18 +21,16 @@ export function ListaDeTrabajos({
   catalogos,
   alVistaRapida,
   alCambiarGuardado,
-  textoVacio = 'No hay trabajos con estos filtros. Prueba quitando alguno.',
 }: {
   pagina: Pagina
   catalogos: Catalogos | null
   alVistaRapida?: (recomendacion: Recomendacion) => void
   alCambiarGuardado?: (ofertaId: number, guardada: boolean) => void
-  textoVacio?: string
 }) {
   if (pagina.elementos.length === 0) {
     return (
       <Tarjeta>
-        <Vacio>{textoVacio}</Vacio>
+        <Vacio>No hay trabajos con estos filtros. Prueba quitando alguno.</Vacio>
       </Tarjeta>
     )
   }
