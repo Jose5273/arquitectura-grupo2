@@ -3,9 +3,12 @@ package ec.edu.uce.camello.errores;
 import java.net.URI;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -19,6 +22,8 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @RestControllerAdvice
 public class ManejadorDeErrores {
+
+    private static final Logger registro = LoggerFactory.getLogger(ManejadorDeErrores.class);
 
     @ExceptionHandler(ErrorDeDatosInvalidos.class)
     public ProblemDetail responderErrorDeDatosInvalidos(ErrorDeDatosInvalidos error) {
@@ -76,6 +81,17 @@ public class ManejadorDeErrores {
     @ExceptionHandler(NoResourceFoundException.class)
     public ProblemDetail responderNoExiste() {
         return crearRespuesta(CodigoDeError.NO_EXISTE, "No encontramos lo que buscas.");
+    }
+
+    /** El detalle queda solo en el registro: la respuesta no debe mostrar datos internos. */
+    @ExceptionHandler(Exception.class)
+    public ProblemDetail responderErrorInesperado(Exception error) throws Exception {
+        if (error instanceof ErrorResponse) {
+            // Spring ya sabe responder estos, como el 405 o el 415.
+            throw error;
+        }
+        registro.error("Error inesperado", error);
+        return crearRespuesta(CodigoDeError.ERROR_INTERNO, "Algo salió mal. Inténtalo otra vez.");
     }
 
     private ProblemDetail conCampos(List<CampoInvalido> campos) {

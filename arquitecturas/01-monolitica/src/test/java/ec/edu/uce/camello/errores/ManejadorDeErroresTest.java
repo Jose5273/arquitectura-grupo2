@@ -48,12 +48,40 @@ class ManejadorDeErroresTest {
                 .andExpect(jsonPath("$.campos[0].mensaje").value("Escribe tu nombre"));
     }
 
+    @Test
+    void unErrorInesperadoNoMuestraElDetalleInterno() throws Exception {
+        mockMvc.perform(get("/inesperado"))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.type").value("about:blank"))
+                .andExpect(jsonPath("$.title").value("Error interno"))
+                .andExpect(jsonPath("$.status").value(500))
+                .andExpect(jsonPath("$.detail").value("Algo salió mal. Inténtalo otra vez."))
+                .andExpect(jsonPath("$.codigo").value("ERROR_INTERNO"));
+    }
+
+    @Test
+    void unMetodoNoPermitidoSigueRespondiendo405() throws Exception {
+        mockMvc.perform(post("/inesperado"))
+                .andExpect(status().isMethodNotAllowed());
+    }
+
+    @Test
+    void unFormatoNoPermitidoSigueRespondiendo415() throws Exception {
+        mockMvc.perform(post("/datos").contentType(MediaType.TEXT_PLAIN).content("hola"))
+                .andExpect(status().isUnsupportedMediaType());
+    }
+
     @RestController
     static class ControladorDePrueba {
 
         @GetMapping("/choque")
         void chocar() {
             throw new ErrorDeNegocio(CodigoDeError.CHOCA_CON_HORARIO, "Choca con Programación Web.");
+        }
+
+        @GetMapping("/inesperado")
+        void fallar() {
+            throw new IllegalStateException("Clave de la base: no debe salir");
         }
 
         @PostMapping("/datos")
