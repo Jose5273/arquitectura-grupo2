@@ -218,6 +218,15 @@ class ReglasDeOfertaTest {
     }
 
     @Test
+    void rechazaElCaracterNuloEnTituloDescripcionTareasYHabilidades() {
+        String nulo = "\0";
+        assertCaracterNulo(conTitulo("Soporte" + nulo + " técnico"), "titulo");
+        assertCaracterNulo(conDescripcion("Revisar" + nulo + " la red del local."), "descripcion");
+        assertCaracterNulo(conTareas(List.of("Limpiar" + nulo + " los equipos")), "tareas");
+        assertCaracterNulo(conHabilidades(List.of("Computa" + nulo + "doras", "Redes")), "habilidades");
+    }
+
+    @Test
     void informaTodosLosCamposInvalidosJuntos() {
         OfertaNueva datos = new OfertaNueva(
                 "abc", "corta", List.of("1", "2", "3", "4", "5", "6", "7"), "NO_EXISTE",
@@ -286,6 +295,15 @@ class ReglasDeOfertaTest {
                 .isInstanceOfSatisfying(ErrorDeDatosInvalidos.class, error ->
                         assertThat(error.campos()).extracting(CampoInvalido::campo)
                                 .contains(campos));
+    }
+
+    private static void assertCaracterNulo(OfertaNueva datos, String campo) {
+        assertThatThrownBy(() -> ReglasDeOferta.validar(datos, CATEGORIAS, HOY))
+                .isInstanceOfSatisfying(ErrorDeDatosInvalidos.class, error -> {
+                    assertThat(error.codigo().name()).isEqualTo("DATOS_INVALIDOS");
+                    assertThat(error.campos()).containsExactly(
+                            new CampoInvalido(campo, "El texto contiene un carácter no permitido."));
+                });
     }
 
     private static ReglasDeOferta.OfertaValidada validar(OfertaNueva datos) {

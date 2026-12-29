@@ -198,6 +198,27 @@ class ReglasDeCuentaTest {
     }
 
     @Test
+    void rechazaElCaracterNuloEnNombreYCorreo() {
+        String nulo = "\0";
+        assertThatThrownBy(() -> ReglasDeCuenta.validarRegistro(
+                "EMPLEADOR", "Ana" + nulo + "Pérez", "a@b.co", "true",
+                true, "image/jpeg", PESO_VALIDO, FOTO_JPG))
+                .isInstanceOfSatisfying(ErrorDeDatosInvalidos.class, error ->
+                        assertThat(error.campos()).containsExactly(new CampoInvalido(
+                                "nombre", "El texto contiene un carácter no permitido.")));
+        assertThatThrownBy(() -> ReglasDeCuenta.validarRegistro(
+                "EMPLEADOR", "Ana Pérez", "a" + nulo + "@b.co", "true",
+                true, "image/jpeg", PESO_VALIDO, FOTO_JPG))
+                .isInstanceOfSatisfying(ErrorDeDatosInvalidos.class, error ->
+                        assertThat(error.campos()).containsExactly(
+                                new CampoInvalido("correo", "Revisa tu correo.")));
+        assertThatThrownBy(() -> ReglasDeCuenta.validarCorreo("per" + nulo + "sona@ejemplo.com"))
+                .isInstanceOfSatisfying(ErrorDeDatosInvalidos.class, error ->
+                        assertThat(error.campos()).containsExactly(
+                                new CampoInvalido("correo", "Revisa tu correo.")));
+    }
+
+    @Test
     void validaElCorreoParaPedirCodigo() {
         assertThat(ReglasDeCuenta.validarCorreo("  Persona@Ejemplo.COM ")).isEqualTo("persona@ejemplo.com");
 

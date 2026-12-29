@@ -207,6 +207,59 @@ class EstudianteControladorIntegracionTest extends PruebaConDatos {
     }
 
     @Test
+    void rechazaElCaracterNuloEnHabilidadesYMateriaYNoGuardaElPerfil() throws Exception {
+        long estudiante = crearCuenta(Rol.ESTUDIANTE, "Ana Pérez");
+        String sesion = sesionDe(estudiante, Rol.ESTUDIANTE);
+        String nulo = "\0";
+
+        Map<String, Object> conHabilidadNula = perfilValido("La Floresta");
+        conHabilidadNula.put("habilidades", List.of("Computa" + nulo + "doras", "Excel"));
+        guardar(sesion, conHabilidadNula)
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.codigo").value("DATOS_INVALIDOS"))
+                .andExpect(jsonPath("$.campos[0].campo").value("habilidades"))
+                .andExpect(jsonPath("$.campos[0].mensaje")
+                        .value("El texto contiene un carácter no permitido."));
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT count(*) FROM estudiante WHERE cuenta_id = ? AND carrera IS NOT NULL",
+                Integer.class, estudiante)).isZero();
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT count(*) FROM estudiante_habilidad WHERE estudiante_id = ?",
+                Integer.class, estudiante)).isZero();
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT count(*) FROM clase WHERE estudiante_id = ?", Integer.class, estudiante)).isZero();
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT count(*) FROM eleccion WHERE estudiante_id = ?", Integer.class, estudiante)).isZero();
+
+        guardar(sesion, perfilValido("La Floresta")).andExpect(status().isOk());
+
+        Map<String, Object> conMateriaNula = perfilValido("La Floresta");
+        conMateriaNula.put("habilidades", List.of("Lectura", "Matemática"));
+        conMateriaNula.put("clases", List.of(
+                clase("LUNES", "08:00", "10:00", "Programa" + nulo + "ción Web")));
+        guardar(sesion, conMateriaNula)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("DATOS_INVALIDOS"))
+                .andExpect(jsonPath("$.campos[0].campo").value("clases"))
+                .andExpect(jsonPath("$.campos[0].mensaje")
+                        .value("El texto contiene un carácter no permitido."));
+
+        ver(sesion)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.perfil.habilidades",
+                        contains("Computadoras", "Páginas web", "Excel")))
+                .andExpect(jsonPath("$.perfil.clases[0].materia").value("Programación Web"));
+        assertThat(jdbcTemplate.queryForList(
+                "SELECT habilidad FROM estudiante_habilidad WHERE estudiante_id = ? ORDER BY orden",
+                String.class, estudiante))
+                .containsExactly("Computadoras", "Páginas web", "Excel");
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT count(*) FROM clase WHERE estudiante_id = ?", Integer.class, estudiante))
+                .isEqualTo(2);
+    }
+
+    @Test
     void noGuardaEleccionesQueRepitenUnGustoMasDeLoQueApareceEnElJuego() throws Exception {
         long estudiante = crearCuenta(Rol.ESTUDIANTE, "Ana Pérez");
         String sesion = sesionDe(estudiante, Rol.ESTUDIANTE);

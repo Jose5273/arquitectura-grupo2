@@ -169,6 +169,26 @@ class TrabajoControladorTest extends PruebaConDatos {
     }
 
     @Test
+    void rechazaComentarioConCaracterNuloYNoGuardaLaCalificacion() throws Exception {
+        avanzar(trabajo, "EN_CURSO");
+
+        calificar(trabajo, sesionDeDani,
+                "{\"nota\": 5, \"comentario\": \"Dejó todo\\u0000 funcionando.\"}")
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.codigo").value("DATOS_INVALIDOS"))
+                .andExpect(jsonPath("$.campos[0].campo").value("comentario"))
+                .andExpect(jsonPath("$.campos[0].mensaje")
+                        .value("El texto contiene un carácter no permitido."));
+
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT count(*) FROM calificacion WHERE trabajo_id = ?", Integer.class, trabajo)).isZero();
+        ver("/trabajos/" + trabajo + "/calificaciones", sesionDeDani)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
     void avisaSiNoExiste() throws Exception {
         avanzar(999999999, "EN_CURSO").andExpect(status().isNotFound());
         calificar(999999999, sesionDeDani, "{\"nota\": 5}").andExpect(status().isNotFound());

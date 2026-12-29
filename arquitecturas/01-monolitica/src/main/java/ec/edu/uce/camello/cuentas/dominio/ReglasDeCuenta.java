@@ -16,6 +16,7 @@ import javax.imageio.stream.MemoryCacheImageInputStream;
 
 import ec.edu.uce.camello.errores.CampoInvalido;
 import ec.edu.uce.camello.errores.ErrorDeDatosInvalidos;
+import ec.edu.uce.camello.errores.TextoInvalido;
 
 /** Reglas de registro, ingreso y datos de una cuenta. Sin Spring ni base de datos. */
 public final class ReglasDeCuenta {
@@ -49,7 +50,9 @@ public final class ReglasDeCuenta {
         }
 
         String nombreLimpio = nombre == null ? "" : nombre.trim();
-        if (nombreLimpio.length() < LONGITUD_MINIMA_NOMBRE) {
+        if (TextoInvalido.contieneCaracterNulo(nombreLimpio)) {
+            errores.add(new CampoInvalido("nombre", TextoInvalido.MENSAJE));
+        } else if (nombreLimpio.length() < LONGITUD_MINIMA_NOMBRE) {
             errores.add(new CampoInvalido("nombre", "Escribe tu nombre y apellido."));
         } else if (nombreLimpio.length() > LONGITUD_MAXIMA_NOMBRE) {
             errores.add(new CampoInvalido("nombre", "El nombre admite hasta 80 letras."));
@@ -129,6 +132,9 @@ public final class ReglasDeCuenta {
     private static String problemaDeCorreo(String correoLimpio, Rol rol) {
         if (correoLimpio.isEmpty()) {
             return "Escribe tu correo.";
+        }
+        if (TextoInvalido.contieneCaracterNulo(correoLimpio)) {
+            return "Revisa tu correo.";
         }
         if (correoLimpio.length() > LONGITUD_MAXIMA_CORREO
                 || !FORMATO_DE_CORREO.matcher(correoLimpio).matches()) {
