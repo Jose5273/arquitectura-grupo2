@@ -1,38 +1,16 @@
 -- Datos de ejemplo para desarrollo, pruebas y exposición (CAM-18).
 -- Todos los nombres, correos y negocios son ficticios (sin datos de personas reales).
 --
--- Carga con un solo comando contra PostgreSQL en ejecución (con migraciones V1-V6 aplicadas):
+-- Carga con un solo comando contra PostgreSQL en ejecución (con migraciones V1-V7 aplicadas):
 --   Get-Content datos\datos-ejemplo.sql -Raw -Encoding UTF8 | docker exec -i camello-db psql -U camello -d camello -v ON_ERROR_STOP=1
 --
 -- Barrios:
--- V2__cargar_catalogos.sql ya incluye 3 barrios base (La Gasca, Miraflores, La Floresta).
--- Este archivo agrega los 18 sectores restantes de Quito para completar los 21.
+-- V2__cargar_catalogos.sql incluye los 3 barrios base (La Gasca, Miraflores, La Floresta)
+-- y V7__completar_catalogos.sql agrega los 18 sectores restantes para completar los 21.
 
 BEGIN;
 
--- 0. 18 sectores adicionales alrededor de la UCE (completan los 21 junto con los 3 de V2__cargar_catalogos.sql).
--- Fuente de coordenadas: OpenStreetMap (Nominatim), consultado el 2026-12-26.
--- Distancias (km_desde_uce) calculadas con la fórmula de Haversine respecto a UCE (-0.1995, -78.5042).
-INSERT INTO barrio (nombre, latitud, longitud, km_desde_uce, orden) VALUES
-  ('Santa Clara',       -0.2009742, -78.4972326, 0.79,  4),
-  ('Belisario Quevedo', -0.19523, -78.50035, 0.64, 5),
-  ('La Comuna',         -0.1900074, -78.5099809, 1.24,  6),
-  ('Las Casas',         -0.190091,  -78.5062259, 1.07,  7),
-  ('La Mariscal',       -0.2070478, -78.4952303, 1.30,  8),
-  ('El Girón',          -0.2080132, -78.4895217, 1.89,  9),
-  ('El Ejido',          -0.2094018, -78.497199,  1.35, 10),
-  ('La Alameda',        -0.2147518, -78.5019026, 1.72, 11),
-  ('San Juan', -0.20903, -78.5171, 1.78, 12),
-  ('Toctiuco', -0.209138, -78.522203, 2.27, 13),
-  ('El Dorado',         -0.2183907, -78.4964106, 2.27, 14),
-  ('San Blas',          -0.2195796, -78.5052372, 2.24, 15),
-  ('Iñaquito',          -0.1825751, -78.4705617, 4.19, 16),
-  ('La Carolina',       -0.190368,  -78.4855008, 2.31, 17),
-  ('La Pradera',        -0.194099,  -78.4895669, 1.73, 18),
-  ('Rumipamba',         -0.1703282, -78.5160354, 3.50, 19),
-  ('Granda Centeno',    -0.1741283, -78.495791,  2.97, 20),
-  ('González Suárez',   -0.1974752, -78.4790736, 2.80, 21)
-ON CONFLICT (nombre) DO NOTHING;
+-- 0. Los 21 sectores ya vienen en las migraciones V2 y V7; aquí no se insertan.
 
 -- 1. Cuentas ficticias (4 estudiantes y 4 empleadores)
 INSERT INTO cuenta (id, rol, nombre, correo, correo_verificado, foto_url) OVERRIDING SYSTEM VALUE VALUES

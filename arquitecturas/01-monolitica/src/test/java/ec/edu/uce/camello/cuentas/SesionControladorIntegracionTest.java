@@ -554,7 +554,7 @@ class SesionControladorIntegracionTest extends IntegracionDeCuentasBase {
                 .andExpect(jsonPath("$.estado").value("ARRIBA"));
         mockMvc.perform(get("/catalogos"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.carreras.length()").value(3));
+                .andExpect(jsonPath("$.carreras.length()").value(8));
     }
 
     @Test
