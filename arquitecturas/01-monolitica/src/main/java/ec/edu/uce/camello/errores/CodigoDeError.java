@@ -14,7 +14,8 @@ public enum CodigoDeError {
     OFERTA_CERRADA(409, "Oferta cerrada"),
     CAMBIO_NO_PERMITIDO(409, "Cambio no permitido"),
     TRABAJO_SIN_EMPEZAR(409, "Trabajo sin empezar"),
-    YA_CALIFICASTE(409, "Ya calificaste");
+    YA_CALIFICASTE(409, "Ya calificaste"),
+    ERROR_INTERNO(500, "Error interno");
 
     private final int estado;
     private final String titulo;
