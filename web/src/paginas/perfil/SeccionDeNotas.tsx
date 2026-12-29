@@ -12,7 +12,7 @@ type Nota = Esquemas['Nota']
 const TOTAL_ARCOS = 5
 
 /** Cinco arcos pequeños para mostrar una nota del 1 al 5, como en el Figma. */
-function ArcosDeNota({ valor }: { valor: number }) {
+export function ArcosDeNota({ valor }: { valor: number }) {
   const llenos = Math.max(0, Math.min(TOTAL_ARCOS, Math.round(valor)))
   return (
     <span className="arcos-resena" aria-hidden="true">

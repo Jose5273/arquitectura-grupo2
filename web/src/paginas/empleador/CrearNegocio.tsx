@@ -324,6 +324,7 @@ export function CrearNegocio({
       : 'Así conocerán tu negocio'
 
   const [opcionA, opcionB] = PARES_DE_ESTILOS[ronda]
+  const ContenedorPrincipal = modoEdicion ? 'div' : 'main'
 
   return (
     <div className="pagina-perfil">
@@ -358,7 +359,7 @@ export function CrearNegocio({
         </div>
       </header>
 
-      <main className="perfil-contenido">
+      <ContenedorPrincipal className="perfil-contenido">
         {carga.estado === 'error' && (
           <ErrorConReintentar mensaje={carga.mensaje} alReintentar={reintentarCatalogos} />
         )}
@@ -753,7 +754,7 @@ export function CrearNegocio({
             </div>
           </section>
         )}
-      </main>
+      </ContenedorPrincipal>
     </div>
   )
 }

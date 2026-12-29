@@ -36,7 +36,10 @@ export const operacionesDePostulaciones = {
       .filter((una) => !consulta?.estado || una.estado === consulta.estado)
       .map(conOferta),
   'get /postulaciones/recibidas': ({ consulta }) =>
-    estado.postulaciones.filter((una) => una.ofertaId === consulta.ofertaId).map(conPostulante),
+    estado.postulaciones
+      .filter((una) => una.ofertaId === consulta.ofertaId)
+      .sort((a, b) => b.afinidad.total - a.afinidad.total)
+      .map(conPostulante),
 
   'put /postulaciones/{postulacionId}/estado': ({ ruta, cuerpo }) => {
     const postulacion = buscar(estado.postulaciones, ruta.postulacionId)
@@ -96,14 +99,39 @@ export const operacionesDePostulaciones = {
     trabajo.puedoCalificar = false
     return periodo
   },
-  'get /calificaciones': () => [
-    {
-      nota: 5,
-      etiquetas: ['FUE_PUNTUAL', 'RESUELVE_SOLO'],
-      comentario: 'Dejó todo funcionando.',
-      autor: 'Cafetería La Gasca',
-      tituloDelTrabajo: 'Arreglar la impresora de una cafetería',
-      enviadaEn: '2026-12-13T09:00:00-05:00',
-    },
-  ],
+  'get /calificaciones': ({ consulta }) => {
+    if (consulta?.cuentaId === estado.estudiante.id) {
+      return [
+        {
+          nota: 5,
+          etiquetas: ['FUE_PUNTUAL', 'RESUELVE_SOLO'],
+          comentario: 'Dejó todo funcionando.',
+          autor: 'Cafetería La Gasca',
+          tituloDelTrabajo: 'Arreglar la impresora de una cafetería',
+          enviadaEn: '2026-12-13T09:00:00-05:00',
+        },
+      ]
+    }
+    if (consulta?.cuentaId === estado.empleador.id) {
+      return [
+        {
+          nota: 5,
+          etiquetas: [],
+          comentario: 'Explicó todo claro y pagó el mismo día.',
+          autor: estado.estudiante.nombre,
+          tituloDelTrabajo: 'Soporte técnico en una librería',
+          enviadaEn: '2026-12-10T18:00:00-05:00',
+        },
+        {
+          nota: 4,
+          etiquetas: [],
+          comentario: 'Ambiente tranquilo y horario conversable.',
+          autor: 'Camila Torres',
+          tituloDelTrabajo: 'Apoyo en inventario de libros',
+          enviadaEn: '2026-12-03T17:30:00-05:00',
+        },
+      ]
+    }
+    return []
+  },
 } satisfies Partial<Ejemplos>

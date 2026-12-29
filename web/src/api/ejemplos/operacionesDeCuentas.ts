@@ -43,7 +43,7 @@ export const operacionesDeCuentas = {
     const cuenta: Cuenta = { id: estado.siguienteId++, rol, nombre, correo, correoVerificado: false }
     const sinNotas = { promedio: null, cantidad: 0 }
     if (rol === 'ESTUDIANTE') {
-      estado.estudiante = { ...cuenta, fotoUrl: '/logo.png', perfil: null, nota: sinNotas }
+      estado.estudiante = { ...cuenta, fotoUrl: '', perfil: null, nota: sinNotas }
     } else {
       estado.empleador = { ...cuenta, negocio: null, direccion: null }
     }
@@ -64,8 +64,16 @@ export const operacionesDeCuentas = {
   'get /estudiantes/yo': () => estado.estudiante,
   'put /estudiantes/yo': ({ cuerpo }) => (estado.estudiante = { ...estado.estudiante, perfil: cuerpo }),
   'get /negocios/yo': () => estado.empleador,
-  'put /negocios/yo': ({ cuerpo: { direccion, pideRevisionDe: _, ...datos } }) => {
-    const negocio = { ...negocios[0], ...estado.empleador.negocio, ...datos }
+  'put /negocios/yo': ({ cuerpo: { direccion, pideRevisionDe, ...datos } }) => {
+    const actual = estado.empleador.negocio ?? negocios[0]
+    const seguridad = {
+      ...actual.seguridad,
+      ...(pideRevisionDe?.includes('IDENTIDAD') ? { identidad: 'EN_REVISION' as const } : {}),
+      ...(pideRevisionDe?.includes('DIRECCION') ? { direccion: 'EN_REVISION' as const } : {}),
+    }
+    const negocio = { ...actual, ...datos, seguridad }
+    const indice = negocios.findIndex((uno) => uno.id === negocio.id)
+    if (indice >= 0) negocios[indice] = negocio
     return (estado.empleador = { ...estado.empleador, negocio, direccion })
   },
   'get /negocios/{negocioId}': ({ ruta }) => buscar(negocios, ruta.negocioId),

@@ -20,11 +20,15 @@ export function ContenidoPerfilPostulante({
   alDecidir,
   mostrarHistorial,
   alAlternarHistorial,
+  enviando = false,
+  errorModal = null,
 }: {
   postulacion: PostulacionRecibida
   alDecidir: (postulacionId: number, estado: Estado) => void
   mostrarHistorial: boolean
   alAlternarHistorial: () => void
+  enviando?: boolean
+  errorModal?: string | null
 }) {
   const { id, estado, postulante } = postulacion
   return (
@@ -85,15 +89,21 @@ export function ContenidoPerfilPostulante({
         </div>
       )}
 
+      {errorModal && (
+        <p className="campo-error" role="alert">
+          {errorModal}
+        </p>
+      )}
+
       {estado === 'ENVIADA' ? (
         <>
-          <Boton onClick={() => alDecidir(id, 'ACEPTADA')}>Seleccionar</Boton>
-          <Boton variante="borde" onClick={() => alDecidir(id, 'RECHAZADA')}>
+          <Boton disabled={enviando} onClick={() => alDecidir(id, 'ACEPTADA')}>Aceptar</Boton>
+          <Boton variante="borde" disabled={enviando} onClick={() => alDecidir(id, 'RECHAZADA')}>
             Esta vez no
           </Boton>
         </>
       ) : (
-        <Boton variante="borde" onClick={() => alDecidir(id, 'ENVIADA')}>
+        <Boton variante="borde" disabled={enviando} onClick={() => alDecidir(id, 'ENVIADA')}>
           Deshacer elección
         </Boton>
       )}
@@ -108,15 +118,29 @@ function ModalPerfilPostulante({
 }: {
   postulacion: PostulacionRecibida
   alCerrar: () => void
-  alDecidir: (postulacionId: number, estado: Estado) => void
+  alDecidir: (postulacionId: number, estado: Estado) => Promise<string | null>
 }) {
   const dialogo = useRef<HTMLDialogElement>(null)
   const [mostrarHistorial, setMostrarHistorial] = useState(false)
+  const [enviando, setEnviando] = useState(false)
+  const [errorModal, setErrorModal] = useState<string | null>(null)
 
   useEffect(() => {
     const el = dialogo.current
     if (el && typeof el.showModal === 'function' && !el.open) el.showModal()
   }, [])
+
+  async function manejarDecision(postulacionId: number, estado: Estado) {
+    setEnviando(true)
+    setErrorModal(null)
+    const mensajeError = await alDecidir(postulacionId, estado)
+    setEnviando(false)
+    if (mensajeError) {
+      setErrorModal(mensajeError)
+      return
+    }
+    dialogo.current?.close()
+  }
 
   return (
     <dialog
@@ -125,7 +149,7 @@ function ModalPerfilPostulante({
       aria-label={`Perfil de ${postulacion.postulante.nombre}`}
       onClose={alCerrar}
       onClick={(evento) => {
-        if (evento.target === dialogo.current) dialogo.current?.close()
+        if (evento.target === dialogo.current && !enviando) dialogo.current?.close()
       }}
     >
       <div className="vista-rapida">
@@ -134,6 +158,7 @@ function ModalPerfilPostulante({
             type="button"
             className="emp-boton-cerrar"
             aria-label="Cerrar"
+            disabled={enviando}
             onClick={() => dialogo.current?.close()}
           >
             ×
@@ -143,10 +168,9 @@ function ModalPerfilPostulante({
           postulacion={postulacion}
           mostrarHistorial={mostrarHistorial}
           alAlternarHistorial={() => setMostrarHistorial((prev) => !prev)}
-          alDecidir={(postulacionId, estado) => {
-            alDecidir(postulacionId, estado)
-            dialogo.current?.close()
-          }}
+          enviando={enviando}
+          errorModal={errorModal}
+          alDecidir={(postulacionId, estado) => void manejarDecision(postulacionId, estado)}
         />
       </div>
     </dialog>
@@ -304,7 +328,7 @@ export function PostulantesEmpleador() {
     }
   }, [ofertaId, recarga])
 
-  async function decidir(postulacionId: number, estado: Estado) {
+  async function decidir(postulacionId: number, estado: Estado): Promise<string | null> {
     setError(null)
     try {
       const actualizada = await pedir('put', '/postulaciones/{postulacionId}/estado', {
@@ -314,8 +338,11 @@ export function PostulantesEmpleador() {
       setPostulaciones((prev) =>
         prev.map((item) => (item.id === postulacionId ? actualizada : item)),
       )
+      return null
     } catch (err) {
-      setError(extraerError(err, 'No se pudo actualizar la decisión.').general ?? null)
+      const mensaje = extraerError(err, 'No se pudo actualizar la decisión.').general ?? 'No se pudo actualizar la decisión.'
+      setError(mensaje)
+      return mensaje
     }
   }
 
@@ -365,7 +392,7 @@ export function PostulantesEmpleador() {
         <ModalPerfilPostulante
           postulacion={perfilAbierto}
           alCerrar={() => setPerfilAbierto(null)}
-          alDecidir={(postulacionId, estado) => void decidir(postulacionId, estado)}
+          alDecidir={decidir}
         />
       )}
     </div>

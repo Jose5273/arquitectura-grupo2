@@ -889,3 +889,33 @@
     grid-template-columns: 1fr;
   }
 }
+/* Ajustes QA CAM-37: cortes de palabra, select, modales y error de grid */
+.arco-emp-nombre {
+  overflow-wrap: normal;
+  word-break: keep-all;
+}
+
+.emp-selector-pildora {
+  max-width: min(100%, 34rem);
+}
+
+.emp-selector-pildora select {
+  width: 100%;
+  text-overflow: ellipsis;
+}
+
+.vista-rapida-dialogo {
+  margin: auto;
+}
+
+.emp-calificar-modal {
+  gap: 0.75rem;
+}
+
+.emp-calificar-modal .formulario-calificar {
+  gap: 0.75rem;
+}
+
+.emp-tipos-grid .campo-error {
+  grid-column: 1 / -1;
+}
