@@ -2,11 +2,11 @@ import { Navigate, Route, Routes } from 'react-router'
 import { useSesion } from '../hooks/useSesion'
 import { CrearPerfil } from '../paginas/cuentas/CrearPerfil'
 import { Cuentas } from '../paginas/cuentas/Cuentas'
-import { EnConstruccion } from '../paginas/EnConstruccion'
 import { EquipoEmpleador } from '../paginas/empleador/EquipoEmpleador'
 import { InicioEmpleador } from '../paginas/empleador/InicioEmpleador'
 import { NegocioEmpleador } from '../paginas/empleador/NegocioEmpleador'
 import { PostulantesEmpleador } from '../paginas/empleador/PostulantesEmpleador'
+import { MiPerfil } from '../paginas/perfil/MiPerfil'
 import { DetalleDeTrabajo } from '../paginas/trabajos/DetalleDeTrabajo'
 import { Inicio } from '../paginas/trabajos/Inicio'
 import { PerfilDeNegocio } from '../paginas/trabajos/PerfilDeNegocio'
@@ -25,7 +25,7 @@ const rutasDeEstudiante = (
     <Route path="aceptados" element={<Aceptados />} />
     <Route path="historial" element={<Historial />} />
     <Route path="trabajos/:trabajoId/calificar" element={<Calificar />} />
-    <Route path="perfil" element={<EnConstruccion titulo="Mi perfil" tarjeta="CAM-29" />} />
+    <Route path="perfil" element={<MiPerfil />} />
   </>
 )
 

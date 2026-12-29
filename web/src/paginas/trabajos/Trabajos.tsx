@@ -20,10 +20,12 @@ export function ListaDeTrabajos({
   pagina,
   catalogos,
   alVistaRapida,
+  alCambiarGuardado,
 }: {
   pagina: Pagina
   catalogos: Catalogos | null
   alVistaRapida?: (recomendacion: Recomendacion) => void
+  alCambiarGuardado?: (ofertaId: number, guardada: boolean) => void
 }) {
   if (pagina.elementos.length === 0) {
     return (
@@ -41,6 +43,7 @@ export function ListaDeTrabajos({
           recomendacion={recomendacion}
           kmDesdeUce={kmDe(recomendacion.oferta.barrio)}
           alVistaRapida={alVistaRapida}
+          alCambiarGuardado={alCambiarGuardado}
         />
       ))}
     </div>
@@ -102,6 +105,17 @@ export function Trabajos() {
   }, [])
 
   const totalPaginas = datos ? Math.max(1, Math.ceil(datos.total / datos.tamano)) : 1
+  const actualizarGuardado = (ofertaId: number, guardada: boolean) =>
+    setDatos((actual) =>
+      actual
+        ? {
+            ...actual,
+            elementos: actual.elementos.map((una) =>
+              una.oferta.id === ofertaId ? { ...una, guardada } : una,
+            ),
+          }
+        : actual,
+    )
 
   return (
     <>
@@ -149,7 +163,13 @@ export function Trabajos() {
       {error && (
         <ErrorConReintentar mensaje={error} alReintentar={() => setReintentos((n) => n + 1)} />
       )}
-      {datos && <ListaDeTrabajos pagina={datos} catalogos={catalogos} />}
+      {datos && (
+        <ListaDeTrabajos
+          pagina={datos}
+          catalogos={catalogos}
+          alCambiarGuardado={actualizarGuardado}
+        />
+      )}
 
       {datos && datos.total > datos.tamano && (
         <div className="paginacion">

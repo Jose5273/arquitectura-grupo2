@@ -8,6 +8,7 @@ import './estilos/plantilla.css'
 import './estilos/cuentas.css'
 import './estilos/trabajos.css'
 import './estilos/empleador.css'
+import './estilos/perfil.css'
 import './estilos/postulaciones.css'
 
 createRoot(document.getElementById('raiz')!).render(

@@ -4,6 +4,7 @@ import { pedir } from '../../api/cliente'
 import { ErrorDeApi } from '../../api/errores'
 import type { components } from '../../api/tipos'
 import { Boton } from '../../componentes/Boton'
+import { BotonGuardar } from '../../componentes/BotonGuardar'
 import { Tarjeta } from '../../componentes/Tarjeta'
 import { BotonPostular } from '../postulaciones/BotonPostular'
 import { clasesDeUnDia, diasDelMes, fechaISO, trabajosDeUnDia } from '../../utilidades/calendario'
@@ -55,10 +56,12 @@ export function VistaRapida({
   recomendacion,
   kmDesdeUce,
   alCerrar,
+  alCambiarGuardado,
 }: {
   recomendacion: Recomendacion
   kmDesdeUce?: number
   alCerrar: () => void
+  alCambiarGuardado?: (ofertaId: number, guardada: boolean) => void
 }) {
   const { oferta, choque, afinidad } = recomendacion
   const lugar = formatearLugar(oferta.barrio, kmDesdeUce)
@@ -98,10 +101,17 @@ export function VistaRapida({
             <Link to={`/negocios/${oferta.negocioId}`}>Ver perfil</Link>
           </p>
         </Tarjeta>
-        <p>
-          <Link to={`/trabajo/${oferta.id}`}>Ver propuesta en detalle</Link>
-        </p>
-        <BotonPostular oferta={oferta} choque={choque} />
+        <div className="vista-rapida-acciones">
+          <BotonPostular oferta={oferta} choque={choque} />
+          <BotonGuardar
+            ofertaId={oferta.id}
+            guardada={recomendacion.guardada}
+            alCambiar={alCambiarGuardado}
+          />
+          <Link className="boton boton-borde boton-chico boton-enlace" to={`/trabajo/${oferta.id}`}>
+            Ver propuesta en detalle
+          </Link>
+        </div>
         <Boton variante="borde" chico autoFocus onClick={() => dialogo.current?.close()}>
           Cerrar
         </Boton>
@@ -232,6 +242,21 @@ export function Inicio() {
 
   const reintentar = () => setReintentos((n) => n + 1)
   const kmDe = (barrio: string) => catalogos?.barrios.find((uno) => uno.nombre === barrio)?.kmDesdeUce
+  const actualizarGuardado = (ofertaId: number, guardada: boolean) => {
+    setPaginaRec((actual) =>
+      actual
+        ? {
+            ...actual,
+            elementos: actual.elementos.map((una) =>
+              una.oferta.id === ofertaId ? { ...una, guardada } : una,
+            ),
+          }
+        : actual,
+    )
+    setVistaRapida((actual) =>
+      actual && actual.oferta.id === ofertaId ? { ...actual, guardada } : actual,
+    )
+  }
 
   return (
     <>
@@ -253,7 +278,12 @@ export function Inicio() {
           </p>
         )}
         {paginaRec && (
-          <ListaDeTrabajos pagina={paginaRec} catalogos={catalogos} alVistaRapida={setVistaRapida} />
+          <ListaDeTrabajos
+            pagina={paginaRec}
+            catalogos={catalogos}
+            alVistaRapida={setVistaRapida}
+            alCambiarGuardado={actualizarGuardado}
+          />
         )}
       </section>
 
@@ -262,6 +292,7 @@ export function Inicio() {
           recomendacion={vistaRapida}
           kmDesdeUce={kmDe(vistaRapida.oferta.barrio)}
           alCerrar={() => setVistaRapida(null)}
+          alCambiarGuardado={actualizarGuardado}
         />
       )}
 

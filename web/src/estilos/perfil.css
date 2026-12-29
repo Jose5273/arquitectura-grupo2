@@ -1,0 +1,293 @@
+/* Pantallas de CAM-29: mi perfil, edición, notas y botón de guardar. */
+
+.boton-guardar-envoltura {
+  display: inline-grid;
+  gap: 0.375rem;
+  justify-items: start;
+}
+
+.boton-guardar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.boton-guardar .icono {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex-shrink: 0;
+}
+
+.boton-guardar[aria-pressed='true'] {
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: var(--blanco);
+}
+
+.boton-guardar[aria-pressed='true'] .icono {
+  fill: currentColor;
+}
+
+.aviso-guardar {
+  font-size: 0.875rem;
+}
+
+.tarjeta-acciones,
+.vista-rapida-acciones,
+.detalle-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.vista-rapida-dialogo {
+  max-width: 35rem;
+}
+
+.vista-rapida-acciones {
+  align-items: flex-start;
+}
+
+.vista-rapida-acciones .postular {
+  margin-bottom: 0;
+  max-width: 100%;
+}
+
+.vista-rapida-acciones .boton-primario {
+  border: 2px solid transparent;
+}
+
+.boton-enlace {
+  display: inline-block;
+  color: var(--tinta);
+  text-decoration: none;
+}
+
+.detalle-acciones {
+  margin-top: 0.75rem;
+}
+
+.pagina-mi-perfil {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+}
+
+.pagina-mi-perfil > h1 {
+  margin-bottom: 0;
+}
+
+.perfil-seccion {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.perfil-seccion > h2 {
+  margin: 0;
+}
+
+.sin-margen {
+  margin: 0;
+}
+
+/* Ficha «Datos personales» */
+.datos-personales {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.perfil-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.foto-perfil {
+  width: 4.5rem;
+  height: 4.5rem;
+  object-fit: contain;
+  background: var(--menta);
+  border-radius: var(--arco);
+  flex-shrink: 0;
+}
+
+.perfil-identidad {
+  display: grid;
+  gap: 0.25rem;
+  margin-right: auto;
+}
+
+.perfil-identidad h2 {
+  margin: 0;
+}
+
+.ficha-datos {
+  display: grid;
+  margin: 0;
+  border-top: 1px solid var(--linea);
+}
+
+.ficha-fila {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--linea);
+}
+
+.ficha-fila dt {
+  color: var(--tinta-suave);
+  font-size: 0.9375rem;
+}
+
+.ficha-fila dd {
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.perfil-resumen-bloques {
+  display: grid;
+  gap: 1rem;
+}
+
+.perfil-resumen-bloques h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.lista-clases-resumen {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.clase-resumen {
+  padding: 0.5rem 0.75rem;
+  background: var(--arena);
+  border-radius: 0.25rem;
+  font-size: 0.9375rem;
+}
+
+/* Formulario de edición */
+.formulario-perfil-tarjeta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+.formulario-perfil-tarjeta h2 {
+  margin: 0;
+}
+
+.correo-fijo {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  background: var(--fondo);
+  border-radius: var(--radio-campo);
+  overflow-wrap: anywhere;
+}
+
+.formulario-perfil {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+.bloque-edicion {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--linea);
+}
+
+.bloque-edicion:first-of-type {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.bloque-edicion h3 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.acciones-edicion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* Notas y reseñas */
+.nota-resumen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.nota-resumen-texto {
+  margin: 0;
+  font-size: 1.0625rem;
+}
+
+.arcos-resena {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 0.25rem;
+}
+
+.arco-resena {
+  width: 0.6875rem;
+  height: 0.9375rem;
+  background: var(--arena);
+  border-radius: 0.5rem 0.5rem 0.15rem 0.15rem;
+}
+
+.arco-resena.lleno {
+  background: var(--terracota);
+}
+
+.lista-resenas {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resena {
+  display: grid;
+  gap: 0.625rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--linea);
+}
+
+.resena-nota {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.resena-comentario {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.resena-meta {
+  margin: 0;
+  color: var(--tinta-suave);
+  font-size: 0.9375rem;
+}
+
+@media (min-width: 48rem) {
+  .ficha-fila {
+    grid-template-columns: 14rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: 1rem;
+  }
+}
