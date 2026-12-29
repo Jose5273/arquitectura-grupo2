@@ -539,7 +539,7 @@ export interface components {
             status: number;
             detail: string;
             /** @enum {string} */
-            codigo: "DATOS_INVALIDOS" | "SIN_SESION" | "CODIGO_INVALIDO" | "SIN_PERMISO" | "NO_EXISTE" | "CUENTA_EXISTENTE" | "PERFIL_INCOMPLETO" | "CHOCA_CON_HORARIO" | "YA_POSTULASTE" | "OFERTA_CERRADA" | "CAMBIO_NO_PERMITIDO" | "TRABAJO_SIN_EMPEZAR" | "YA_CALIFICASTE";
+            codigo: "DATOS_INVALIDOS" | "SIN_SESION" | "CODIGO_INVALIDO" | "SIN_PERMISO" | "NO_EXISTE" | "CUENTA_EXISTENTE" | "PERFIL_INCOMPLETO" | "CHOCA_CON_HORARIO" | "YA_POSTULASTE" | "OFERTA_CERRADA" | "CAMBIO_NO_PERMITIDO" | "TRABAJO_SIN_EMPEZAR" | "YA_CALIFICASTE" | "ERROR_INTERNO";
             /** @description Solo en DATOS_INVALIDOS */
             campos?: {
                 campo: string;

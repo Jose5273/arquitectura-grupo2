@@ -8,6 +8,10 @@ info:
 
     ## Reglas comunes
 
+    **Errores inesperados.** Si el servidor falla por algo que no está previsto, cualquier
+    operación responde `500` con el código `ERROR_INTERNO` y el mismo formato `Error`. El
+    detalle técnico no se muestra: queda en el registro del servidor.
+
     **Fechas y horas.** La hora oficial es la del servidor, en `America/Guayaquil`.
 
     **Choque de horario.** Dos bloques chocan si son del mismo día y uno empieza antes de que
@@ -813,7 +817,7 @@ components:
         detail: { type: string }
         codigo:
           type: string
-          enum: [DATOS_INVALIDOS, SIN_SESION, CODIGO_INVALIDO, SIN_PERMISO, NO_EXISTE, CUENTA_EXISTENTE, PERFIL_INCOMPLETO, CHOCA_CON_HORARIO, YA_POSTULASTE, OFERTA_CERRADA, CAMBIO_NO_PERMITIDO, TRABAJO_SIN_EMPEZAR, YA_CALIFICASTE]
+          enum: [DATOS_INVALIDOS, SIN_SESION, CODIGO_INVALIDO, SIN_PERMISO, NO_EXISTE, CUENTA_EXISTENTE, PERFIL_INCOMPLETO, CHOCA_CON_HORARIO, YA_POSTULASTE, OFERTA_CERRADA, CAMBIO_NO_PERMITIDO, TRABAJO_SIN_EMPEZAR, YA_CALIFICASTE, ERROR_INTERNO]
         campos:
           type: array
           description: Solo en DATOS_INVALIDOS
