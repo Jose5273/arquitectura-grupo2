@@ -12,7 +12,7 @@ Aquí viven los datos de ejemplo del proyecto. Todas las arquitecturas cargan lo
 
 ## Cómo cargarlos
 
-Con PostgreSQL en ejecución y las migraciones `V1` a `V6` aplicadas, ejecuta un solo comando desde la raíz del repositorio:
+Con PostgreSQL en ejecución y las migraciones `V1` a `V6` aplicadas, ejecuta estos comandos desde la raíz del repositorio:
 
 ```powershell
 docker cp datos/datos-ejemplo.sql camello-monolitica-base-datos-1:/tmp/datos-ejemplo.sql

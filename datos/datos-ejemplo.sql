@@ -1,7 +1,7 @@
 -- Datos de ejemplo para desarrollo, pruebas y exposición (CAM-18).
 -- Todos los nombres, correos y negocios son ficticios (sin datos de personas reales).
 --
--- Carga con un solo comando contra PostgreSQL en ejecución (con migraciones V1-V6 aplicadas):
+-- Carga con estos comandos contra PostgreSQL en ejecución (con migraciones V1-V6 aplicadas):
 --   docker cp datos/datos-ejemplo.sql camello-monolitica-base-datos-1:/tmp/datos-ejemplo.sql
 --   docker exec camello-monolitica-base-datos-1 psql -U camello -d camello -v ON_ERROR_STOP=1 -f /tmp/datos-ejemplo.sql
 --
