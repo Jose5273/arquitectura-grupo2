@@ -75,7 +75,7 @@ export const estudiante: Esquemas['Estudiante'] = {
   correo: 'dani@uce.edu.ec',
   correoVerificado: true,
   fotoUrl: '',
-  nota: { promedio: 4.8, cantidad: 1 },
+  nota: { promedio: 5, cantidad: 1 },
   perfil: {
     carrera: 'Sistemas de Información',
     semestre: 7,

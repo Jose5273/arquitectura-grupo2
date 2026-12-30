@@ -1,9 +1,7 @@
-import { type FormEvent, useEffect, useId, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { type FormEvent, useEffect, useId, useRef, useState } from 'react'
 import { pedir } from '../../api/cliente'
 import type { components } from '../../api/tipos'
 import { Boton } from '../../componentes/Boton'
-import { Tarjeta } from '../../componentes/Tarjeta'
 import { textoDeError } from '../../utilidades/formatos'
 import { Cargando, ErrorConReintentar } from '../trabajos/estados'
 import { nombreDeEtiqueta, type EtiquetaDeCalificacion } from '../empleador/etiquetas'
@@ -28,8 +26,8 @@ const textoDeEtiqueta = (etiqueta: EtiquetaDeNota) =>
 function NotasPorPeriodo({ periodos }: { periodos: Esquemas['PeriodoCalificado'][] }) {
   if (periodos.length === 0) return null
   return (
-    <Tarjeta>
-      <h2>Notas anteriores</h2>
+    <section className="calificar-periodos" aria-label="Notas anteriores">
+      <h3>Notas anteriores</h3>
       <ul className="notas-previas">
         {periodos.map(({ periodo, mia, delOtro }) => (
           <li key={periodo}>
@@ -38,7 +36,7 @@ function NotasPorPeriodo({ periodos }: { periodos: Esquemas['PeriodoCalificado']
           </li>
         ))}
       </ul>
-    </Tarjeta>
+    </section>
   )
 }
 
@@ -49,6 +47,8 @@ export function VistaDeCalificar({
   enviando = false,
   error,
   alEnviar,
+  alCerrar,
+  tituloId,
 }: {
   trabajo: Esquemas['Trabajo']
   periodos: Esquemas['PeriodoCalificado'][]
@@ -56,6 +56,8 @@ export function VistaDeCalificar({
   enviando?: boolean
   error?: string | null
   alEnviar?: (calificacion: CalificacionNueva) => void
+  alCerrar?: () => void
+  tituloId?: string
 }) {
   const [nota, setNota] = useState<number | null>(null)
   const [etiquetas, setEtiquetas] = useState<EtiquetaDeNota[]>([])
@@ -69,24 +71,26 @@ export function VistaDeCalificar({
 
   return (
     <div className="calificar">
-      <h1>¿Cómo te fue?</h1>
+      <h2 id={tituloId}>¿Cómo te fue?</h2>
       <p className="titulo-trabajo">{trabajo.oferta.titulo}</p>
 
       {enviada || !trabajo.puedoCalificar ? (
-        <Tarjeta>
+        <div className="calificar-confirmacion">
           <p role="status">
             {enviada
               ? 'Calificación enviada. Verás la del negocio cuando ambos califiquen.'
               : motivoSinCalificar(trabajo)}
           </p>
-          <p>
-            <Link to={trabajo.estado === 'TERMINADO' ? '/historial' : '/aceptados'}>Volver</Link>
-          </p>
-        </Tarjeta>
+          {alCerrar && (
+            <Boton type="button" variante="borde" onClick={alCerrar}>
+              Cerrar
+            </Boton>
+          )}
+        </div>
       ) : (
         <form className="formulario-calificar" onSubmit={enviar}>
           <fieldset className="grupo-calificar">
-            <legend>Tu nota, del 1 al 5</legend>
+            <legend className="sr-only">Tu nota, del 1 al 5</legend>
             <div className="arcos-nota">
               {[1, 2, 3, 4, 5].map((valor) => (
                 <label key={valor} className="arco-nota">
@@ -103,10 +107,13 @@ export function VistaDeCalificar({
                 </label>
               ))}
             </div>
+            <p className="calificar-aliento" aria-live="polite">
+              {nota === 5 ? '¡Una nota!' : ''}
+            </p>
           </fieldset>
 
           <fieldset className="grupo-calificar">
-            <legend>¿Qué destacas? (opcional)</legend>
+            <legend className="sr-only">¿Qué destacas? (opcional)</legend>
             <div className="etiquetas-calificar">
               {ETIQUETAS.map((codigo) => (
                 <label key={codigo} className="etiqueta-opcion">
@@ -129,9 +136,12 @@ export function VistaDeCalificar({
           </fieldset>
 
           <div className="campo-comentario">
-            <label htmlFor={comentarioId}>Cuenta algo más, si quieres</label>
+            <label htmlFor={comentarioId} className="sr-only">
+              Cuenta algo más, si quieres
+            </label>
             <textarea
               id={comentarioId}
+              placeholder="Cuenta algo más, si quieres"
               value={comentario}
               onChange={(evento) => setComentario(evento.target.value)}
               maxLength={300}
@@ -140,7 +150,11 @@ export function VistaDeCalificar({
           </div>
 
           <p className="aviso-calificar">Las dos notas se muestran juntas, cuando ambos califican.</p>
-          {error && <p role="alert">{error}</p>}
+          {error && (
+            <p className="campo-error" role="alert">
+              {error}
+            </p>
+          )}
           <Boton type="submit" disabled={nota === null || enviando}>
             {enviando ? 'Enviando…' : 'Enviar calificación'}
           </Boton>
@@ -152,12 +166,17 @@ export function VistaDeCalificar({
   )
 }
 
-export function Calificar() {
-  const id = Number(useParams().trabajoId)
-  const [datos, setDatos] = useState<{
-    trabajo: Esquemas['Trabajo']
-    periodos: Esquemas['PeriodoCalificado'][]
-  } | null>(null)
+/** Ventana modal de 560 px para calificar un trabajo desde Aceptados o Historial. */
+export function ModalCalificar({
+  trabajo,
+  alCerrar,
+}: {
+  trabajo: Esquemas['Trabajo']
+  alCerrar: (enviada: boolean) => void
+}) {
+  const dialogo = useRef<HTMLDialogElement>(null)
+  const tituloId = useId()
+  const [periodos, setPeriodos] = useState<Esquemas['PeriodoCalificado'][] | null>(null)
   const [errorDeCarga, setErrorDeCarga] = useState<string | null>(null)
   const [errorDeEnvio, setErrorDeEnvio] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
@@ -165,37 +184,32 @@ export function Calificar() {
   const [reintentos, setReintentos] = useState(0)
 
   useEffect(() => {
+    dialogo.current?.showModal()
+  }, [])
+
+  useEffect(() => {
     let vigente = true
-    setDatos(null)
     setErrorDeCarga(null)
-    setErrorDeEnvio(null)
-    setEnviada(false)
-    if (!Number.isInteger(id) || id < 1) {
-      setErrorDeCarga('No encontramos el trabajo.')
-      return
-    }
-    // El contrato no tiene GET /trabajos/{id}: el trabajo se busca en la lista.
-    Promise.all([
-      pedir('get', '/trabajos'),
-      pedir('get', '/trabajos/{trabajoId}/calificaciones', { ruta: { trabajoId: id } }),
-    ])
-      .then(([trabajos, periodos]) => {
-        if (!vigente) return
-        const trabajo = trabajos.find((uno) => uno.id === id)
-        if (trabajo) setDatos({ trabajo, periodos })
-        else setErrorDeCarga('No encontramos el trabajo.')
+    pedir('get', '/trabajos/{trabajoId}/calificaciones', { ruta: { trabajoId: trabajo.id } })
+      .then((lista) => {
+        if (vigente) setPeriodos(lista)
       })
-      .catch((fallo: unknown) => vigente && setErrorDeCarga(textoDeError(fallo)))
+      .catch((fallo: unknown) => {
+        if (vigente) setErrorDeCarga(textoDeError(fallo))
+      })
     return () => {
       vigente = false
     }
-  }, [id, reintentos])
+  }, [trabajo.id, reintentos])
 
   async function enviar(cuerpo: CalificacionNueva) {
     setEnviando(true)
     setErrorDeEnvio(null)
     try {
-      await pedir('post', '/trabajos/{trabajoId}/calificaciones', { ruta: { trabajoId: id }, cuerpo })
+      await pedir('post', '/trabajos/{trabajoId}/calificaciones', {
+        ruta: { trabajoId: trabajo.id },
+        cuerpo,
+      })
       setEnviada(true)
     } catch (fallo) {
       setErrorDeEnvio(textoDeError(fallo))
@@ -204,19 +218,49 @@ export function Calificar() {
     }
   }
 
-  if (errorDeCarga) {
-    return (
-      <ErrorConReintentar mensaje={errorDeCarga} alReintentar={() => setReintentos((n) => n + 1)} />
-    )
-  }
-  if (!datos) return <Cargando texto="Cargando la calificación…" />
   return (
-    <VistaDeCalificar
-      {...datos}
-      enviada={enviada}
-      enviando={enviando}
-      error={errorDeEnvio}
-      alEnviar={enviar}
-    />
+    <dialog
+      ref={dialogo}
+      className="calificar-dialogo"
+      aria-labelledby={tituloId}
+      // Mientras se envía no se cierra: la lista quedaría sin la nota recién guardada.
+      onCancel={(evento) => {
+        if (enviando) evento.preventDefault()
+      }}
+      onClose={() => alCerrar(enviada)}
+    >
+      <div className="calificar-caja">
+        <button
+          type="button"
+          className="calificar-cerrar"
+          aria-label="Cerrar"
+          autoFocus
+          disabled={enviando}
+          onClick={() => dialogo.current?.close()}
+        >
+          ×
+        </button>
+
+        {errorDeCarga ? (
+          <ErrorConReintentar
+            mensaje={errorDeCarga}
+            alReintentar={() => setReintentos((n) => n + 1)}
+          />
+        ) : periodos === null ? (
+          <Cargando texto="Cargando la calificación…" />
+        ) : (
+          <VistaDeCalificar
+            trabajo={trabajo}
+            periodos={periodos}
+            enviada={enviada}
+            enviando={enviando}
+            error={errorDeEnvio}
+            alEnviar={enviar}
+            alCerrar={() => dialogo.current?.close()}
+            tituloId={tituloId}
+          />
+        )}
+      </div>
+    </dialog>
   )
 }

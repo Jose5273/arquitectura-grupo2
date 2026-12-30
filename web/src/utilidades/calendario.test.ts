@@ -6,6 +6,7 @@ import {
   clasesDeUnDia,
   diaDeLaSemana,
   diasDelMes,
+  proximaFechaDeTurno,
   trabajosDeUnDia,
 } from './calendario'
 
@@ -105,4 +106,14 @@ test('ordena clases, trabajos activos y la oferta en un turno semanal y uno de u
     claseAntesDelTurno(clases, { tipo: 'SEMANAL', dia: 'MIERCOLES', desde: '14:00', hasta: '17:00' })
       ?.materia,
   ).toBe('Minería de Datos')
+})
+
+test('la próxima fecha cuenta hoy si coincide, cruza mes y respeta un solo día', () => {
+  const martes = { tipo: 'SEMANAL' as const, dia: 'MARTES' as const, desde: '14:00', hasta: '18:00' }
+  const sabado = { tipo: 'SEMANAL' as const, dia: 'SABADO' as const, desde: '09:00', hasta: '12:00' }
+  const unico = { tipo: 'UNICO' as const, fecha: '2027-01-16', desde: '09:00', hasta: '13:00' }
+
+  expect(proximaFechaDeTurno(martes, '2026-12-29')).toBe('2026-12-29')
+  expect(proximaFechaDeTurno(sabado, '2026-12-29')).toBe('2027-01-02')
+  expect(proximaFechaDeTurno(unico, '2026-12-29')).toBe('2027-01-16')
 })

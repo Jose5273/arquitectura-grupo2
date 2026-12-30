@@ -35,10 +35,10 @@ test('aceptar crea el trabajo y cierra la oferta; deshacer lo revierte', async (
   const oferta = () => pedir('get', '/ofertas/{ofertaId}', { ruta: { ofertaId: 1 } })
   await decidir('ACEPTADA')
   expect((await oferta()).estado).toBe('CERRADA')
-  expect(await pedir('get', '/trabajos')).toHaveLength(3)
+  expect(await pedir('get', '/trabajos')).toHaveLength(4)
   await decidir('ENVIADA')
   expect((await oferta()).estado).toBe('PUBLICADA')
-  expect(await pedir('get', '/trabajos')).toHaveLength(2)
+  expect(await pedir('get', '/trabajos')).toHaveLength(3)
 })
 
 test('se califica un trabajo en curso una vez por periodo', async () => {

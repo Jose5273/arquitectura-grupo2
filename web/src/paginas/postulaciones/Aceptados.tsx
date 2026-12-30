@@ -2,73 +2,159 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { pedir } from '../../api/cliente'
 import type { components } from '../../api/tipos'
+import { useCatalogos } from '../../hooks/useCatalogos'
+import { useSesion } from '../../hooks/useSesion'
+import {
+  enlaceAMaps,
+  formatearLugar,
+  formatearTurno,
+  partirPago,
+  textoDeError,
+} from '../../utilidades/formatos'
+import { Cargando, ErrorConReintentar, Vacio } from '../trabajos/estados'
+import { DibujoDeCategoria } from '../trabajos/TarjetaDeTrabajo'
 import { AccionDeCalificar } from './AccionDeCalificar'
 import { EstadoDePostulacion } from './EstadoDePostulacion'
-import { textoDeError, formatearPago, formatearTurno } from '../../utilidades/formatos'
-import { MapaDelBarrio } from '../trabajos/DetalleDeTrabajo'
-import { Cargando, ErrorConReintentar, Vacio } from '../trabajos/estados'
+import { YaTienesCamello } from './YaTienesCamello'
 
 type Esquemas = components['schemas']
 type PostulacionEnviada = Esquemas['PostulacionEnviada']
 type Trabajo = Esquemas['Trabajo']
+type Catalogos = Esquemas['Catalogos']
+
+function TarjetaDeTrabajoActivo({
+  trabajo,
+  kmDesdeUce,
+  alCalificar,
+}: {
+  trabajo: Trabajo
+  kmDesdeUce?: number
+  alCalificar?: () => void
+}) {
+  const { oferta } = trabajo
+  const { monto, unidad } = partirPago(oferta)
+  return (
+    <article className="tarjeta-trabajo tarjeta-aceptado">
+      <div className="tarjeta-imagen">
+        <DibujoDeCategoria categoria={oferta.categoria} />
+      </div>
+      <h3>{oferta.titulo}</h3>
+      <p className="tarjeta-meta">
+        {formatearTurno(oferta.turno)}
+        <br />
+        {formatearLugar(oferta.barrio, kmDesdeUce)}
+      </p>
+      <p className="direccion-trabajo">
+        <span>{trabajo.direccion}</span>{' '}
+        <a href={enlaceAMaps(trabajo.direccion)} target="_blank" rel="noreferrer">
+          Cómo llegar
+        </a>
+      </p>
+      <p className="pago-destacado">
+        <span className="pago-monto">{monto}</span> <span className="pago-unidad">{unidad}</span>
+      </p>
+      <p className="estado-trabajo">
+        {trabajo.estado === 'EN_CURSO' ? 'Es tu trabajo' : 'Por empezar'}
+      </p>
+      <AccionDeCalificar trabajo={trabajo} variante="primario" alCalificar={alCalificar} />
+    </article>
+  )
+}
+
+function TarjetaDePostulacion({
+  postulacion,
+  kmDesdeUce,
+}: {
+  postulacion: PostulacionEnviada
+  kmDesdeUce?: number
+}) {
+  const { oferta } = postulacion
+  const { monto, unidad } = partirPago(oferta)
+  return (
+    <article className="tarjeta-trabajo tarjeta-postulacion">
+      <div className="tarjeta-imagen">
+        <DibujoDeCategoria categoria={oferta.categoria} />
+      </div>
+      <h3>
+        <Link className="tarjeta-disparador" to={`/trabajo/${oferta.id}`}>
+          {oferta.titulo}
+        </Link>
+      </h3>
+      <p className="tarjeta-meta">
+        {formatearTurno(oferta.turno)}
+        <br />
+        {formatearLugar(oferta.barrio, kmDesdeUce)}
+      </p>
+      <p className="pago-destacado">
+        <span className="pago-monto">{monto}</span> <span className="pago-unidad">{unidad}</span>
+      </p>
+      <div className="estado-postulacion">
+        <EstadoDePostulacion estado={postulacion.estado} />
+      </div>
+    </article>
+  )
+}
 
 export function VistaDeAceptados({
   postulaciones,
   trabajos,
+  catalogos = null,
+  alCalificar,
 }: {
   postulaciones: PostulacionEnviada[]
   trabajos: Trabajo[]
+  catalogos?: Catalogos | null
+  alCalificar?: () => void
 }) {
+  const kmDe = (barrio: string) => catalogos?.barrios.find((uno) => uno.nombre === barrio)?.kmDesdeUce
+
   return (
     <>
+      <section className="seccion" aria-label="Tus trabajos activos">
+        <h2>Tus trabajos activos</h2>
+        {trabajos.length === 0 ? (
+          <Vacio>
+            No tienes trabajos activos. Cuando te acepten, aparecerán aquí con su dirección.
+          </Vacio>
+        ) : (
+          <div className="lista-trabajos">
+            {trabajos.map((trabajo) => (
+              <TarjetaDeTrabajoActivo
+                key={trabajo.id}
+                trabajo={trabajo}
+                kmDesdeUce={kmDe(trabajo.oferta.barrio)}
+                alCalificar={alCalificar}
+              />
+            ))}
+          </div>
+        )}
+      </section>
+
       <section className="seccion" aria-label="Tus postulaciones">
         <h2>Tus postulaciones</h2>
         {postulaciones.length === 0 ? (
           <Vacio>Aún no tienes postulaciones. Postula en Trabajos.</Vacio>
         ) : (
-          <>
+          <div className="lista-trabajos">
             {postulaciones.map((postulacion) => (
-              <div key={postulacion.id} className="postulacion">
-                <h3>
-                  <Link to={`/trabajo/${postulacion.oferta.id}`}>{postulacion.oferta.titulo}</Link>
-                </h3>
-                <p>
-                  {postulacion.oferta.barrio} ·{' '}
-                  <EstadoDePostulacion estado={postulacion.estado} />
-                </p>
-              </div>
+              <TarjetaDePostulacion
+                key={postulacion.id}
+                postulacion={postulacion}
+                kmDesdeUce={kmDe(postulacion.oferta.barrio)}
+              />
             ))}
-          </>
-        )}
-      </section>
-
-      <section className="seccion" aria-label="Tus trabajos activos">
-        <h2>Tus trabajos activos</h2>
-        {trabajos.length === 0 ? (
-          <Vacio>No tienes trabajos activos. Cuando te acepten, aparecerán aquí con su dirección.</Vacio>
-        ) : (
-          <>
-            {trabajos.map((trabajo) => (
-              <article key={trabajo.id} className="trabajo-activo">
-                <h3>{trabajo.oferta.titulo}</h3>
-                <p className="direccion">{trabajo.direccion}</p>
-                <p>
-                  {formatearTurno(trabajo.oferta.turno)} · {trabajo.oferta.barrio}
-                </p>
-                <p className="pago-ganados">{formatearPago(trabajo.oferta)}</p>
-                <MapaDelBarrio barrio={trabajo.oferta.barrio} destino={trabajo.direccion} />
-                <AccionDeCalificar trabajo={trabajo} />
-              </article>
-            ))}
-          </>
+          </div>
         )}
       </section>
     </>
   )
 }
 
-/** Aceptados: postulaciones enviadas con su estado, y trabajos activos con dirección exacta. */
+/** Aceptados: primero los trabajos activos con dirección exacta; debajo tus postulaciones. */
 export function Aceptados() {
+  const sesion = useSesion()
+  const { carga: cargaCatalogos } = useCatalogos()
+  const catalogos = cargaCatalogos.estado === 'listo' ? cargaCatalogos.catalogos : null
   const [postulaciones, setPostulaciones] = useState<PostulacionEnviada[] | null>(null)
   const [trabajos, setTrabajos] = useState<Trabajo[] | null>(null)
   const [cargando, setCargando] = useState(true)
@@ -104,14 +190,20 @@ export function Aceptados() {
 
   return (
     <div className="aceptados">
-      <h1>Aceptados</h1>
+      <h1>Trabajos aceptados</h1>
       {cargando ? (
         <Cargando texto="Cargando tus aceptados…" />
       ) : error ? (
         <ErrorConReintentar mensaje={error} alReintentar={reintentar} />
       ) : (
-        <VistaDeAceptados postulaciones={postulaciones ?? []} trabajos={trabajos ?? []} />
+        <VistaDeAceptados
+          postulaciones={postulaciones ?? []}
+          trabajos={trabajos ?? []}
+          catalogos={catalogos}
+          alCalificar={reintentar}
+        />
       )}
+      {trabajos && <YaTienesCamello trabajos={trabajos} cuentaId={sesion?.cuenta.id} />}
     </div>
   )
 }

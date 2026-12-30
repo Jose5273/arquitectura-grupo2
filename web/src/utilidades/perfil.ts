@@ -52,6 +52,19 @@ export function armarPerfilCompleto(
   }
 }
 
+/** Conserva todo el perfil actual y reemplaza únicamente las elecciones del juego. */
+export function perfilConElecciones(
+  original: EstudianteEditable,
+  elecciones: Esquemas['Gusto'][],
+): EstudianteEditable {
+  return {
+    ...original,
+    clases: original.clases.map((c) => ({ ...c })),
+    habilidades: [...original.habilidades],
+    elecciones: [...elecciones],
+  }
+}
+
 /** Valida los campos editables de /perfil reutilizando las reglas de validadores/. */
 export function validarEdicionDePerfil(
   borrador: BorradorDePerfil,

@@ -139,7 +139,10 @@
   .plantilla main:has(.inicio),
   .plantilla main:has(.pagina-trabajo),
   .plantilla main:has(.pagina-propuesta),
-  .plantilla main:has(.pagina-negocio) {
+  .plantilla main:has(.pagina-negocio),
+  .plantilla main:has(.aceptados),
+  .plantilla main:has(.historial),
+  .plantilla main:has(.pagina-mi-perfil) {
     max-width: 74.5rem;
   }
 }

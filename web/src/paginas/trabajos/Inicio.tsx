@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { pedir } from '../../api/cliente'
 import { ErrorDeApi } from '../../api/errores'
 import type { components } from '../../api/tipos'
@@ -16,6 +16,7 @@ import {
   textoDeError,
 } from '../../utilidades/formatos'
 import { Cargando, ErrorConReintentar } from './estados'
+import { YaTienesCamello } from '../postulaciones/YaTienesCamello'
 import { ListaDeTrabajos } from './ListaDeTrabajos'
 import { VistaRapida } from './VistaRapida'
 
@@ -63,12 +64,33 @@ export function TareasActuales({ trabajos }: { trabajos: Trabajo[] }) {
 const DIAS_SEMANA = ['L', 'M', 'X', 'J', 'V', 'S', 'D']
 
 /** Calendario mensual: días con clase o trabajo, el elegido en tinta y sus bloques debajo. */
-export function CalendarioMensual({ clases, trabajos }: { clases: Clase[]; trabajos: Trabajo[] }) {
+export function CalendarioMensual({
+  clases,
+  trabajos,
+  fechaInicial,
+  marcaInicial,
+}: {
+  clases: Clase[]
+  trabajos: Trabajo[]
+  fechaInicial?: string
+  marcaInicial?: number
+}) {
   const hoy = new Date()
-  const [cursor, setCursor] = useState({ anio: hoy.getFullYear(), mes: hoy.getMonth() + 1 })
-  const [elegido, setElegido] = useState(() =>
-    fechaISO(hoy.getFullYear(), hoy.getMonth() + 1, hoy.getDate()),
+  const valida = fechaInicial && /^\d{4}-\d{2}-\d{2}$/.test(fechaInicial) ? fechaInicial : null
+  const [cursor, setCursor] = useState(() =>
+    valida
+      ? { anio: Number(valida.slice(0, 4)), mes: Number(valida.slice(5, 7)) }
+      : { anio: hoy.getFullYear(), mes: hoy.getMonth() + 1 },
   )
+  const [elegido, setElegido] = useState(() =>
+    valida ?? fechaISO(hoy.getFullYear(), hoy.getMonth() + 1, hoy.getDate()),
+  )
+
+  useEffect(() => {
+    if (!valida) return
+    setCursor({ anio: Number(valida.slice(0, 4)), mes: Number(valida.slice(5, 7)) })
+    setElegido(valida)
+  }, [valida, marcaInicial])
 
   const moverMes = (cantidad: number) =>
     setCursor(({ anio, mes }) => {
@@ -178,6 +200,7 @@ export function Inicio() {
   const [reintentos, setReintentos] = useState(0)
   const sesion = useSesion()
   const nombre = sesion?.cuenta?.nombre ?? ''
+  const estadoRuta = useLocation().state as { fechaCalendario?: string; marca?: number } | null
 
   useEffect(() => {
     setErrorRec(null)
@@ -245,9 +268,16 @@ export function Inicio() {
         ) : clases === null || trabajos === null ? (
           <Cargando texto="Cargando tu calendario…" />
         ) : (
-          <CalendarioMensual clases={clases} trabajos={trabajos} />
+          <CalendarioMensual
+            clases={clases}
+            trabajos={trabajos}
+            fechaInicial={estadoRuta?.fechaCalendario}
+            marcaInicial={estadoRuta?.marca}
+          />
         )}
       </section>
+
+      {trabajos && <YaTienesCamello trabajos={trabajos} cuentaId={sesion?.cuenta.id} />}
 
       <section className="inicio-trabajos" aria-label="Recomendadas cerca de ti">
         <h2>Recomendadas cerca de ti</h2>

@@ -102,3 +102,23 @@ export function claseAntesDelTurno(clases: Clase[], turno: Esquemas['Turno']): C
     .sort((a, b) => b.hasta.localeCompare(a.hasta))
   return previas[0] ?? null
 }
+
+/**
+ * Próxima fecha `AAAA-MM-DD` en que ocurre el turno desde `desdeFechaISO` (incluida hoy).
+ * En un turno de un solo día devuelve directamente su fecha.
+ */
+export function proximaFechaDeTurno(turno: Esquemas['Turno'], desdeFechaISO?: string): string {
+  if (turno.tipo === 'UNICO') return turno.fecha
+  let base = desdeFechaISO
+  if (!base) {
+    const hoy = new Date()
+    base = fechaISO(hoy.getFullYear(), hoy.getMonth() + 1, hoy.getDate())
+  }
+  const [anio, mes, dia] = base.split('-').map(Number)
+  for (let paso = 0; paso < 7; paso++) {
+    const fecha = new Date(Date.UTC(anio, mes - 1, dia + paso))
+    const iso = fechaISO(fecha.getUTCFullYear(), fecha.getUTCMonth() + 1, fecha.getUTCDate())
+    if (diaDeLaSemana(iso) === turno.dia) return iso
+  }
+  return base
+}

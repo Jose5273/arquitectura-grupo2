@@ -1,5 +1,7 @@
-import { Link } from 'react-router'
+import { useState } from 'react'
 import type { components } from '../../api/tipos'
+import { Boton } from '../../componentes/Boton'
+import { ModalCalificar } from './Calificar'
 
 type Trabajo = components['schemas']['Trabajo']
 
@@ -10,20 +12,36 @@ export function motivoSinCalificar({ estado, oferta }: Trabajo) {
   return esFijo && estado === 'EN_CURSO' ? 'Ya calificaste este mes.' : 'Ya calificaste este trabajo.'
 }
 
+export function textoDeCalificar(oferta: Trabajo['oferta']): string {
+  return oferta.turno.tipo === 'SEMANAL' ? 'Calificar este mes' : 'Calificar trabajo'
+}
+
 export function AccionDeCalificar({
   trabajo,
   variante = 'borde',
+  alCalificar,
 }: {
   trabajo: Trabajo
   variante?: 'borde' | 'primario'
+  alCalificar?: () => void
 }) {
-  if (!trabajo.puedoCalificar) return <p>{motivoSinCalificar(trabajo)}</p>
+  const [abierta, setAbierta] = useState(false)
+
+  if (!trabajo.puedoCalificar) return <p className="motivo-calificar">{motivoSinCalificar(trabajo)}</p>
   return (
-    <Link
-      to={`/trabajos/${trabajo.id}/calificar`}
-      className={`boton boton-${variante} boton-chico`}
-    >
-      Calificar trabajo
-    </Link>
+    <>
+      <Boton type="button" variante={variante} chico onClick={() => setAbierta(true)}>
+        {textoDeCalificar(trabajo.oferta)}
+      </Boton>
+      {abierta && (
+        <ModalCalificar
+          trabajo={trabajo}
+          alCerrar={(enviada) => {
+            setAbierta(false)
+            if (enviada) alCalificar?.()
+          }}
+        />
+      )}
+    </>
   )
 }

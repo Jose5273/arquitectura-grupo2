@@ -7,11 +7,12 @@ import { estado } from '../../api/ejemplos/estado'
 import { ErrorDeApi } from '../../api/errores'
 import { guardarSesion } from '../../api/sesion'
 import { alternarGuardado, BotonGuardar } from '../../componentes/BotonGuardar'
-import { armarPerfilCompleto, borradorDesdePerfil } from '../../utilidades/perfil'
+import { armarPerfilCompleto, borradorDesdePerfil, perfilConElecciones } from '../../utilidades/perfil'
 import { VistaDeDetalle } from '../trabajos/DetalleDeTrabajo'
 import { VistaRapida } from '../trabajos/VistaRapida'
 import { FormularioDePerfil } from './FormularioDePerfil'
 import {
+  ArcosDeGustos,
   cargarCantidadDeTrabajosTerminados,
   FichaDeDatosPersonales,
   SeccionGuardados,
@@ -125,7 +126,7 @@ test('la ficha de datos personales muestra correo solo lectura y sector con «So
   expect(html).toContain('12 de mayo de 2004')
   expect(html).toContain('Estudiante de Sistemas de Información, 7.º semestre')
   expect(html).toContain('La Gasca. Solo tú lo ves')
-  expect(html).toContain('Editar perfil')
+  expect(html).toContain('Editar mi perfil')
   expect(html).not.toContain('Número de cuenta')
 })
 
@@ -148,7 +149,7 @@ test('la ficha de datos personales muestra los tres textos de experiencia entre 
 })
 
 test('la ficha de datos personales se muestra igual sin la fila Experiencia si falla la consulta de trabajos', async () => {
-  expect(await cargarCantidadDeTrabajosTerminados()).toBe(1)
+  expect(await cargarCantidadDeTrabajosTerminados()).toBe(2)
 
   const cantidad = await cargarCantidadDeTrabajosTerminados(async () => {
     throw new ErrorDeApi('SIN_CONEXION', 'Sin conexión.')
@@ -218,14 +219,12 @@ test('las notas muestran promedio, arcos, reseñas y estado vacío', async () =>
   })
   const conNotas = ver(
     <SeccionDeNotas
-      nota={estudianteInicial.nota}
       calificaciones={calificaciones}
       cargando={false}
       error={null}
       alReintentar={() => {}}
     />,
   )
-  expect(conNotas).toContain('4,8 de 5')
   expect(conNotas).toContain('5 de 5')
   expect(conNotas).toContain('«Dejó todo funcionando.»')
   expect(conNotas).toContain('Cafetería La Gasca')
@@ -233,14 +232,12 @@ test('las notas muestran promedio, arcos, reseñas y estado vacío', async () =>
 
   const sinNotas = ver(
     <SeccionDeNotas
-      nota={{ promedio: null, cantidad: 0 }}
       calificaciones={[]}
       cargando={false}
       error={null}
       alReintentar={() => {}}
     />,
   )
-  expect(sinNotas).toContain('Sin notas todavía')
   expect(sinNotas).toContain('Todavía no tienes notas visibles')
 })
 
@@ -290,4 +287,40 @@ test('la sección de guardados muestra las ofertas guardadas y su estado vacío'
   )
   expect(vacia).toContain('Todavía no tienes trabajos guardados')
   expect(vacia).toContain('Explorar trabajos')
+})
+
+test('los arcos de gustos muestran el ganador en terracota honda y los conteos accesibles', () => {
+  const html = ver(
+    <ArcosDeGustos
+      elecciones={estudianteInicial.perfil!.elecciones}
+      gustos={catalogos.gustos}
+      alJugar={() => {}}
+    />,
+  )
+  expect(html).toContain('Lo mío es arreglar cosas')
+  expect(html).toContain('Jugar otra vez')
+  expect(html).toContain('perfil-gusto-relleno ganador')
+  expect(html).toContain('3 de 3')
+})
+
+test('guardar nuevas elecciones del juego no borra ningún campo del perfil', async () => {
+  const antes = await pedir('get', '/estudiantes/yo')
+  const nuevas: ('CREAR' | 'ORGANIZAR')[] = [
+    'CREAR',
+    'CREAR',
+    'ORGANIZAR',
+    'CREAR',
+    'CREAR',
+    'ORGANIZAR',
+  ]
+  const cuerpo = perfilConElecciones(antes.perfil!, nuevas)
+  const actualizado = await pedir('put', '/estudiantes/yo', { cuerpo })
+
+  expect(actualizado.perfil?.elecciones).toEqual(nuevas)
+  expect(actualizado.perfil?.carrera).toBe(antes.perfil?.carrera)
+  expect(actualizado.perfil?.semestre).toBe(antes.perfil?.semestre)
+  expect(actualizado.perfil?.fechaNacimiento).toBe(antes.perfil?.fechaNacimiento)
+  expect(actualizado.perfil?.habilidades).toEqual(antes.perfil?.habilidades)
+  expect(actualizado.perfil?.sector).toBe(antes.perfil?.sector)
+  expect(actualizado.perfil?.clases).toEqual(antes.perfil?.clases)
 })
