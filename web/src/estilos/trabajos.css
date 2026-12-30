@@ -222,61 +222,66 @@
   color: var(--blanco);
 }
 
-.foto-negocio {
-  width: 8rem;
-  height: 8rem;
-  object-fit: contain;
-  background: var(--menta);
-  border-radius: var(--arco);
-}
-
-.dibujo-acotado {
-  margin-bottom: 1rem;
-  max-width: 20rem;
-}
-
+/* 16 · Inicio */
 .inicio {
   display: grid;
-  gap: 1.5rem;
+  gap: 24px;
   align-items: start;
 }
 
-@media (min-width: 75rem) {
-  .inicio {
-    grid-template-columns: minmax(0, 1fr) 22rem;
-    grid-template-areas:
-      "saludo calendario"
-      "tareas calendario"
-      "trabajos calendario";
-  }
-  .inicio > h1 { grid-area: saludo; }
-  .inicio-agenda { grid-area: tareas; }
-  .inicio-trabajos { grid-area: trabajos; }
-  .inicio-calendario {
-    grid-area: calendario;
-  }
+.inicio-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.inicio-marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.inicio-saludo {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 800;
 }
 
 .inicio-tareas {
   display: grid;
-  gap: 0.75rem;
-  padding: 1.5rem;
+  gap: 12px;
+  padding: 20px 24px;
   background: var(--terracota);
-  border-radius: var(--arco);
+  border-radius: 24px;
   color: var(--blanco);
 }
 
-.inicio-tareas h2 {
+.inicio-tareas h2,
+.inicio-trabajos h2 {
+  margin: 0;
+}
+
+.inicio-trabajos {
+  display: grid;
+  gap: 16px;
+}
+
+.inicio-ver-todos {
   margin: 0;
 }
 
 .fila-tarea {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  padding: 0.875rem 1rem;
+  gap: 16px;
+  padding: 14px 18px;
   background: var(--blanco);
-  border-radius: var(--arco);
+  border-radius: 24px 24px 14px 14px;
   color: var(--tinta);
 }
 
@@ -287,25 +292,157 @@
 .fila-tarea .pago-fila {
   margin-left: auto;
   color: var(--terracota-honda);
+  font-size: 1.375rem;
   font-weight: 800;
   white-space: nowrap;
 }
 
 .dia-corto {
-  min-width: 3rem;
-  padding: 0.5rem 0.25rem;
+  width: 3.625rem;
+  padding: 8px 4px;
   background: var(--menta);
-  border-radius: 0.625rem;
-  font-size: 0.8125rem;
-  font-weight: 700;
+  border-radius: 12px;
+  font-size: 0.9375rem;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  word-spacing: 999px;
+  flex-shrink: 0;
+}
+
+.dia-corto::first-line {
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+/* Calendario */
+.calendario {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+  padding: 20px;
+  background: var(--menta-suave);
+  border-radius: 24px;
+}
+
+.calendario-cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.calendario-cabecera h2 {
+  margin: 0;
+}
+
+.calendario-mes {
+  margin: 2px 0 0;
+  color: var(--tinta-suave);
+  font-size: 0.9375rem;
+  text-transform: capitalize;
+}
+
+.calendario-controles {
+  display: flex;
+  gap: 4px;
+}
+
+.calendario-mover {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: var(--blanco);
+  border: 1px solid var(--linea);
+  border-radius: 8px;
+  color: var(--tinta);
+  cursor: pointer;
+}
+
+.calendario-semana,
+.calendario-dias {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
   text-align: center;
 }
 
+.calendario-semana {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--tinta-suave);
+}
+
+.dia-calendario {
+  width: 100%;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.dia-calendario.con-evento {
+  background: var(--menta);
+  border-radius: 10rem 10rem 6px 6px;
+}
+
+.dia-calendario.elegido {
+  background: var(--tinta);
+  border-radius: 10rem 10rem 6px 6px;
+  color: var(--blanco);
+}
+
+.calendario-dia-titulo {
+  margin: 0 0 4px;
+  font-weight: 700;
+}
+
+.bloques-dia {
+  display: grid;
+  gap: 8px;
+}
+
+.bloque-dia-clase {
+  padding: 10px 14px;
+  background: var(--arena);
+  border-radius: 4px;
+}
+
+.bloque-dia-trabajo {
+  padding: 10px 14px;
+  background: var(--terracota-honda);
+  border-radius: 24px 24px 6px 6px;
+  color: var(--blanco);
+  text-align: center;
+}
+
+.bloque-dia-trabajo a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.bloque-dia-clase strong,
+.bloque-dia-trabajo strong {
+  display: block;
+}
+
+.bloque-dia-clase small,
+.bloque-dia-trabajo small {
+  display: block;
+  font-weight: 400;
+}
+
+/* 18 · Vista rápida y FichaDeNegocio */
 .vista-rapida-dialogo {
-  /* El navegador pone texto negro a los <dialog>. */
   color: var(--tinta);
   width: calc(100% - 2rem);
-  max-width: 32rem;
+  max-width: 940px;
   max-height: calc(100dvh - 2rem);
   padding: 0;
   border: 0;
@@ -313,102 +450,84 @@
 }
 
 .vista-rapida-dialogo::backdrop {
-  background: rgb(46 58 80 / 0.55);
+  background: rgb(46 58 80 / 0.8);
 }
 
 .vista-rapida {
+  position: relative;
   display: grid;
-  gap: 1rem;
+  gap: 24px;
   max-height: calc(100dvh - 2rem);
-  padding: 1.5rem;
+  padding: 24px;
   overflow-y: auto;
   background: var(--fondo);
-  border-radius: var(--arco);
+  border-radius: 24px;
 }
 
-.vista-rapida h2,
-.vista-rapida p {
-  margin: 0;
-}
-
-.calendario {
+.vista-rapida-cerrar {
+  position: absolute;
+  top: 16px;
+  right: 16px;
   display: grid;
-  gap: 1rem;
-  max-width: 26rem;
-  margin-top: 1rem;
-  padding: 1.25rem;
-  background: var(--menta-suave);
-  border-radius: var(--arco);
-}
-
-.calendario-cabecera {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.calendario-cabecera .boton {
-  padding-inline: 0.75rem;
-}
-
-.calendario-cabecera h3 {
-  margin: 0;
-  min-width: 0;
-  text-align: center;
-  text-transform: capitalize;
-}
-
-.calendario-semana,
-.calendario-dias {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 0.25rem;
-  text-align: center;
-}
-
-.calendario-semana {
-  font-size: 0.8125rem;
-  font-weight: 700;
-  color: var(--tinta-suave);
-}
-
-.dia-calendario {
-  width: 100%;
-  height: 2.75rem;
+  place-items: center;
+  width: 36px;
+  height: 36px;
   padding: 0;
+  background: none;
   border: 0;
-  border-radius: 0.5rem;
-  background: transparent;
-  font-weight: 500;
+  border-radius: 8px;
+  font-size: 1.5rem;
+  line-height: 1;
   cursor: pointer;
 }
 
-.dia-calendario.con-evento {
-  background: var(--menta);
-  border-radius: 10rem 10rem 0.5rem 0.5rem;
-}
-
-.dia-calendario.elegido {
-  background: var(--tinta);
-  border-radius: var(--arco);
-  color: var(--blanco);
-}
-
-.dia-calendario:disabled {
-  cursor: default;
-  opacity: 0.35;
-}
-
-.bloques-dia {
+.vista-rapida-cuerpo {
   display: grid;
-  gap: 0.5rem;
+  gap: 24px;
+  align-items: start;
 }
 
-.bloque-dia-clase {
-  padding: 0.5rem 0.75rem;
-  background: var(--arena);
-  border-radius: 0.25rem;
+.vista-rapida-imagen {
+  width: 100%;
+  height: 260px;
+  border-radius: 170px 170px 14px 14px;
+  overflow: hidden;
+  background: var(--menta);
+}
+
+.vista-rapida-descripcion {
+  margin: 14px 0 0;
+  line-height: 1.45;
+}
+
+.vista-rapida-derecha {
+  display: grid;
+  gap: 14px;
+}
+
+.vista-rapida-derecha h2 {
+  margin: 0;
+  padding-right: 32px;
+}
+
+.vista-rapida-meta {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.vista-rapida-meta > div {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 12px;
+}
+
+.vista-rapida-meta dt {
+  color: var(--tinta-suave);
+}
+
+.vista-rapida-meta dd {
+  margin: 0;
   font-weight: 600;
 }
 
