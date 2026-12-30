@@ -9,7 +9,7 @@ import { guardarSesion } from '../../api/sesion'
 import { alternarGuardado, BotonGuardar } from '../../componentes/BotonGuardar'
 import { armarPerfilCompleto, borradorDesdePerfil } from '../../utilidades/perfil'
 import { VistaDeDetalle } from '../trabajos/DetalleDeTrabajo'
-import { VistaRapida } from '../trabajos/Inicio'
+import { VistaRapida } from '../trabajos/VistaRapida'
 import { TarjetaDeTrabajo } from '../trabajos/TarjetaDeTrabajo'
 import { FormularioDePerfil } from './FormularioDePerfil'
 import {

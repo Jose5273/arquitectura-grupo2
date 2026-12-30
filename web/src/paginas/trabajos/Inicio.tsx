@@ -1,26 +1,21 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { pedir } from '../../api/cliente'
 import { ErrorDeApi } from '../../api/errores'
 import type { components } from '../../api/tipos'
 import { Boton } from '../../componentes/Boton'
-import { BotonGuardar } from '../../componentes/BotonGuardar'
-import { Tarjeta } from '../../componentes/Tarjeta'
-import { BotonPostular } from '../postulaciones/BotonPostular'
 import { useSesion } from '../../hooks/useSesion'
 import { clasesDeUnDia, diasDelMes, fechaISO, trabajosDeUnDia } from '../../utilidades/calendario'
 import {
   MESES,
   etiquetaDiaCorta,
   formatearFecha,
-  formatearLugar,
   formatearPago,
-  formatearTurno,
   textoDeError,
 } from '../../utilidades/formatos'
 import { Cargando, ErrorConReintentar } from './estados'
-import { FotoOImagen } from './TarjetaDeTrabajo'
-import { ListaDeTrabajos } from './Trabajos'
+import { ListaDeTrabajos } from './ListaDeTrabajos'
+import { VistaRapida } from './VistaRapida'
 
 type Esquemas = components['schemas']
 type Recomendacion = Esquemas['Recomendacion']
@@ -49,75 +44,6 @@ export function TareasActuales({ trabajos }: { trabajos: Trabajo[] }) {
         ))
       )}
     </section>
-  )
-}
-
-/** Vista rápida en ventana: lo justo para decidir si abrir la propuesta completa. */
-export function VistaRapida({
-  recomendacion,
-  kmDesdeUce,
-  alCerrar,
-  alCambiarGuardado,
-}: {
-  recomendacion: Recomendacion
-  kmDesdeUce?: number
-  alCerrar: () => void
-  alCambiarGuardado?: (ofertaId: number, guardada: boolean) => void
-}) {
-  const { oferta, choque, afinidad } = recomendacion
-  const lugar = formatearLugar(oferta.barrio, kmDesdeUce)
-  const dialogo = useRef<HTMLDialogElement>(null)
-
-  // `showModal()` atrapa el foco y Escape cierra solo; al cerrar vuelve al botón que abrió.
-  useEffect(() => {
-    dialogo.current?.showModal()
-  }, [])
-
-  return (
-    <dialog
-      ref={dialogo}
-      className="vista-rapida-dialogo"
-      aria-label={oferta.titulo}
-      onClose={alCerrar}
-      onClick={(evento) => {
-        if (evento.target === dialogo.current) dialogo.current?.close()
-      }}
-    >
-      <div className="vista-rapida">
-        <FotoOImagen recomendacion={recomendacion} />
-        <h2>{oferta.titulo}</h2>
-        <p>{oferta.descripcion}</p>
-        <p>
-          {formatearTurno(oferta.turno)}
-          <br />
-          {lugar}
-        </p>
-        <p className="pago-destacado">{formatearPago(oferta)}</p>
-        <p className="afinidad-linea">Va contigo {afinidad.total} de 100</p>
-        {choque && <p className="choque">Choca con {choque.con}</p>}
-        <Tarjeta>
-          <strong>{oferta.nombreNegocio}</strong>
-          <span> · {oferta.barrio}</span>
-          <p>
-            <Link to={`/negocios/${oferta.negocioId}`}>Ver perfil</Link>
-          </p>
-        </Tarjeta>
-        <div className="vista-rapida-acciones">
-          <BotonPostular oferta={oferta} choque={choque} />
-          <BotonGuardar
-            ofertaId={oferta.id}
-            guardada={recomendacion.guardada}
-            alCambiar={alCambiarGuardado}
-          />
-          <Link className="boton boton-borde boton-chico boton-enlace" to={`/trabajo/${oferta.id}`}>
-            Ver propuesta en detalle
-          </Link>
-        </div>
-        <Boton variante="borde" chico autoFocus onClick={() => dialogo.current?.close()}>
-          Cerrar
-        </Boton>
-      </div>
-    </dialog>
   )
 }
 
@@ -209,10 +135,6 @@ export function CalendarioMensual({ clases, trabajos }: { clases: Clase[]; traba
   )
 }
 
-/** Las recomendadas principales: las cuatro primeras, en el orden de afinidad que da la API. */
-export const recomendacionesPrincipales = (pagina: Esquemas['PaginaDeRecomendaciones']) =>
-  pagina.elementos.slice(0, 4)
-
 export function Inicio() {
   const [paginaRec, setPaginaRec] = useState<Esquemas['PaginaDeRecomendaciones'] | null>(null)
   const [catalogos, setCatalogos] = useState<Esquemas['Catalogos'] | null>(null)
@@ -230,7 +152,7 @@ export function Inicio() {
     setErrorRec(null)
     setErrorAgenda(null)
     setPerfilIncompleto(false)
-    pedir('get', '/recomendaciones', { consulta: { pagina: 0 } })
+    pedir('get', '/recomendaciones', { consulta: { pagina: 0, tamano: 4 } })
       .then(setPaginaRec)
       .catch((fallo: unknown) => {
         setErrorRec(textoDeError(fallo))
@@ -276,11 +198,12 @@ export function Inicio() {
       </section>
 
       <section className="inicio-calendario" aria-label="Calendario">
-        {clases && trabajos && <CalendarioMensual clases={clases} trabajos={trabajos} />}
-        {(!clases || !trabajos) && !errorAgenda && <Cargando texto="Cargando tu calendario…" />}
-        {/* Si fallaron los trabajos, el mismo error ya sale en las tareas. */}
-        {!clases && trabajos && errorAgenda && (
+        {errorAgenda && (clases === null || trabajos === null) ? (
           <ErrorConReintentar mensaje={errorAgenda} alReintentar={reintentar} />
+        ) : clases === null || trabajos === null ? (
+          <Cargando texto="Cargando tu calendario…" />
+        ) : (
+          <CalendarioMensual clases={clases} trabajos={trabajos} />
         )}
       </section>
 
@@ -296,14 +219,17 @@ export function Inicio() {
         {paginaRec && (
           <>
             <ListaDeTrabajos
-              pagina={{ ...paginaRec, elementos: recomendacionesPrincipales(paginaRec) }}
+              pagina={paginaRec}
               catalogos={catalogos}
               alVistaRapida={setVistaRapida}
               alCambiarGuardado={actualizarGuardado}
+              textoVacio={paginaRec.total === 0 ? 'Todavía no hay trabajos para ti.' : undefined}
             />
-            <p>
-              <Link to="/trabajo">Ver todos los trabajos</Link>
-            </p>
+            {paginaRec.total > 0 && (
+              <p>
+                <Link to="/trabajo">Ver todos los trabajos</Link>
+              </p>
+            )}
           </>
         )}
       </section>

@@ -5,54 +5,16 @@ import { ErrorDeApi } from '../../api/errores'
 import type { components } from '../../api/tipos'
 import { Boton } from '../../componentes/Boton'
 import { Campo } from '../../componentes/Campo'
-import { Tarjeta } from '../../componentes/Tarjeta'
 import { quitarDeGuardados } from '../../utilidades/perfil'
 import { textoDeError } from '../../utilidades/formatos'
-import { Cargando, ErrorConReintentar, Vacio } from './estados'
-import { TarjetaDeTrabajo } from './TarjetaDeTrabajo'
-import { VistaRapida } from './Inicio'
+import { Cargando, ErrorConReintentar } from './estados'
+import { ListaDeTrabajos } from './ListaDeTrabajos'
+import { VistaRapida } from './VistaRapida'
 
 type Esquemas = components['schemas']
 type Pagina = Esquemas['PaginaDeRecomendaciones']
 type Catalogos = Esquemas['Catalogos']
 type Recomendacion = Esquemas['Recomendacion']
-
-/** La lista, tal cual llegó del servidor: sin reordenar ni recalcular nada. */
-export function ListaDeTrabajos({
-  pagina,
-  catalogos,
-  textoVacio = 'No hay trabajos con estos filtros. Prueba quitando alguno.',
-  alVistaRapida,
-  alCambiarGuardado,
-}: {
-  pagina: Pagina
-  catalogos: Catalogos | null
-  textoVacio?: string
-  alVistaRapida?: (recomendacion: Recomendacion) => void
-  alCambiarGuardado?: (ofertaId: number, guardada: boolean) => void
-}) {
-  if (pagina.elementos.length === 0) {
-    return (
-      <Tarjeta>
-        <Vacio>{textoVacio}</Vacio>
-      </Tarjeta>
-    )
-  }
-  const kmDe = (barrio: string) => catalogos?.barrios.find((uno) => uno.nombre === barrio)?.kmDesdeUce
-  return (
-    <div className="lista-trabajos">
-      {pagina.elementos.map((recomendacion) => (
-        <TarjetaDeTrabajo
-          key={recomendacion.oferta.id}
-          recomendacion={recomendacion}
-          kmDesdeUce={kmDe(recomendacion.oferta.barrio)}
-          alVistaRapida={alVistaRapida}
-          alCambiarGuardado={alCambiarGuardado}
-        />
-      ))}
-    </div>
-  )
-}
 
 export function Trabajos() {
   const [texto, setTexto] = useState('')
@@ -134,12 +96,9 @@ export function Trabajos() {
     )
     if (!guardada && soloGuardadas) {
       setVistaRapida(null)
-      const siguiente = quitarDeGuardados(datos, ofertaId)
-      // Si la página quedó vacía pero hay más guardados, se piden los que siguen.
-      if (siguiente.elementos.length === 0 && siguiente.total > 0) {
-        if (pagina > 0) setPagina(pagina - 1)
-        else setReintentos((n) => n + 1)
-      }
+      // Se vuelve a pedir la página: al quitar uno, el servidor corre los de la siguiente.
+      if (quitarDeGuardados(datos, ofertaId).elementos.length === 0 && pagina > 0) setPagina(pagina - 1)
+      else setReintentos((n) => n + 1)
     }
   }
 

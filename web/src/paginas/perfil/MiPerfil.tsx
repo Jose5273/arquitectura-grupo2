@@ -17,8 +17,8 @@ import {
   quitarDeGuardados,
 } from '../../utilidades/perfil'
 import { Cargando, ErrorConReintentar, Vacio } from '../trabajos/estados'
-import { VistaRapida } from '../trabajos/Inicio'
-import { ListaDeTrabajos } from '../trabajos/Trabajos'
+import { VistaRapida } from '../trabajos/VistaRapida'
+import { ListaDeTrabajos } from '../trabajos/ListaDeTrabajos'
 import { FormularioDePerfil } from './FormularioDePerfil'
 import { SeccionDeNotas } from './SeccionDeNotas'
 
@@ -310,11 +310,9 @@ export function MiPerfil() {
     if (!guardados) return
     const siguiente = quitarDeGuardados(guardados, ofertaId)
     setGuardados(siguiente)
-    // Si la página quedó vacía pero hay más guardados, se piden los que siguen.
-    if (siguiente.elementos.length === 0 && siguiente.total > 0) {
-      if (paginaGuardados > 0) setPaginaGuardados(paginaGuardados - 1)
-      else setReintentoGuardados((n) => n + 1)
-    }
+    // Se vuelve a pedir la página: al quitar uno, el servidor corre los de la siguiente.
+    if (siguiente.elementos.length === 0 && paginaGuardados > 0) setPaginaGuardados(paginaGuardados - 1)
+    else setReintentoGuardados((n) => n + 1)
     setVistaRapida((actual) => (actual && actual.oferta.id === ofertaId ? null : actual))
   }
 

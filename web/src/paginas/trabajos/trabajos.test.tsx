@@ -3,15 +3,13 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, expect, test, vi } from 'vitest'
 import type { components } from '../../api/tipos'
 import { MapaDelBarrio, VistaDeDetalle } from './DetalleDeTrabajo'
-import {
-  TareasActuales,
-  VistaRapida,
-  recomendacionesPrincipales,
-} from './Inicio'
+import { TareasActuales } from './Inicio'
+import { VistaRapida } from './VistaRapida'
 import { ErrorConReintentar } from './estados'
 import { VistaDeNegocio } from './PerfilDeNegocio'
 import { DibujoDeCategoria, TarjetaDeTrabajo } from './TarjetaDeTrabajo'
-import { ListaDeTrabajos, Trabajos } from './Trabajos'
+import { ListaDeTrabajos } from './ListaDeTrabajos'
+import { Trabajos } from './Trabajos'
 
 type Esquemas = components['schemas']
 type Recomendacion = Esquemas['Recomendacion']
@@ -227,16 +225,4 @@ test('los filtros de Trabajo son botones con aria-pressed', () => {
   expect(html).toContain('De mi carrera')
   expect(html).toContain('Guardados')
   expect(html).toContain('aria-pressed="false"')
-})
-
-test('el inicio muestra como máximo 4 recomendadas, en el orden de la API', () => {
-  const pagina: Esquemas['PaginaDeRecomendaciones'] = {
-    pagina: 0,
-    tamano: 20,
-    total: 6,
-    elementos: [sinChoque, conChoque, sinChoque, conChoque, sinChoque, conChoque],
-  }
-  const principales = recomendacionesPrincipales(pagina)
-  expect(principales.length).toBeLessThanOrEqual(4)
-  expect(principales).toEqual(pagina.elementos.slice(0, 4))
 })
