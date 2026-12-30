@@ -2,6 +2,7 @@ import type { components } from '../../api/tipos'
 import {
   ESTILOS_NEGOCIO,
   ETIQUETAS_EMPLEADOR,
+  PARES_DE_ESTILOS,
   PROMESAS_NEGOCIO,
   REVISIONES_PEDIBLES,
   type EtiquetaDeCalificacion,
@@ -22,6 +23,15 @@ export function validarFoto(foto: File | null): string | undefined {
   if (!TIPOS_FOTO_VALIDOS.has(foto.type)) return 'Sube una imagen en formato JPG o PNG.'
   if (foto.size > MAXIMO_BYTES_FOTO) return 'La foto debe pesar hasta 5 MB.'
   return undefined
+}
+
+/** Devuelve la duración en horas (o null si el rango no es válido). */
+export function horasDeTurno(desde: string, hasta: string): number | null {
+  if (!/^\d{2}:\d{2}$/.test(desde) || !/^\d{2}:\d{2}$/.test(hasta)) return null
+  const [dh, dm] = desde.split(':').map(Number)
+  const [hh, hm] = hasta.split(':').map(Number)
+  const minutos = hh * 60 + hm - (dh * 60 + dm)
+  return minutos > 0 ? minutos / 60 : null
 }
 
 export interface EntradaOferta {
@@ -65,12 +75,33 @@ export function validarOferta(entrada: EntradaOferta): {
     errores.habilidades = 'No repitas habilidades.'
   }
 
-  if (entrada.tipoTurno === 'UNICO' && !entrada.fecha.trim()) {
-    errores['turno.fecha'] = 'Elige la fecha del trabajo.'
+  const hoyQuito = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Guayaquil' }).format(
+    new Date(),
+  )
+  const regexHoraMedia = /^([01]\d|2[0-3]):(00|30)$/
+
+  if (entrada.tipoTurno === 'UNICO') {
+    if (!entrada.fecha.trim()) {
+      errores['turno.fecha'] = 'Elige la fecha del trabajo.'
+    } else if (entrada.fecha.trim() < hoyQuito) {
+      errores['turno.fecha'] = 'Elige una fecha igual o posterior a hoy.'
+    }
   }
-  if (!entrada.desde.trim()) errores['turno.desde'] = 'Indica la hora de inicio.'
-  if (!entrada.hasta.trim()) errores['turno.hasta'] = 'Indica la hora de fin.'
-  if (entrada.desde.trim() && entrada.hasta.trim() && entrada.desde >= entrada.hasta) {
+  if (!entrada.desde.trim()) {
+    errores['turno.desde'] = 'Indica la hora de inicio.'
+  } else if (!regexHoraMedia.test(entrada.desde.trim())) {
+    errores['turno.desde'] = 'Usa horas en punto o y media (ej. 15:00 o 15:30).'
+  }
+  if (!entrada.hasta.trim()) {
+    errores['turno.hasta'] = 'Indica la hora de fin.'
+  } else if (!regexHoraMedia.test(entrada.hasta.trim())) {
+    errores['turno.hasta'] = 'Usa horas en punto o y media (ej. 18:00 o 18:30).'
+  }
+  if (
+    !errores['turno.desde'] &&
+    !errores['turno.hasta'] &&
+    entrada.desde >= entrada.hasta
+  ) {
     errores['turno.hasta'] = 'La hora de fin debe ser después de la de inicio.'
   }
 
@@ -200,12 +231,15 @@ export function validarNegocio(
   }
 
   const estilosUnicos = new Set(entrada.estilos)
+  const parRepetido = PARES_DE_ESTILOS.some(([a, b]) => estilosUnicos.has(a) && estilosUnicos.has(b))
   if (entrada.estilos.length !== 5) {
     errores.estilos = 'Elige exactamente 5 estilos de trabajo.'
   } else if (entrada.estilos.some((e) => !ESTILOS_NEGOCIO.includes(e))) {
     errores.estilos = 'Elige estilos de la lista.'
   } else if (estilosUnicos.size !== entrada.estilos.length) {
     errores.estilos = 'No repitas estilos.'
+  } else if (parRepetido) {
+    errores.estilos = 'Elige solo una opción de cada par de estilos.'
   }
 
   const promesasUnicas = new Set(entrada.promesas)
@@ -255,7 +289,12 @@ export function validarCalificacion(entrada: EntradaCalificacion): {
 
   if (!textoNota) {
     errores.nota = 'Elige una nota entera del 1 al 5.'
-  } else if (!/^\d+$/.test(textoNota) || !Number.isInteger(numeroNota) || numeroNota < 1 || numeroNota > 5) {
+  } else if (
+    !/^\d+$/.test(textoNota) ||
+    !Number.isInteger(numeroNota) ||
+    numeroNota < 1 ||
+    numeroNota > 5
+  ) {
     errores.nota = 'La nota debe ser un número entero del 1 al 5 (sin decimales).'
   }
 

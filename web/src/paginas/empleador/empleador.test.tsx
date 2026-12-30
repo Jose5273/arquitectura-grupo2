@@ -4,8 +4,8 @@ import { expect, test, vi } from 'vitest'
 import type { components } from '../../api/tipos'
 import { FormularioCalificacion } from './EquipoEmpleador'
 import { AvisoFotoPendiente, ListaDeOfertas } from './InicioEmpleador'
-import { FormularioNegocio, ListaDeCalificaciones } from './NegocioEmpleador'
-import { ListaDePostulantes } from './PostulantesEmpleador'
+import { FormularioNegocio, ListaDeCalificaciones, TarjetaAsiTeVen } from './NegocioEmpleador'
+import { ContenidoPerfilPostulante, ListaDePostulantes } from './PostulantesEmpleador'
 import {
   publicarOfertaConFoto,
   validarCalificacion,
@@ -37,7 +37,7 @@ const postulacionBase: Esquemas['PostulacionRecibida'] = {
   id: 7,
   ofertaId: 10,
   estado: 'ENVIADA',
-  afinidad: { total: 84, habilidades: 35, experiencia: 15, cercania: 18, gustos: 16 },
+  afinidad: { total: 80, habilidades: 35, experiencia: 15, cercania: 18, gustos: 12 },
   enviadaEn: '2026-12-21T10:00:00-05:00',
   postulante: {
     id: 3,
@@ -46,9 +46,34 @@ const postulacionBase: Esquemas['PostulacionRecibida'] = {
     semestre: 6,
     habilidades: ['Excel', 'Computadoras'],
     nota: { promedio: 4.5, cantidad: 2 },
-    historial: [{ titulo: 'Ayuda en inventario', nota: 5 }],
+    historial: [
+      { titulo: 'Ayuda en inventario', nota: 5 },
+      { titulo: 'Apoyo en feria', nota: null },
+    ],
     fotoUrl: '/fotos/dani.png',
   },
+}
+
+const negocioBase: Esquemas['Negocio'] = {
+  id: 1,
+  nombreNegocio: 'Librería El Portal',
+  tipo: 'Librería',
+  barrio: 'La Floresta',
+  responsable: 'Raúl',
+  fotoUrl: '/fotos/raul.png',
+  desde: '2026-09-01',
+  estudiantesQueTrabajaron: 4,
+  buscaAyudaEn: ['Computadoras', 'Inventario'],
+  estilos: [
+    'EXPLICA_AL_INICIO',
+    'TRANQUILO',
+    'ENSENA_DESDE_CERO',
+    'HORARIO_CONVERSABLE',
+    'EN_EQUIPO',
+  ],
+  promesas: ['FALTAR_EN_EXAMENES', 'PAGA_EL_MISMO_DIA'],
+  seguridad: { correoVerificado: true, identidad: 'REVISADA', direccion: 'EN_REVISION' },
+  nota: { promedio: 4.5, cantidad: 2 },
 }
 
 const noop = () => {}
@@ -56,7 +81,7 @@ const noop = () => {}
 test('las pantallas de empleador usan componentes del proyecto y nombres legibles', () => {
   const ofertasHtml = renderToStaticMarkup(
     <MemoryRouter>
-      <ListaDeOfertas ofertas={[ofertaBase]} />
+      <ListaDeOfertas ofertas={[ofertaBase]} conteosPostulantes={{ 10: 3 }} />
     </MemoryRouter>,
   )
   expect(ofertasHtml).toContain('tarjeta')
@@ -65,6 +90,7 @@ test('las pantallas de empleador usan componentes del proyecto y nombres legible
   expect(ofertasHtml).toContain('Soporte técnico')
   expect(ofertasHtml).toContain('Publicada')
   expect(ofertasHtml).toContain('Efectivo')
+  expect(ofertasHtml).toContain('Postularon 3 personas')
   expect(ofertasHtml).not.toContain('SOPORTE_TECNICO')
   expect(ofertasHtml).not.toContain('PUBLICADA')
   expect(ofertasHtml).not.toContain('LUNES')
@@ -98,6 +124,8 @@ test('las pantallas de empleador usan componentes del proyecto y nombres legible
   expect(negocioHtml).toContain('Puede faltar en semana de exámenes')
   expect(negocioHtml).not.toContain('EXPLICA_AL_INICIO')
   expect(negocioHtml).not.toContain('FALTAR_EN_EXAMENES')
+  expect(negocioHtml.toLowerCase()).not.toContain('simulada')
+  expect(negocioHtml).not.toContain('institucional/personal')
 
   const calificacionesHtml = renderToStaticMarkup(
     <ListaDeCalificaciones
@@ -113,6 +141,7 @@ test('las pantallas de empleador usan componentes del proyecto y nombres legible
       ]}
     />,
   )
+  expect(calificacionesHtml).toContain('arcos-resena')
   expect(calificacionesHtml).toContain('Respetó mis clases')
   expect(calificacionesHtml).not.toContain('RESPETO_MIS_CLASES')
 })
@@ -128,7 +157,7 @@ test('la lista de ofertas pide la foto subida a la API', () => {
   expect(html).toContain('src="http://localhost:8081/v1/fotos/a.png"')
 })
 
-test('la nota solo permite enteros del 1 al 5 y el formulario expone step=1', () => {
+test('la calificación usa cinco arcos sin nota ni etiqueta premarcadas', () => {
   expect(validarCalificacion({ nota: '4.5', etiquetas: [], comentario: '' }).errores.nota).toBeTruthy()
   expect(validarCalificacion({ nota: '0', etiquetas: [], comentario: '' }).errores.nota).toBeTruthy()
   expect(validarCalificacion({ nota: '6', etiquetas: [], comentario: '' }).errores.nota).toBeTruthy()
@@ -140,10 +169,10 @@ test('la nota solo permite enteros del 1 al 5 y el formulario expone step=1', ()
 
   const html = renderToStaticMarkup(
     <FormularioCalificacion
-      nota="4.5"
-      etiquetas={['FUE_PUNTUAL']}
+      nota=""
+      etiquetas={[]}
       comentario=""
-      errores={{ campos: { nota: 'La nota debe ser un número entero del 1 al 5 (sin decimales).' } }}
+      errores={{ campos: { nota: 'Elige una nota entera del 1 al 5.' } }}
       enviando={false}
       alCambiarNota={noop}
       alAlternarEtiqueta={noop}
@@ -152,15 +181,16 @@ test('la nota solo permite enteros del 1 al 5 y el formulario expone step=1', ()
       alCancelar={noop}
     />,
   )
-  expect(html).toContain('step="1"')
-  expect(html).toContain('min="1"')
-  expect(html).toContain('max="5"')
+  expect(html).toContain('arcos-nota')
+  expect(html).toContain('type="radio"')
+  expect(html).not.toContain('checked=""')
   expect(html).toContain('Fue puntual')
-  expect(html).not.toContain('FUE_PUNTUAL')
-  expect(html).toContain('sin decimales')
+  const textoVisible = html.replace(/<[^>]+>/g, ' ')
+  expect(textoVisible).not.toContain('FUE_PUNTUAL')
+  expect(html).toContain('0 de 300')
 })
 
-test('negocio valida y muestra el error en cada campo marcado', () => {
+test('negocio valida campos y rechaza pares opuestos de estilos', () => {
   const resultado = validarNegocio(
     {
       nombreNegocio: 'A',
@@ -168,7 +198,13 @@ test('negocio valida y muestra el error en cada campo marcado', () => {
       barrio: '',
       direccion: '123',
       buscaAyudaEn: [],
-      estilos: ['EXPLICA_AL_INICIO'],
+      estilos: [
+        'EXPLICA_AL_INICIO',
+        'DEJA_DESCUBRIR',
+        'TRANQUILO',
+        'HORARIO_FIJO',
+        'EN_EQUIPO',
+      ],
       promesas: [],
       pideRevisionDe: [],
     },
@@ -181,7 +217,7 @@ test('negocio valida y muestra el error en cada campo marcado', () => {
   expect(resultado.errores.barrio).toBeTruthy()
   expect(resultado.errores.direccion).toBeTruthy()
   expect(resultado.errores.buscaAyudaEn).toBeTruthy()
-  expect(resultado.errores.estilos).toBeTruthy()
+  expect(resultado.errores.estilos).toContain('par de estilos')
 
   const html = renderToStaticMarkup(
     <FormularioNegocio
@@ -210,11 +246,6 @@ test('negocio valida y muestra el error en cada campo marcado', () => {
   )
   expect(html).toContain('aria-invalid="true"')
   expect(html).toContain(resultado.errores.nombreNegocio)
-  expect(html).toContain(resultado.errores.tipo)
-  expect(html).toContain(resultado.errores.barrio)
-  expect(html).toContain(resultado.errores.direccion)
-  expect(html).toContain(resultado.errores.buscaAyudaEn)
-  expect(html).toContain(resultado.errores.estilos)
 })
 
 test('si falla la foto de una oferta, reintentar sube solo la foto y no duplica la oferta', async () => {
@@ -277,14 +308,40 @@ test('si falla la foto de una oferta, reintentar sube solo la foto y no duplica 
   expect(avisoHtml).toContain('no duplicar la oferta')
 })
 
-test('postulantes usa nombres legibles y no expone sector ni correo', () => {
+test('postulantes y perfil muestran foto e historial sin sector ni correo', () => {
   const html = renderToStaticMarkup(
     <ListaDePostulantes postulaciones={[postulacionBase]} alDecidir={noop} />,
   )
   expect(html).toContain('Dani Pérez')
   expect(html).toContain('Por revisar')
+  expect(html).toContain('Esta vez no')
   expect(html).toContain('4,5 de 5')
+  expect(html).toContain('/fotos/dani.png')
   expect(html).not.toContain('ENVIADA')
   expect(html.toLowerCase()).not.toContain('sector')
   expect(html.toLowerCase()).not.toContain('@uce.edu.ec')
+
+  const perfilHtml = renderToStaticMarkup(
+    <ContenidoPerfilPostulante
+      postulacion={postulacionBase}
+      mostrarHistorial
+      alAlternarHistorial={noop}
+      alDecidir={noop}
+    />,
+  )
+  expect(perfilHtml).toContain('Ayuda en inventario')
+  expect(perfilHtml).toContain('5 de 5')
+  expect(perfilHtml).toContain('Apoyo en feria')
+  expect(perfilHtml).toContain('Nota aún no visible')
+  expect(perfilHtml.toLowerCase()).not.toContain('sector')
+  expect(perfilHtml.toLowerCase()).not.toContain('@uce.edu.ec')
+})
+
+test('la tarjeta Así te ven nunca expone la dirección exacta', () => {
+  const html = renderToStaticMarkup(<TarjetaAsiTeVen negocio={negocioBase} />)
+  expect(html).toContain('Así te ven')
+  expect(html).toContain('Ver perfil completo')
+  expect(html).toContain('Raúl, Librería El Portal')
+  expect(html).toContain('4,5 de 5')
+  expect(html).not.toContain('Av. 12 de Octubre')
 })

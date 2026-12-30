@@ -1,22 +1,27 @@
-import { useEffect, useId, useState, type FormEvent } from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { pedir } from '../../api/cliente'
 import { leerSesion } from '../../api/sesion'
 import type { components } from '../../api/tipos'
 import { Boton } from '../../componentes/Boton'
 import { Campo } from '../../componentes/Campo'
 import { Etiqueta } from '../../componentes/Etiqueta'
+import { Icono } from '../../componentes/Icono'
 import { Tarjeta } from '../../componentes/Tarjeta'
 import { useCatalogos } from '../../hooks/useCatalogos'
-import { formatearFecha } from '../../utilidades/formatos'
+import { formatearFecha, formatearNota } from '../../utilidades/formatos'
+import { ArcosDeNota } from '../perfil/SeccionDeNotas'
 import { Cargando, ErrorConReintentar, Vacio } from '../trabajos/estados'
+import { VistaDeNegocio } from '../trabajos/PerfilDeNegocio'
+import { AvatarPersona } from './AvatarPersona'
+import { CrearNegocio } from './CrearNegocio'
 import { extraerError, type EstadoError } from './erroresFormulario'
 import {
-  ESTILOS_NEGOCIO,
   nombreDeEstilo,
   nombreDeEtiqueta,
   nombreDePromesa,
   nombreDeRevision,
   nombreDeRevisionPedible,
+  PARES_DE_ESTILOS,
   PROMESAS_NEGOCIO,
   REVISIONES_PEDIBLES,
   type RevisionPedible,
@@ -24,10 +29,87 @@ import {
 import { ListaDeChips } from './ListaDeChips'
 import { validarNegocio } from './validaciones'
 
+type Negocio = components['schemas']['Negocio']
 type Estilo = components['schemas']['Estilo']
 type Promesa = components['schemas']['Promesa']
 type Calificacion = components['schemas']['Calificacion']
 type Seguridad = components['schemas']['Seguridad']
+
+const TRAZO_VISTO = 'M4 12L9 17L20 6'
+
+export function TarjetaAsiTeVen({
+  negocio,
+  alVerPerfilCompleto,
+}: {
+  negocio: Negocio
+  alVerPerfilCompleto?: () => void
+}) {
+  const resumenPromesas =
+    negocio.promesas.length > 0
+      ? negocio.promesas.map((p) => nombreDePromesa(p)).join('. ')
+      : `${negocio.tipo} en ${negocio.barrio}`
+
+  return (
+    <aside className="emp-asi-te-ven" aria-label="Así te ven">
+      <h2>Así te ven</h2>
+      <AvatarPersona fotoUrl={negocio.fotoUrl} nombre={negocio.responsable} grande />
+      <p>
+        <strong>
+          {negocio.responsable}, {negocio.nombreNegocio}
+        </strong>
+      </p>
+      <div className="emp-asi-te-ven-nota">
+        {negocio.nota.promedio !== null && <ArcosDeNota valor={negocio.nota.promedio} />}
+        <strong>{formatearNota(negocio.nota)}</strong>
+      </div>
+      <p className="empleador-dato">{resumenPromesas}</p>
+      <Boton variante="borde" chico onClick={alVerPerfilCompleto}>
+        Ver perfil completo
+      </Boton>
+    </aside>
+  )
+}
+
+function ModalPerfilPublico({
+  negocio,
+  alCerrar,
+}: {
+  negocio: Negocio
+  alCerrar: () => void
+}) {
+  const dialogo = useRef<HTMLDialogElement>(null)
+
+  useEffect(() => {
+    const el = dialogo.current
+    if (el && typeof el.showModal === 'function' && !el.open) el.showModal()
+  }, [])
+
+  return (
+    <dialog
+      ref={dialogo}
+      className="vista-rapida-dialogo emp-dialogo-ancho"
+      aria-label="Perfil público del negocio"
+      onClose={alCerrar}
+      onClick={(evento) => {
+        if (evento.target === dialogo.current) dialogo.current?.close()
+      }}
+    >
+      <div className="vista-rapida emp-vista-publica">
+        <div className="emp-modal-cabecera">
+          <button
+            type="button"
+            className="emp-boton-cerrar"
+            aria-label="Cerrar"
+            onClick={() => dialogo.current?.close()}
+          >
+            ×
+          </button>
+        </div>
+        <VistaDeNegocio negocio={negocio} />
+      </div>
+    </dialog>
+  )
+}
 
 export function FormularioNegocio({
   nombreNegocio,
@@ -51,6 +133,7 @@ export function FormularioNegocio({
   alAlternarPromesa,
   alAlternarRevision,
   alEnviar,
+  alCancelar,
 }: {
   nombreNegocio: string
   tipo: string
@@ -73,6 +156,7 @@ export function FormularioNegocio({
   alAlternarPromesa: (promesa: Promesa) => void
   alAlternarRevision: (revision: RevisionPedible) => void
   alEnviar: (evento: FormEvent) => void
+  alCancelar?: () => void
 }) {
   const idTipo = useId()
   const idBarrio = useId()
@@ -86,7 +170,7 @@ export function FormularioNegocio({
 
   return (
     <Tarjeta className="empleador-tarjeta">
-      <h2>Datos del negocio</h2>
+      <h2>Editar mi negocio</h2>
       {error.general && (
         <div className="aviso-error" role="alert">
           <p>{error.general}</p>
@@ -178,18 +262,22 @@ export function FormularioNegocio({
           aria-invalid={error.campos.estilos ? true : undefined}
           aria-describedby={error.campos.estilos ? idEstilos : undefined}
         >
-          <legend>Estilos de trabajo (elige exactamente 5)</legend>
-          <div className="chips">
-            {ESTILOS_NEGOCIO.map((estilo) => (
-              <button
-                key={estilo}
-                type="button"
-                className="chip"
-                aria-pressed={estilos.includes(estilo)}
-                onClick={() => alAlternarEstilo(estilo)}
-              >
-                {nombreDeEstilo(estilo)}
-              </button>
+          <legend>Estilos de trabajo (una opción por par, 5 en total)</legend>
+          <div className="emp-estilo-pares">
+            {PARES_DE_ESTILOS.map(([opcionA, opcionB], indice) => (
+              <div key={indice} className="emp-estilo-par" role="group" aria-label={`Par ${indice + 1}`}>
+                {[opcionA, opcionB].map((estilo) => (
+                  <button
+                    key={estilo}
+                    type="button"
+                    className="chip"
+                    aria-pressed={estilos.includes(estilo)}
+                    onClick={() => alAlternarEstilo(estilo)}
+                  >
+                    {nombreDeEstilo(estilo)}
+                  </button>
+                ))}
+              </div>
             ))}
           </div>
           <p className="ayuda" aria-live="polite">
@@ -207,7 +295,7 @@ export function FormularioNegocio({
           aria-invalid={error.campos.promesas ? true : undefined}
           aria-describedby={error.campos.promesas ? idPromesas : undefined}
         >
-          <legend>Promesas para el estudiante (opcional)</legend>
+          <legend>Lo que prometo (opcional)</legend>
           <div className="chips">
             {PROMESAS_NEGOCIO.map((promesa) => (
               <button
@@ -233,7 +321,7 @@ export function FormularioNegocio({
           aria-invalid={error.campos.pideRevisionDe ? true : undefined}
           aria-describedby={error.campos.pideRevisionDe ? idRevisiones : undefined}
         >
-          <legend>Solicitar revisión simulada (opcional)</legend>
+          <legend>Comprueba quién eres (opcional)</legend>
           <div className="chips">
             {REVISIONES_PEDIBLES.map((revision) => (
               <button
@@ -247,6 +335,7 @@ export function FormularioNegocio({
               </button>
             ))}
           </div>
+          <p className="ayuda">En el prototipo no se sube ningún documento.</p>
           {error.campos.pideRevisionDe && (
             <p id={idRevisiones} className="campo-error" role="alert">
               {error.campos.pideRevisionDe}
@@ -256,8 +345,13 @@ export function FormularioNegocio({
 
         <div className="empleador-acciones">
           <Boton type="submit" disabled={guardando}>
-            {guardando ? 'Guardando...' : 'Guardar negocio'}
+            {guardando ? 'Guardando...' : 'Guardar cambios'}
           </Boton>
+          {alCancelar && (
+            <Boton variante="borde" onClick={alCancelar} disabled={guardando}>
+              Cancelar
+            </Boton>
+          )}
         </div>
       </form>
     </Tarjeta>
@@ -272,12 +366,16 @@ export function ListaDeCalificaciones({ calificaciones }: { calificaciones: Cali
       {calificaciones.map((cal, idx) => (
         <li key={`${cal.enviadaEn}-${idx}`} className="empleador-calificacion">
           <div className="empleador-cabecera-fila">
-            <strong>
-              {cal.nota} de 5 · {cal.tituloDelTrabajo}
-            </strong>
+            <div className="emp-nota-inline">
+              <ArcosDeNota valor={cal.nota} />
+              <strong>{cal.nota} de 5</strong>
+            </div>
             <span className="empleador-dato">{formatearFecha(cal.enviadaEn.slice(0, 10))}</span>
           </div>
-          <p className="empleador-dato">{cal.autor}</p>
+          {cal.comentario && <p>«{cal.comentario}»</p>}
+          <p className="empleador-dato">
+            {cal.autor} · {cal.tituloDelTrabajo}
+          </p>
           {(cal.etiquetas ?? []).length > 0 && (
             <ul className="lista-etiquetas">
               {(cal.etiquetas ?? []).map((etiqueta) => (
@@ -287,7 +385,6 @@ export function ListaDeCalificaciones({ calificaciones }: { calificaciones: Cali
               ))}
             </ul>
           )}
-          {cal.comentario && <p>{cal.comentario}</p>}
         </li>
       ))}
     </ul>
@@ -299,6 +396,7 @@ export function NegocioEmpleador() {
   const catalogos = carga.estado === 'listo' ? carga.catalogos : undefined
   const sesion = leerSesion()
 
+  const [negocio, setNegocio] = useState<Negocio | null>(null)
   const [nombreNegocio, setNombreNegocio] = useState('')
   const [tipo, setTipo] = useState('')
   const [barrio, setBarrio] = useState('')
@@ -311,26 +409,35 @@ export function NegocioEmpleador() {
   const [calificaciones, setCalificaciones] = useState<Calificacion[]>([])
   const [cargando, setCargando] = useState(true)
   const [guardando, setGuardando] = useState(false)
+  const [editando, setEditando] = useState(false)
+  const [jugando, setJugando] = useState(false)
+  const [verPublico, setVerPublico] = useState(false)
   const [mensaje, setMensaje] = useState('')
   const [error, setError] = useState<EstadoError>({ campos: {} })
   const [errorCarga, setErrorCarga] = useState<string | null>(null)
+
+  function aplicarMiNegocio(miNegocio: components['schemas']['MiNegocio']) {
+    setNegocio(miNegocio.negocio)
+    if (miNegocio.negocio) {
+      setNombreNegocio(miNegocio.negocio.nombreNegocio)
+      setTipo(miNegocio.negocio.tipo)
+      setBarrio(miNegocio.negocio.barrio)
+      setBuscaAyudaEn(miNegocio.negocio.buscaAyudaEn)
+      setEstilos(miNegocio.negocio.estilos)
+      setPromesas(miNegocio.negocio.promesas)
+      setSeguridad(miNegocio.negocio.seguridad)
+    } else {
+      setEditando(true)
+    }
+    if (miNegocio.direccion) setDireccion(miNegocio.direccion)
+  }
 
   async function cargar() {
     setCargando(true)
     setErrorCarga(null)
     try {
       const miNegocio = await pedir('get', '/negocios/yo')
-      if (miNegocio.negocio) {
-        setNombreNegocio(miNegocio.negocio.nombreNegocio)
-        setTipo(miNegocio.negocio.tipo)
-        setBarrio(miNegocio.negocio.barrio)
-        setBuscaAyudaEn(miNegocio.negocio.buscaAyudaEn)
-        setEstilos(miNegocio.negocio.estilos)
-        setPromesas(miNegocio.negocio.promesas)
-        setSeguridad(miNegocio.negocio.seguridad)
-      }
-      if (miNegocio.direccion) setDireccion(miNegocio.direccion)
-
+      aplicarMiNegocio(miNegocio)
       if (sesion?.cuenta.id) {
         const notas = await pedir('get', '/calificaciones', {
           consulta: { cuentaId: sesion.cuenta.id },
@@ -350,9 +457,14 @@ export function NegocioEmpleador() {
   }, [sesion?.cuenta.id])
 
   function alternarEstilo(estilo: Estilo) {
-    setEstilos((prev) =>
-      prev.includes(estilo) ? prev.filter((item) => item !== estilo) : [...prev, estilo],
-    )
+    const par = PARES_DE_ESTILOS.find(([a, b]) => a === estilo || b === estilo)
+    setEstilos((prev) => {
+      if (!par) {
+        return prev.includes(estilo) ? prev.filter((item) => item !== estilo) : [...prev, estilo]
+      }
+      const sinPar = prev.filter((item) => item !== par[0] && item !== par[1])
+      return [...sinPar, estilo]
+    })
   }
 
   function alternarPromesa(promesa: Promesa) {
@@ -388,9 +500,9 @@ export function NegocioEmpleador() {
     setGuardando(true)
     try {
       const actualizado = await pedir('put', '/negocios/yo', { cuerpo: validacion.datos })
-      if (actualizado.direccion) setDireccion(actualizado.direccion)
-      if (actualizado.negocio) setSeguridad(actualizado.negocio.seguridad)
+      aplicarMiNegocio(actualizado)
       setPideRevisionDe([])
+      setEditando(false)
       setMensaje('Datos del negocio guardados.')
     } catch (err) {
       setError(extraerError(err, 'No se pudo guardar el negocio.'))
@@ -399,11 +511,41 @@ export function NegocioEmpleador() {
     }
   }
 
+  if (jugando && sesion && negocio) {
+    return (
+      <CrearNegocio
+        sesion={sesion}
+        modoEdicion
+        pasoInicial={3}
+        datosIniciales={{
+          nombreNegocio,
+          tipo,
+          barrio,
+          direccion,
+          buscaAyudaEn,
+          estilos,
+          promesas,
+          seguridad,
+        }}
+        alCancelar={() => setJugando(false)}
+        alTerminar={(actualizado) => {
+          aplicarMiNegocio(actualizado)
+          setJugando(false)
+          setMensaje('Estilos de trabajo actualizados.')
+        }}
+      />
+    )
+  }
+
   return (
     <div className="empleador-pagina">
       <header className="empleador-encabezado">
-        <h1>Mi negocio</h1>
-        <p className="ayuda">Completa tu perfil público y mantén tu dirección exacta en privado.</p>
+        <h1>{negocio ? negocio.nombreNegocio : 'Mi negocio'}</h1>
+        <p className="ayuda">
+          {negocio
+            ? `${negocio.tipo} en ${negocio.barrio}, Quito.`
+            : 'Completa tu perfil público y mantén tu dirección exacta en privado.'}
+        </p>
       </header>
 
       {mensaje && (
@@ -418,59 +560,128 @@ export function NegocioEmpleador() {
 
       {cargando ? (
         <Cargando texto="Cargando los datos de tu negocio..." />
+      ) : editando || !negocio ? (
+        <FormularioNegocio
+          nombreNegocio={nombreNegocio}
+          tipo={tipo}
+          barrio={barrio}
+          direccion={direccion}
+          buscaAyudaEn={buscaAyudaEn}
+          estilos={estilos}
+          promesas={promesas}
+          pideRevisionDe={pideRevisionDe}
+          tiposDeNegocio={catalogos?.tiposDeNegocio ?? []}
+          barrios={(catalogos?.barrios ?? []).map((item) => item.nombre)}
+          error={error}
+          guardando={guardando}
+          alCambiarNombre={setNombreNegocio}
+          alCambiarTipo={setTipo}
+          alCambiarBarrio={setBarrio}
+          alCambiarDireccion={setDireccion}
+          alCambiarBuscaAyudaEn={setBuscaAyudaEn}
+          alAlternarEstilo={alternarEstilo}
+          alAlternarPromesa={alternarPromesa}
+          alAlternarRevision={alternarRevision}
+          alEnviar={(evento) => void guardar(evento)}
+          alCancelar={negocio ? () => setEditando(false) : undefined}
+        />
       ) : (
-        <>
-          {seguridad && (
-            <section className="empleador-seguridad" aria-label="Estado de verificación">
-              <p className="seguridad-fila">
-                {seguridad.correoVerificado && <span className="visto" aria-hidden="true">✓</span>}
-                Correo institucional/personal
-                <span className="seguridad-estado">
-                  {seguridad.correoVerificado ? 'Verificado' : 'Pendiente'}
-                </span>
-              </p>
-              <p className="seguridad-fila">
-                {seguridad.identidad === 'REVISADA' && <span className="visto" aria-hidden="true">✓</span>}
-                Identidad
-                <span className="seguridad-estado">{nombreDeRevision(seguridad.identidad)}</span>
-              </p>
-              <p className="seguridad-fila">
-                {seguridad.direccion === 'REVISADA' && <span className="visto" aria-hidden="true">✓</span>}
-                Dirección
-                <span className="seguridad-estado">{nombreDeRevision(seguridad.direccion)}</span>
-              </p>
+        <div className="emp-negocio-grid">
+          <div className="emp-negocio-col">
+            <section className="emp-negocio-bloque">
+              <h2>Lo que prometo</h2>
+              <p className="ayuda">Los estudiantes lo ven antes de postular.</p>
+              <ul className="emp-promesas-lista">
+                {PROMESAS_NEGOCIO.map((promesa) => {
+                  const activa = negocio.promesas.includes(promesa)
+                  return (
+                    <li key={promesa} className="emp-promesa-fila">
+                      <span className={`emp-marca-arco ${activa ? 'activa' : ''}`} aria-hidden="true">
+                        {activa && <Icono trazo={TRAZO_VISTO} />}
+                      </span>
+                      <span>{nombreDePromesa(promesa)}</span>
+                    </li>
+                  )
+                })}
+              </ul>
             </section>
-          )}
 
-          <FormularioNegocio
-            nombreNegocio={nombreNegocio}
-            tipo={tipo}
-            barrio={barrio}
-            direccion={direccion}
-            buscaAyudaEn={buscaAyudaEn}
-            estilos={estilos}
-            promesas={promesas}
-            pideRevisionDe={pideRevisionDe}
-            tiposDeNegocio={catalogos?.tiposDeNegocio ?? []}
-            barrios={(catalogos?.barrios ?? []).map((item) => item.nombre)}
-            error={error}
-            guardando={guardando}
-            alCambiarNombre={setNombreNegocio}
-            alCambiarTipo={setTipo}
-            alCambiarBarrio={setBarrio}
-            alCambiarDireccion={setDireccion}
-            alCambiarBuscaAyudaEn={setBuscaAyudaEn}
-            alAlternarEstilo={alternarEstilo}
-            alAlternarPromesa={alternarPromesa}
-            alAlternarRevision={alternarRevision}
-            alEnviar={(evento) => void guardar(evento)}
-          />
+            <section className="emp-negocio-bloque">
+              <h2>Cómo trabajo</h2>
+              <ul className="lista-etiquetas">
+                {negocio.estilos.map((estilo) => (
+                  <li key={estilo}>
+                    <Etiqueta tono="arena">{nombreDeEstilo(estilo)}</Etiqueta>
+                  </li>
+                ))}
+              </ul>
+            </section>
 
-          <section className="empleador-tarjeta">
-            <h2>Calificaciones recibidas</h2>
-            <ListaDeCalificaciones calificaciones={calificaciones} />
-          </section>
-        </>
+            <section className="emp-negocio-bloque">
+              <h2>En qué busco ayuda</h2>
+              <ul className="lista-etiquetas">
+                {negocio.buscaAyudaEn.map((item) => (
+                  <li key={item}>
+                    <Etiqueta tono="arena">{item}</Etiqueta>
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            <div className="empleador-acciones">
+              <Boton onClick={() => setEditando(true)}>Editar mi perfil</Boton>
+              <Boton variante="borde" onClick={() => setJugando(true)}>
+                Jugar otra vez
+              </Boton>
+            </div>
+
+            {seguridad && (
+              <section className="empleador-seguridad" aria-label="Seguridad">
+                <h2>Seguridad</h2>
+                <p className="seguridad-fila">
+                  {seguridad.correoVerificado && (
+                    <span className="visto" aria-hidden="true">
+                      <Icono trazo={TRAZO_VISTO} />
+                    </span>
+                  )}
+                  Correo
+                  <span className="seguridad-estado">
+                    {seguridad.correoVerificado ? 'Confirmado' : 'Sin confirmar'}
+                  </span>
+                </p>
+                <p className="seguridad-fila">
+                  {seguridad.identidad === 'REVISADA' && (
+                    <span className="visto" aria-hidden="true">
+                      <Icono trazo={TRAZO_VISTO} />
+                    </span>
+                  )}
+                  Identidad
+                  <span className="seguridad-estado">{nombreDeRevision(seguridad.identidad)}</span>
+                </p>
+                <p className="seguridad-fila">
+                  {seguridad.direccion === 'REVISADA' && (
+                    <span className="visto" aria-hidden="true">
+                      <Icono trazo={TRAZO_VISTO} />
+                    </span>
+                  )}
+                  Dirección
+                  <span className="seguridad-estado">{nombreDeRevision(seguridad.direccion)}</span>
+                </p>
+              </section>
+            )}
+
+            <section className="empleador-tarjeta">
+              <h2>Lo que dicen de ti</h2>
+              <ListaDeCalificaciones calificaciones={calificaciones} />
+            </section>
+          </div>
+
+          <TarjetaAsiTeVen negocio={negocio} alVerPerfilCompleto={() => setVerPublico(true)} />
+        </div>
+      )}
+
+      {verPublico && negocio && (
+        <ModalPerfilPublico negocio={negocio} alCerrar={() => setVerPublico(false)} />
       )}
     </div>
   )
