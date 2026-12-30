@@ -111,10 +111,10 @@ test('un empleador puede registrarse y entrar', async () => {
 
 test('pasoDeError ubica el primer paso que debe corregirse', () => {
   expect(pasoDeError({ fechaNacimiento: 'No puede ser futura.' })).toBe(0)
+  expect(pasoDeError({ sector: 'Sector inválido.' })).toBe(0)
   expect(pasoDeError({ habilidades: 'Elige al menos 2.' })).toBe(1)
   expect(pasoDeError({ clases: 'Se cruzan.' })).toBe(2)
   expect(pasoDeError({ elecciones: 'Faltan rondas.' })).toBe(3)
-  expect(pasoDeError({ sector: 'Sector inválido.' })).toBe(4)
   expect(pasoDeError({ otro: 'Error' })).toBeNull()
 })
 

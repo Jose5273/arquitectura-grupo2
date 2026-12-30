@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { direccionDeFoto } from '../../api/arquitecturas'
 import { pedir } from '../../api/cliente'
 import { ErrorDeApi } from '../../api/errores'
 import { guardarSesion, marcarPerfilCompleto, type Sesion } from '../../api/sesion'
@@ -8,11 +9,10 @@ import { CampoDeSector } from '../../componentes/CampoDeSector'
 import { CamposDeCarrera } from '../../componentes/CamposDeCarrera'
 import { CamposDeHabilidades } from '../../componentes/CamposDeHabilidades'
 import { CamposDeHorario } from '../../componentes/CamposDeHorario'
-import { Tarjeta } from '../../componentes/Tarjeta'
 import { useCatalogos } from '../../hooks/useCatalogos'
 import { erroresPorCampo } from '../../utilidades/campos'
 import { fechaDeHoy } from '../../utilidades/fechas'
-import { RONDAS } from '../../utilidades/juego'
+import { RONDAS, resumenDeGustos } from '../../utilidades/juego'
 import { validarClases } from '../../validadores/horario'
 import {
   type DatosDeCarrera,
@@ -24,24 +24,45 @@ import {
 import { JuegoDeGustos } from './JuegoDeGustos'
 
 type Clase = components['schemas']['Clase']
+type Estudiante = components['schemas']['Estudiante']
 type EstudianteEditable = components['schemas']['EstudianteEditable']
 type Gusto = components['schemas']['Gusto']
+type Recomendacion = components['schemas']['Recomendacion']
 
 const PASOS = [
-  { titulo: 'Tu carrera', descripcion: 'Cuéntanos qué estudias en la Central.' },
-  { titulo: 'Tus habilidades', descripcion: 'Elige entre 2 y 15 cosas que sabes hacer.' },
-  { titulo: 'Tu horario de clases', descripcion: 'Así solo te avisamos de trabajos que caben en tu semana.' },
-  { titulo: '¿Qué prefieres hacer?', descripcion: 'Elige una opción en cada una de las 6 rondas.' },
-  { titulo: '¿Dónde vives?', descripcion: 'Es opcional y privado: te ayuda a ver trabajos cercanos.' },
+  { titulo: '¿Qué estudias?', descripcion: '' },
+  { titulo: '¿Qué sabes hacer?', descripcion: 'Elige al menos dos. Primero van las de tu carrera.' },
+  {
+    titulo: '¿Cuándo tienes clases?',
+    descripcion: 'Toca tus horas ocupadas. Te avisamos cuando un trabajo choca con ellas.',
+  },
+  { titulo: '¿Qué prefieres?', descripcion: '' },
+  { titulo: 'Así eres', descripcion: '' },
 ] as const
+
+type Destacada = { total: number; mejor: Recomendacion }
+
+function unirLista(elementos: readonly string[]): string {
+  if (elementos.length === 0) return ''
+  if (elementos.length === 1) return elementos[0]
+  return `${elementos.slice(0, -1).join(', ')} y ${elementos[elementos.length - 1]}`
+}
+
+function elegirDestacada(total: number, elementos: readonly Recomendacion[]): Destacada | null {
+  if (total <= 0 || elementos.length === 0) return null
+  let mejor = elementos[0]
+  for (const actual of elementos) {
+    if (actual.afinidad.total > mejor.afinidad.total) mejor = actual
+  }
+  return { total, mejor }
+}
 
 /** Devuelve el primer paso que tiene un error de campo para llevar al estudiante directo allí. */
 export function pasoDeError(errores: Record<string, string>): number | null {
-  if (errores.carrera || errores.semestre || errores.fechaNacimiento) return 0
+  if (errores.carrera || errores.semestre || errores.fechaNacimiento || errores.sector) return 0
   if (errores.habilidades) return 1
   if (errores.clases) return 2
   if (errores.elecciones) return 3
-  if (errores.sector) return 4
   return null
 }
 
@@ -67,14 +88,30 @@ export function CrearPerfil({ sesion }: { sesion: Sesion }) {
   const [clases, setClases] = useState<Clase[]>([])
   const [elecciones, setElecciones] = useState<(Gusto | null)[]>(() => RONDAS.map(() => null))
   const [sector, setSector] = useState<string | null>(null)
+  const [estudianteGuardado, setEstudianteGuardado] = useState<Estudiante | null>(null)
+  const [destacada, setDestacada] = useState<Destacada | null>(null)
   const [errores, setErrores] = useState<Record<string, string>>({})
   const [errorGeneral, setErrorGeneral] = useState('')
   const [guardando, setGuardando] = useState(false)
 
+  useEffect(() => {
+    let cancelado = false
+    pedir('get', '/estudiantes/yo')
+      .then((estudiante) => {
+        if (!cancelado && estudiante.perfil !== null) marcarPerfilCompleto()
+      })
+      .catch(() => {
+        // Si falla la consulta, el estudiante continúa llenando su perfil.
+      })
+    return () => {
+      cancelado = true
+    }
+  }, [])
+
   const cabecera = (
     <header className="avance-perfil">
       <div className="avance-marca">
-        <img src="/logo.png" alt="" width="34" height="34" />
+        <img src="/logo.png" alt="" width="50" height="50" />
         <span>camello</span>
       </div>
       <div className="avance-derecha">
@@ -82,7 +119,7 @@ export function CrearPerfil({ sesion }: { sesion: Sesion }) {
           {PASOS.map((uno, indice) => (
             <li
               key={uno.titulo}
-              className={`arco-paso ${indice === paso ? 'actual' : ''}`}
+              className={`arco-paso ${indice === paso ? 'actual' : indice < paso ? 'hecho' : ''}`}
               aria-current={indice === paso ? 'step' : undefined}
             >
               <span className="solo-lector">
@@ -91,9 +128,9 @@ export function CrearPerfil({ sesion }: { sesion: Sesion }) {
             </li>
           ))}
         </ol>
-        <Boton variante="borde" chico onClick={salir}>
+        <button type="button" className="enlace-texto avance-salir" onClick={salir}>
           Salir
-        </Boton>
+        </button>
       </div>
     </header>
   )
@@ -103,9 +140,9 @@ export function CrearPerfil({ sesion }: { sesion: Sesion }) {
       <div className="pagina-perfil">
         {cabecera}
         <main className="perfil-contenido">
-          <Tarjeta>
+          <div className="estado-bloque">
             <p role="status">Cargando opciones para crear tu perfil…</p>
-          </Tarjeta>
+          </div>
         </main>
       </div>
     )
@@ -116,10 +153,10 @@ export function CrearPerfil({ sesion }: { sesion: Sesion }) {
       <div className="pagina-perfil">
         {cabecera}
         <main className="perfil-contenido">
-          <Tarjeta className="estado-bloque">
+          <div className="estado-bloque">
             <p role="alert">{carga.mensaje}</p>
             <Boton onClick={reintentar}>Reintentar</Boton>
-          </Tarjeta>
+          </div>
         </main>
       </div>
     )
@@ -134,10 +171,10 @@ export function CrearPerfil({ sesion }: { sesion: Sesion }) {
       <div className="pagina-perfil">
         {cabecera}
         <main className="perfil-contenido">
-          <Tarjeta className="estado-bloque">
+          <div className="estado-bloque">
             <p role="status">Todavía no hay carreras disponibles para continuar.</p>
             <Boton onClick={reintentar}>Reintentar</Boton>
-          </Tarjeta>
+          </div>
         </main>
       </div>
     )
@@ -147,8 +184,14 @@ export function CrearPerfil({ sesion }: { sesion: Sesion }) {
   const sugerencias = carreraElegida?.habilidades ?? []
   const hoy = fechaDeHoy()
 
-  function validarPaso(indice: number): Record<string, string> {
-    if (indice === 0) return validarCarrera(carrera, nombresDeCarreras, hoy)
+  function validarPaso(indice: number, eleccionesActuales = elecciones): Record<string, string> {
+    if (indice === 0) {
+      const problemaSector = validarSector(sector, nombresDeBarrios)
+      return {
+        ...validarCarrera(carrera, nombresDeCarreras, hoy),
+        ...(problemaSector ? { sector: problemaSector } : {}),
+      }
+    }
     if (indice === 1) {
       const problema = validarHabilidades(habilidades)
       return problema ? { habilidades: problema } : {}
@@ -158,11 +201,10 @@ export function CrearPerfil({ sesion }: { sesion: Sesion }) {
       return problema ? { clases: problema } : {}
     }
     if (indice === 3) {
-      const problema = validarElecciones(elecciones)
+      const problema = validarElecciones(eleccionesActuales)
       return problema ? { elecciones: problema } : {}
     }
-    const problema = validarSector(sector, nombresDeBarrios)
-    return problema ? { sector: problema } : {}
+    return {}
   }
 
   function avanzar() {
@@ -173,23 +215,28 @@ export function CrearPerfil({ sesion }: { sesion: Sesion }) {
       return
     }
     setErrores({})
+    if (paso === 2) setRondaJuego(0)
     setPaso((actual) => Math.min(actual + 1, PASOS.length - 1))
   }
 
   function retroceder() {
     setErrores({})
     setErrorGeneral('')
+    if (paso === 4) {
+      setRondaJuego(RONDAS.length - 1)
+      setPaso(3)
+      return
+    }
     setPaso((actual) => Math.max(actual - 1, 0))
   }
 
-  async function guardar() {
+  async function guardar(eleccionesFinales: (Gusto | null)[] = elecciones) {
     setErrorGeneral('')
     const todos: Record<string, string> = {
-      ...validarPaso(0),
-      ...validarPaso(1),
-      ...validarPaso(2),
-      ...validarPaso(3),
-      ...validarPaso(4),
+      ...validarPaso(0, eleccionesFinales),
+      ...validarPaso(1, eleccionesFinales),
+      ...validarPaso(2, eleccionesFinales),
+      ...validarPaso(3, eleccionesFinales),
     }
     const primerPasoConError = pasoDeError(todos)
     if (primerPasoConError !== null) {
@@ -207,11 +254,19 @@ export function CrearPerfil({ sesion }: { sesion: Sesion }) {
       habilidades,
       sector,
       clases,
-      elecciones: elecciones as Gusto[],
+      elecciones: eleccionesFinales as Gusto[],
     }
     try {
-      await pedir('put', '/estudiantes/yo', { cuerpo })
-      marcarPerfilCompleto()
+      const estudiante = await pedir('put', '/estudiantes/yo', { cuerpo })
+      setEstudianteGuardado(estudiante)
+      setDestacada(null)
+      setPaso(4)
+      try {
+        const pagina = await pedir('get', '/recomendaciones', { consulta: { soloCaben: true } })
+        setDestacada(elegirDestacada(pagina.total, pagina.elementos))
+      } catch {
+        // El resumen funciona igual si la consulta de recomendaciones falla.
+      }
     } catch (causa) {
       if (causa instanceof ErrorDeApi) {
         if (causa.codigo === 'DATOS_INVALIDOS') {
@@ -234,106 +289,186 @@ export function CrearPerfil({ sesion }: { sesion: Sesion }) {
   }
 
   const actual = PASOS[paso]
+  const gustosElegidos = elecciones.filter((uno): uno is Gusto => uno !== null)
+  const resumen =
+    paso === 4 && gustosElegidos.length === RONDAS.length
+      ? resumenDeGustos(gustosElegidos, catalogos.gustos)
+      : null
+  const fotoResumen = estudianteGuardado?.fotoUrl
+    ? direccionDeFoto(estudianteGuardado.fotoUrl)
+    : null
 
   return (
     <div className="pagina-perfil">
       {cabecera}
       <main className="perfil-contenido">
-        <div className="perfil-encabezado">
-          <p className="ayuda">
-            Hola, {sesion.cuenta.nombre}. Paso {paso + 1} de {PASOS.length}
-          </p>
-          <h1>{actual.titulo}</h1>
-          <p className="ayuda">{actual.descripcion}</p>
-        </div>
+        {paso < 4 && (
+          <>
+            <div className="perfil-encabezado">
+              <h1>{actual.titulo}</h1>
+              {actual.descripcion && <p className="perfil-subtitulo">{actual.descripcion}</p>}
+            </div>
 
-        <Tarjeta>
-          {paso === 0 && (
-            <CamposDeCarrera
-              valor={carrera}
-              onChange={(valor) => {
-                setCarrera(valor)
-                setErrores({})
-              }}
-              carreras={nombresDeCarreras}
-              errores={errores}
-              hoy={hoy}
-            />
-          )}
-
-          {paso === 1 && (
-            <CamposDeHabilidades
-              valor={habilidades}
-              onChange={(valor) => {
-                setHabilidades(valor)
-                setErrores({})
-              }}
-              sugerencias={sugerencias}
-              error={errores.habilidades}
-            />
-          )}
-
-          {paso === 2 && (
-            <CamposDeHorario
-              valor={clases}
-              onChange={(valor) => {
-                setClases(valor)
-                setErrores({})
-              }}
-              error={errores.clases}
-            />
-          )}
-
-          {paso === 3 && (
-            <JuegoDeGustos
-              valor={elecciones}
-              onChange={(valor) => {
-                setElecciones(valor)
-                setErrores({})
-              }}
-              ronda={rondaJuego}
-              alCambiarRonda={setRondaJuego}
-              alCompletar={() => {}}
-              cargando={guardando}
-              error={errores.elecciones}
-            />
-          )}
-
-          {paso === 4 && (
-            <CampoDeSector
-              valor={sector}
-              onChange={(valor) => {
-                setSector(valor)
-                setErrores({})
-              }}
-              barrios={nombresDeBarrios}
-              error={errores.sector}
-            />
-          )}
-
-          {errorGeneral && (
-            <p className="aviso-error" role="alert">
-              {errorGeneral}
-            </p>
-          )}
-
-          <div className="acciones-paso">
-            {paso > 0 ? (
-              <Boton variante="borde" onClick={retroceder} disabled={guardando}>
-                Atrás
-              </Boton>
-            ) : (
-              <span />
+            {paso === 0 && (
+              <CamposDeCarrera
+                valor={carrera}
+                onChange={(valor) => {
+                  setCarrera(valor)
+                  setErrores({})
+                }}
+                carreras={nombresDeCarreras}
+                errores={errores}
+                hoy={hoy}
+                etiquetaSemestre="¿En qué semestre vas?"
+                ocultarLeyenda
+                extraEnFila={
+                  <CampoDeSector
+                    valor={sector}
+                    onChange={(valor) => {
+                      setSector(valor)
+                      setErrores({})
+                    }}
+                    barrios={nombresDeBarrios}
+                    error={errores.sector}
+                    etiqueta="¿En qué sector vives?"
+                    ayuda="Opcional. Solo tú puedes verlo."
+                    mostrarEtiquetaDePrivacidad={false}
+                  />
+                }
+              />
             )}
-            {paso < PASOS.length - 1 ? (
-              <Boton onClick={avanzar}>Siguiente</Boton>
-            ) : (
-              <Boton onClick={guardar} disabled={guardando}>
-                {guardando ? 'Guardando perfil…' : 'Guardar perfil'}
-              </Boton>
+
+            {paso === 1 && (
+              <CamposDeHabilidades
+                valor={habilidades}
+                onChange={(valor) => {
+                  setHabilidades(valor)
+                  setErrores({})
+                }}
+                sugerencias={sugerencias}
+                error={errores.habilidades}
+                ocultarSubtitulos
+              />
             )}
-          </div>
-        </Tarjeta>
+
+            {paso === 2 && (
+              <CamposDeHorario
+                valor={clases}
+                onChange={(valor) => {
+                  setClases(valor)
+                  setErrores({})
+                }}
+                error={errores.clases}
+              />
+            )}
+
+            {paso === 3 && (
+              <JuegoDeGustos
+                valor={elecciones}
+                onChange={(valor) => {
+                  setElecciones(valor)
+                  setErrores({})
+                }}
+                ronda={rondaJuego}
+                alCambiarRonda={setRondaJuego}
+                alCompletar={(completas) => guardar(completas)}
+                cargando={guardando}
+                error={errores.elecciones}
+              />
+            )}
+
+            {guardando && (
+              <p className="ayuda" role="status">
+                Guardando tu perfil…
+              </p>
+            )}
+
+            {errorGeneral && (
+              <p className="aviso-error" role="alert">
+                {errorGeneral}
+              </p>
+            )}
+
+            <div className="acciones-paso">
+              {paso < 3 && (
+                <Boton onClick={avanzar} disabled={guardando}>
+                  Seguir
+                </Boton>
+              )}
+              {paso > 0 && (
+                <Boton
+                  variante="borde"
+                  disabled={guardando}
+                  onClick={() => {
+                    if (paso === 3 && rondaJuego > 0) {
+                      setRondaJuego((r) => r - 1)
+                    } else {
+                      retroceder()
+                    }
+                  }}
+                >
+                  Atrás
+                </Boton>
+              )}
+            </div>
+          </>
+        )}
+
+        {paso === 4 && resumen && (
+          <section className="resumen-perfil" aria-labelledby="resumen-titulo">
+            <div className="resumen-foto-marco">
+              {fotoResumen ? (
+                <img src={fotoResumen} alt={sesion.cuenta.nombre} className="resumen-foto" />
+              ) : (
+                <div className="resumen-foto resumen-foto-vacia" aria-hidden="true" />
+              )}
+            </div>
+
+            <div className="resumen-cuerpo">
+              <h1 id="resumen-titulo" className="resumen-titulo">
+                {resumen.titulo}
+              </h1>
+              <p className="resumen-subtitulo">
+                Estudias {carrera.carrera} y sabes de {unirLista(habilidades)}. Eso es lo que usamos
+                para buscarte trabajo.
+              </p>
+
+              <ul className="resumen-arcos" aria-label="Tus gustos">
+                {resumen.arcos.map((arco) => (
+                  <li key={arco.codigo} className="resumen-arco-item">
+                    <div
+                      className={arco.esGanador ? 'resumen-arco ganador' : 'resumen-arco'}
+                      style={{ height: `${Math.round(30 + arco.proporcion * 66)}px` }}
+                      aria-hidden="true"
+                    />
+                    <span className="resumen-arco-nombre">{arco.nombre}</span>
+                    <span className="solo-lector">
+                      : {arco.veces} de {arco.apariciones}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+
+              {destacada && (
+                <p className="resumen-oferta">
+                  {destacada.total === 1 ? 'En tu semana cabe ' : 'En tu semana caben '}
+                  <strong>
+                    {destacada.total === 1 ? '1 camello' : `${destacada.total} camellos`}
+                  </strong>
+                  . El que más va contigo: <strong>{destacada.mejor.oferta.titulo}</strong>,{' '}
+                  <strong>{destacada.mejor.afinidad.total} de 100</strong>.
+                </p>
+              )}
+
+              <div className="acciones-paso">
+                <Boton onClick={() => marcarPerfilCompleto()}>Así soy</Boton>
+                <Boton variante="borde" onClick={retroceder}>
+                  Atrás
+                </Boton>
+              </div>
+            </div>
+          </section>
+        )}
       </main>
     </div>
   )
