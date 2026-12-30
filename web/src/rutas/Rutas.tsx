@@ -14,7 +14,6 @@ import { PerfilDeNegocio } from '../paginas/trabajos/PerfilDeNegocio'
 import { Trabajos } from '../paginas/trabajos/Trabajos'
 import { Aceptados } from '../paginas/postulaciones/Aceptados'
 import { Historial } from '../paginas/postulaciones/Historial'
-import { Calificar } from '../paginas/postulaciones/Calificar'
 import { PlantillaConMenu } from '../plantillas/PlantillaConMenu'
 
 const rutasDeEstudiante = (
@@ -25,7 +24,6 @@ const rutasDeEstudiante = (
     <Route path="negocios/:negocioId" element={<PerfilDeNegocio />} />
     <Route path="aceptados" element={<Aceptados />} />
     <Route path="historial" element={<Historial />} />
-    <Route path="trabajos/:trabajoId/calificar" element={<Calificar />} />
     <Route path="perfil" element={<MiPerfil />} />
   </>
 )
