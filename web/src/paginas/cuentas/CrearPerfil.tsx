@@ -57,6 +57,7 @@ async function salir() {
 export function CrearPerfil({ sesion }: { sesion: Sesion }) {
   const { carga, reintentar } = useCatalogos()
   const [paso, setPaso] = useState(0)
+  const [rondaJuego, setRondaJuego] = useState(0)
   const [carrera, setCarrera] = useState<DatosDeCarrera>({
     carrera: '',
     semestre: null,
@@ -290,6 +291,10 @@ export function CrearPerfil({ sesion }: { sesion: Sesion }) {
                 setElecciones(valor)
                 setErrores({})
               }}
+              ronda={rondaJuego}
+              alCambiarRonda={setRondaJuego}
+              alCompletar={() => {}}
+              cargando={guardando}
               error={errores.elecciones}
             />
           )}

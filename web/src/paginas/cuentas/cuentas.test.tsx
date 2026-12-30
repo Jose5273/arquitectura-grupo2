@@ -207,10 +207,19 @@ test('las pantallas de cuentas y campos reutilizables se muestran con sus textos
   expect(horarioConError).toContain('<details class="horario-otras" open="">')
 
   const juego = renderToStaticMarkup(
-    <JuegoDeGustos valor={RONDAS.map(() => null)} onChange={() => {}} />,
+    <JuegoDeGustos
+      valor={RONDAS.map(() => null)}
+      onChange={() => {}}
+      ronda={0}
+      alCambiarRonda={() => {}}
+      alCompletar={() => {}}
+      cargando={false}
+    />,
   )
-  expect(juego).toContain('Ronda 1 de 6')
+  expect(juego).toContain('Sin pensarlo mucho. 1 de 6')
   expect(juego).toContain('Arreglar algo dañado')
+  expect(juego).toContain('/dibujos/computadora.svg')
+  expect(juego).not.toContain('rondas-navegacion')
 
   const sector = renderToStaticMarkup(
     <CampoDeSector valor={null} onChange={() => {}} barrios={['La Gasca', 'La Floresta']} />,
