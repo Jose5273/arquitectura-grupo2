@@ -164,12 +164,13 @@ test('las pantallas de cuentas y campos reutilizables se muestran con sus textos
       alRegistrar={() => {}}
       alCambiarRol={() => {}}
       alIrAIngreso={() => {}}
-      alVolver={() => {}}
     />,
   )
+  expect(registro).toContain('Crear cuenta')
   expect(registro).toContain('@uce.edu.ec')
-  expect(registro).toContain('Foto de perfil')
+  expect(registro).toContain('Sube tu foto')
   expect(registro).toContain('términos y condiciones')
+  expect(registro).toContain('Ya tengo cuenta')
 
   const terminos = renderToStaticMarkup(<VentanaDeTerminos alCerrar={() => {}} alAceptar={() => {}} />)
   expect(terminos).toContain('<dialog')

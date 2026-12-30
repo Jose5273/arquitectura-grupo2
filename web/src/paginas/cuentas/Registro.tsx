@@ -4,8 +4,6 @@ import { ErrorDeApi } from '../../api/errores'
 import type { components } from '../../api/tipos'
 import { Boton } from '../../componentes/Boton'
 import { Campo } from '../../componentes/Campo'
-import { Etiqueta } from '../../componentes/Etiqueta'
-import { Tarjeta } from '../../componentes/Tarjeta'
 import { erroresPorCampo } from '../../utilidades/campos'
 import { validarFoto, validarRegistro } from '../../validadores/cuenta'
 import { VentanaDeTerminos } from './VentanaDeTerminos'
@@ -17,7 +15,6 @@ interface Props {
   alRegistrar: (correo: string) => void
   alCambiarRol: (rol: Rol) => void
   alIrAIngreso: (correo: string) => void
-  alVolver: () => void
 }
 
 export function armarFormularioDeRegistro(datos: {
@@ -36,7 +33,7 @@ export function armarFormularioDeRegistro(datos: {
   return formulario
 }
 
-export function Registro({ rol, alRegistrar, alCambiarRol, alIrAIngreso, alVolver }: Props) {
+export function Registro({ rol, alRegistrar, alCambiarRol, alIrAIngreso }: Props) {
   const [nombre, setNombre] = useState('')
   const [correo, setCorreo] = useState('')
   const [foto, setFoto] = useState<File | null>(null)
@@ -119,150 +116,180 @@ export function Registro({ rol, alRegistrar, alCambiarRol, alIrAIngreso, alVolve
   const esEstudiante = rol === 'ESTUDIANTE'
 
   return (
-    <Tarjeta>
-      <div className="registro-cabecera">
-        <h2 className="cuenta-titulo">Crea tu cuenta</h2>
-        <Etiqueta tono="tinta">{esEstudiante ? 'Estudiante' : 'Empleador'}</Etiqueta>
-      </div>
-      <div className="selector-rol" role="group" aria-label="Tipo de cuenta">
-        <button
-          type="button"
-          className="chip"
-          aria-pressed={esEstudiante}
-          onClick={() => {
-            alCambiarRol('ESTUDIANTE')
-            limpiarError('correo')
-          }}
-        >
-          Busco camello
-        </button>
-        <button
-          type="button"
-          className="chip"
-          aria-pressed={!esEstudiante}
-          onClick={() => {
-            alCambiarRol('EMPLEADOR')
-            limpiarError('correo')
-          }}
-        >
-          Ofrezco camello
-        </button>
-      </div>
+    <section className="registro-pantalla" aria-labelledby="registro-titulo">
+      <form className="registro-grid" onSubmit={enviar} noValidate>
+        <div className="registro-datos">
+          <div className="camello-marca">
+            <img src="/logo.png" alt="" width="50" height="50" />
+            <span>camello</span>
+          </div>
 
-      <form className="formulario-cuenta" onSubmit={enviar} noValidate>
-        <Campo
-          etiqueta="Nombre y apellido"
-          autoComplete="name"
-          maxLength={80}
-          value={nombre}
-          onChange={(evento) => {
-            setNombre(evento.target.value)
-            limpiarError('nombre')
-          }}
-          error={errores.nombre}
-        />
+          <h1 id="registro-titulo" className="registro-titulo">
+            Crear cuenta
+          </h1>
 
-        <div>
+          <div className="selector-rol" role="group" aria-label="Tipo de cuenta">
+            <button
+              type="button"
+              className="pestana-rol"
+              aria-pressed={esEstudiante}
+              onClick={() => {
+                alCambiarRol('ESTUDIANTE')
+                limpiarError('correo')
+              }}
+            >
+              Estudiante
+            </button>
+            <button
+              type="button"
+              className="pestana-rol"
+              aria-pressed={!esEstudiante}
+              onClick={() => {
+                alCambiarRol('EMPLEADOR')
+                limpiarError('correo')
+              }}
+            >
+              Empleador
+            </button>
+          </div>
+
           <Campo
-            etiqueta={esEstudiante ? 'Correo institucional (@uce.edu.ec)' : 'Correo'}
-            type="email"
-            autoComplete="email"
-            maxLength={120}
-            value={correo}
+            etiqueta="Nombre y apellido"
+            autoComplete="name"
+            maxLength={80}
+            placeholder="Dani Torres"
+            value={nombre}
             onChange={(evento) => {
-              setCorreo(evento.target.value)
-              limpiarError('correo')
-              setCuentaExistente(false)
+              setNombre(evento.target.value)
+              limpiarError('nombre')
             }}
-            error={errores.correo}
+            error={errores.nombre}
           />
-          {esEstudiante && !errores.correo && (
-            <p className="ayuda">Solo para estudiantes de la Universidad Central.</p>
-          )}
+
+          <div>
+            <Campo
+              etiqueta={esEstudiante ? 'Correo de la Central' : 'Correo'}
+              type="email"
+              autoComplete="email"
+              maxLength={120}
+              placeholder={esEstudiante ? 'nombre@uce.edu.ec' : 'correo@ejemplo.com'}
+              value={correo}
+              onChange={(evento) => {
+                setCorreo(evento.target.value)
+                limpiarError('correo')
+                setCuentaExistente(false)
+              }}
+              error={errores.correo}
+            />
+            {esEstudiante && !errores.correo && (
+              <p className="ayuda">Solo para estudiantes de la Universidad Central.</p>
+            )}
+          </div>
         </div>
 
-        <div className="campo">
-          <label htmlFor={fotoId}>Foto de perfil</label>
-          <div className="campo-foto">
-            {vistaPrevia && (
-              <img src={vistaPrevia} alt="Vista previa de tu foto" className="foto-previa" />
-            )}
-            <div className="campo-foto-control">
+        <div className="registro-foto-columna">
+          <div className="registro-foto-bloque">
+            <label className={vistaPrevia ? 'subir-foto con-foto' : 'subir-foto'} htmlFor={fotoId}>
               <input
                 id={fotoId}
                 type="file"
+                className="solo-lector"
                 accept="image/jpeg,image/png"
+                aria-label="Sube tu foto, obligatoria"
                 aria-invalid={errores.foto ? true : undefined}
-                aria-describedby={errores.foto ? `${fotoId}-ayuda ${fotoId}-error` : `${fotoId}-ayuda`}
+                aria-describedby={
+                  errores.foto ? `${fotoId}-ayuda ${fotoId}-error` : `${fotoId}-ayuda`
+                }
                 onChange={(evento) => elegirFoto(evento.target.files?.[0] ?? null)}
               />
-              <p id={`${fotoId}-ayuda`} className="ayuda">
-                Obligatoria. Formato JPG o PNG, hasta 5 MB.
+              {vistaPrevia ? (
+                <img src={vistaPrevia} alt="Vista previa de tu foto" className="subir-foto-previa" />
+              ) : (
+                <span className="subir-foto-contenido" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z" />
+                    <circle cx="12" cy="13" r="3.5" />
+                  </svg>
+                  <strong>Sube tu foto</strong>
+                  <span>Obligatoria</span>
+                </span>
+              )}
+            </label>
+            <p id={`${fotoId}-ayuda`} className="ayuda registro-foto-ayuda">
+              {vistaPrevia
+                ? 'Toca el círculo para cambiarla. JPG o PNG, hasta 5 MB.'
+                : 'Formato JPG o PNG, hasta 5 MB.'}
+            </p>
+            {errores.foto && (
+              <p id={`${fotoId}-error`} className="campo-error" role="alert">
+                {errores.foto}
               </p>
-            </div>
-          </div>
-          {errores.foto && (
-            <p id={`${fotoId}-error`} className="campo-error" role="alert">
-              {errores.foto}
-            </p>
-          )}
-        </div>
-
-        <div>
-          <div className="casilla-fila">
-            <input
-              id={terminosId}
-              type="checkbox"
-              className="casilla-arco"
-              aria-label="Acepto los términos y condiciones"
-              checked={aceptaTerminos}
-              aria-invalid={errores.aceptaTerminos ? true : undefined}
-              aria-describedby={errores.aceptaTerminos ? `${terminosId}-error` : undefined}
-              onChange={(evento) => {
-                setAceptaTerminos(evento.target.checked)
-                limpiarError('aceptaTerminos')
-              }}
-            />
-            <span className="casilla-texto">
-              <label htmlFor={terminosId}>Acepto los</label>{' '}
-              <button
-                type="button"
-                className="enlace-texto"
-                onClick={() => setViendoTerminos(true)}
-              >
-                términos y condiciones
-              </button>
-            </span>
-          </div>
-          {errores.aceptaTerminos && (
-            <p id={`${terminosId}-error`} className="campo-error" role="alert">
-              {errores.aceptaTerminos}
-            </p>
-          )}
-        </div>
-
-        {errorGeneral && (
-          <div className="aviso-error" role="alert">
-            <p>{errorGeneral}</p>
-            {cuentaExistente && (
-              <Boton
-                variante="borde"
-                chico
-                onClick={() => alIrAIngreso(correo.trim())}
-              >
-                Ingresar con este correo
-              </Boton>
             )}
           </div>
-        )}
 
-        <div className="acciones-cuenta">
-          <Boton type="submit" disabled={enviando}>
-            {enviando ? 'Creando cuenta…' : 'Crear cuenta'}
-          </Boton>
-          <Boton variante="borde" onClick={alVolver} disabled={enviando}>
-            Volver
-          </Boton>
+          <hr className="registro-linea" />
+
+          <div>
+            <div className="casilla-fila">
+              <input
+                id={terminosId}
+                type="checkbox"
+                className="casilla-arco"
+                aria-label="Acepto los términos y condiciones"
+                checked={aceptaTerminos}
+                aria-invalid={errores.aceptaTerminos ? true : undefined}
+                aria-describedby={errores.aceptaTerminos ? `${terminosId}-error` : undefined}
+                onChange={(evento) => {
+                  setAceptaTerminos(evento.target.checked)
+                  limpiarError('aceptaTerminos')
+                }}
+              />
+              <span className="casilla-texto">
+                <label htmlFor={terminosId}>Acepto los</label>{' '}
+                <button
+                  type="button"
+                  className="enlace-texto"
+                  onClick={() => setViendoTerminos(true)}
+                >
+                  términos y condiciones
+                </button>
+              </span>
+            </div>
+            {errores.aceptaTerminos && (
+              <p id={`${terminosId}-error`} className="campo-error" role="alert">
+                {errores.aceptaTerminos}
+              </p>
+            )}
+          </div>
+
+          {errorGeneral && (
+            <div className="aviso-error" role="alert">
+              <p>{errorGeneral}</p>
+              {cuentaExistente && (
+                <Boton
+                  variante="borde"
+                  chico
+                  onClick={() => alIrAIngreso(correo.trim())}
+                >
+                  Ingresar con este correo
+                </Boton>
+              )}
+            </div>
+          )}
+
+          <div className="registro-acciones">
+            <Boton type="submit" disabled={enviando}>
+              {enviando ? 'Creando cuenta…' : 'Crear cuenta'}
+            </Boton>
+            <button
+              type="button"
+              className="enlace-texto"
+              onClick={() => alIrAIngreso(correo.trim())}
+              disabled={enviando}
+            >
+              Ya tengo cuenta
+            </button>
+          </div>
         </div>
       </form>
 
@@ -276,6 +303,6 @@ export function Registro({ rol, alRegistrar, alCambiarRol, alIrAIngreso, alVolve
           }}
         />
       )}
-    </Tarjeta>
+    </section>
   )
 }

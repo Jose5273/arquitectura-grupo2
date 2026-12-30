@@ -107,7 +107,6 @@ export function Cuentas() {
           alIrAIngreso={(correo) =>
             setPantalla({ vista: 'ingresar', rol: pantalla.rol, correo })
           }
-          alVolver={() => setPantalla({ vista: 'inicio' })}
         />
       )}
 
