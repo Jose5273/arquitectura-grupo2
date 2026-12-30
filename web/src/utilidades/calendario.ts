@@ -45,3 +45,60 @@ export function trabajosDeUnDia(fecha: string, trabajos: Trabajo[]): Trabajo[] {
       : turno.fecha === fecha
   })
 }
+
+export type BloqueDeDia = {
+  tipo: 'CLASE' | 'TRABAJO' | 'OFERTA'
+  titulo: string
+  desde: string
+  hasta: string
+}
+
+/** Clases, trabajos activos y la oferta en ese día, ordenados por hora. */
+export function bloquesDelDiaParaOferta(
+  oferta: Pick<Esquemas['Oferta'], 'titulo' | 'turno'>,
+  clases: Clase[],
+  trabajos: Trabajo[],
+): BloqueDeDia[] {
+  const { turno } = oferta
+  const dia = turno.tipo === 'SEMANAL' ? turno.dia : diaDeLaSemana(turno.fecha)
+  const clasesDia: BloqueDeDia[] = clases
+    .filter((c) => c.dia === dia)
+    .map((c) => ({ tipo: 'CLASE', titulo: c.materia ?? 'Tu clase', desde: c.desde, hasta: c.hasta }))
+
+  const trabajosActivos =
+    turno.tipo === 'UNICO'
+      ? trabajosDeUnDia(turno.fecha, trabajos).filter((t) => t.estado !== 'TERMINADO')
+      : trabajos.filter(
+          (t) =>
+            t.estado !== 'TERMINADO' &&
+            t.oferta.turno.tipo === 'SEMANAL' &&
+            t.oferta.turno.dia === dia,
+        )
+
+  const trabajosDia: BloqueDeDia[] = trabajosActivos.map((t) => ({
+    tipo: 'TRABAJO',
+    titulo: t.oferta.titulo,
+    desde: t.oferta.turno.desde,
+    hasta: t.oferta.turno.hasta,
+  }))
+
+  const bloqueOferta: BloqueDeDia = {
+    tipo: 'OFERTA',
+    titulo: oferta.titulo,
+    desde: turno.desde,
+    hasta: turno.hasta,
+  }
+
+  return [...clasesDia, ...trabajosDia, bloqueOferta].sort(
+    (a, b) => a.desde.localeCompare(b.desde) || a.hasta.localeCompare(b.hasta),
+  )
+}
+
+/** Última clase del día que termina antes o a la hora de inicio del turno. */
+export function claseAntesDelTurno(clases: Clase[], turno: Esquemas['Turno']): Clase | null {
+  const dia = turno.tipo === 'SEMANAL' ? turno.dia : diaDeLaSemana(turno.fecha)
+  const previas = clases
+    .filter((c) => c.dia === dia && c.hasta <= turno.desde)
+    .sort((a, b) => b.hasta.localeCompare(a.hasta))
+  return previas[0] ?? null
+}

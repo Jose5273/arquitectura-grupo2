@@ -9,6 +9,9 @@ import {
   formatearNota,
   formatearPago,
   formatearTurno,
+  margenDeLlegada,
+  minutosAPie,
+  partirPago,
   textoDeError,
 } from './formatos'
 
@@ -55,4 +58,15 @@ test('el mensaje del error se elige por el código', () => {
   expect(textoDeError(new ErrorDeApi('FALLO_CUALQUIERA' as never, 'Detalle del servidor'))).toBe(
     'Detalle del servidor',
   )
+})
+
+test('calcula minutos a pie a 4,8 km/h y margen desde la clase anterior', () => {
+  expect(minutosAPie(0.8)).toBe(10)
+  expect(minutosAPie(1.2)).toBe(15)
+  expect(margenDeLlegada('13:00', '14:00', 10)).toBe(50)
+  expect(margenDeLlegada('13:55', '14:00', 10)).toBe(-5)
+  expect(partirPago({ pagoPorDia: 18, pagoMensualEstimado: 72 })).toEqual({
+    monto: '$72',
+    unidad: 'al mes',
+  })
 })

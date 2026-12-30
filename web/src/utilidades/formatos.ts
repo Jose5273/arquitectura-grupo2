@@ -1,5 +1,6 @@
 import { ErrorDeApi } from '../api/errores'
 import type { components } from '../api/tipos'
+import { diaDeLaSemana } from './calendario'
 
 type Esquemas = components['schemas']
 type Oferta = Esquemas['Oferta']
@@ -43,11 +44,7 @@ export function formatearTurno(turno: Turno): string {
   const horas = `${turno.desde} a ${turno.hasta}`
   if (turno.tipo === 'SEMANAL') return `${capitalizar(DIAS[turno.dia])}, ${horas}`
   const [anio, mes, dia] = turno.fecha.split('-').map(Number)
-  // En UTC no se corre al día anterior por la zona horaria.
-  const semana = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][
-    new Date(Date.UTC(anio, mes - 1, dia)).getUTCDay()
-  ]
-  return `${capitalizar(semana)}, ${dia} de ${MESES[mes - 1]} de ${anio}, ${horas}`
+  return `${capitalizar(DIAS[diaDeLaSemana(turno.fecha)])}, ${dia} de ${MESES[mes - 1]} de ${anio}, ${horas}`
 }
 
 /** Etiqueta corta del turno para las filas del inicio: «cada mar» o «16 ene». */
@@ -75,9 +72,49 @@ export function formatearDinero(monto: number): string {
 
 /** Semanal: «$72 al mes». De un solo día: «$25 por un día». */
 export function formatearPago(oferta: Pick<Oferta, 'pagoPorDia' | 'pagoMensualEstimado'>): string {
+  const { monto, unidad } = partirPago(oferta)
+  return `${monto} ${unidad}`
+}
+
+/** Separa monto y período para estilizar «$72» grande y «al mes» al lado. */
+export function partirPago(oferta: Pick<Oferta, 'pagoPorDia' | 'pagoMensualEstimado'>): {
+  monto: string
+  unidad: string
+} {
   return oferta.pagoMensualEstimado !== null
-    ? `${formatearDinero(oferta.pagoMensualEstimado)} al mes`
-    : `${formatearDinero(oferta.pagoPorDia)} por un día`
+    ? { monto: formatearDinero(oferta.pagoMensualEstimado), unidad: 'al mes' }
+    : { monto: formatearDinero(oferta.pagoPorDia), unidad: 'por un día' }
+}
+
+/** Minutos caminando desde la UCE a 4,8 km/h (0,8 km son 10 minutos). */
+export function minutosAPie(km: number): number {
+  return Math.max(1, Math.round((km / 4.8) * 60))
+}
+
+function minutosDelDia(hora: string): number {
+  const [h, m] = hora.split(':').map(Number)
+  return h * 60 + m
+}
+
+/** Calcula con cuántos minutos de sobra (o falta) llegas desde la clase anterior. */
+export function margenDeLlegada(
+  horaFinClase: string,
+  horaInicioTurno: string,
+  minutosViaje: number,
+): number {
+  return minutosDelDia(horaInicioTurno) - minutosDelDia(horaFinClase) - minutosViaje
+}
+
+/** «Martes 22» para la cabecera del día elegido en el calendario. */
+export function formatearDiaYNumero(fechaISO: string): string {
+  return `${capitalizar(DIAS[diaDeLaSemana(fechaISO)])} ${Number(fechaISO.slice(-2))}`
+}
+
+/** «miércoles» o «sábado 16 de enero» para el título «Así queda tu …». */
+export function nombreDiaDeTurno(turno: Turno): string {
+  if (turno.tipo === 'SEMANAL') return DIAS[turno.dia]
+  const [, mes, dia] = turno.fecha.split('-').map(Number)
+  return `${DIAS[diaDeLaSemana(turno.fecha)]} ${dia} de ${MESES[mes - 1]}`
 }
 
 export function formatearKm(km: number): string {

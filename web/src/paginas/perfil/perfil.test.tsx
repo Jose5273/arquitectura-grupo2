@@ -9,8 +9,7 @@ import { guardarSesion } from '../../api/sesion'
 import { alternarGuardado, BotonGuardar } from '../../componentes/BotonGuardar'
 import { armarPerfilCompleto, borradorDesdePerfil } from '../../utilidades/perfil'
 import { VistaDeDetalle } from '../trabajos/DetalleDeTrabajo'
-import { VistaRapida } from '../trabajos/Inicio'
-import { TarjetaDeTrabajo } from '../trabajos/TarjetaDeTrabajo'
+import { VistaRapida } from '../trabajos/VistaRapida'
 import { FormularioDePerfil } from './FormularioDePerfil'
 import {
   cargarCantidadDeTrabajosTerminados,
@@ -245,7 +244,7 @@ test('las notas muestran promedio, arcos, reseñas y estado vacío', async () =>
   expect(sinNotas).toContain('Todavía no tienes notas visibles')
 })
 
-test('BotonGuardar usa aria-pressed y aparece en tarjeta, vista rápida y detalle', async () => {
+test('BotonGuardar usa aria-pressed y aparece en vista rápida y detalle', async () => {
   const sinGuardar = ver(<BotonGuardar ofertaId={2} guardada={false} />)
   expect(sinGuardar).toContain('aria-pressed="false"')
   expect(sinGuardar).toContain('Guardar')
@@ -257,7 +256,6 @@ test('BotonGuardar usa aria-pressed y aparece en tarjeta, vista rápida y detall
   const { elementos } = await pedir('get', '/recomendaciones')
   const una = elementos[0]
   for (const vista of [
-    ver(<TarjetaDeTrabajo recomendacion={una} kmDesdeUce={0.8} />),
     ver(<VistaRapida recomendacion={una} kmDesdeUce={0.8} alCerrar={() => {}} />),
     ver(<VistaDeDetalle recomendacion={una} kmDesdeUce={0.8} />),
   ]) {
@@ -278,8 +276,8 @@ test('la sección de guardados muestra las ofertas guardadas y su estado vacío'
     />,
   )
   expect(llena).toContain('Trabajos guardados')
-  expect(llena).toContain('aria-pressed="true"')
-  expect(llena).toContain('Guardado')
+  expect(llena).toContain('Soporte técnico en una librería')
+  expect(llena).toContain('/trabajo/1')
 
   const vacia = ver(
     <SeccionGuardados

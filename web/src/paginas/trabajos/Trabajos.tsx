@@ -1,60 +1,27 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { pedir } from '../../api/cliente'
 import { ErrorDeApi } from '../../api/errores'
 import type { components } from '../../api/tipos'
 import { Boton } from '../../componentes/Boton'
-import { Campo } from '../../componentes/Campo'
-import { Tarjeta } from '../../componentes/Tarjeta'
+import { quitarDeGuardados } from '../../utilidades/perfil'
 import { textoDeError } from '../../utilidades/formatos'
-import { Cargando, ErrorConReintentar, Vacio } from './estados'
-import { TarjetaDeTrabajo } from './TarjetaDeTrabajo'
+import { Cargando, ErrorConReintentar } from './estados'
+import { ListaDeTrabajos } from './ListaDeTrabajos'
+import { VistaRapida } from './VistaRapida'
 
 type Esquemas = components['schemas']
 type Pagina = Esquemas['PaginaDeRecomendaciones']
 type Catalogos = Esquemas['Catalogos']
 type Recomendacion = Esquemas['Recomendacion']
 
-/** La lista, tal cual llegó del servidor: sin reordenar ni recalcular nada. */
-export function ListaDeTrabajos({
-  pagina,
-  catalogos,
-  alVistaRapida,
-  alCambiarGuardado,
-}: {
-  pagina: Pagina
-  catalogos: Catalogos | null
-  alVistaRapida?: (recomendacion: Recomendacion) => void
-  alCambiarGuardado?: (ofertaId: number, guardada: boolean) => void
-}) {
-  if (pagina.elementos.length === 0) {
-    return (
-      <Tarjeta>
-        <Vacio>No hay trabajos con estos filtros. Prueba quitando alguno.</Vacio>
-      </Tarjeta>
-    )
-  }
-  const kmDe = (barrio: string) => catalogos?.barrios.find((uno) => uno.nombre === barrio)?.kmDesdeUce
-  return (
-    <div className="lista-trabajos">
-      {pagina.elementos.map((recomendacion) => (
-        <TarjetaDeTrabajo
-          key={recomendacion.oferta.id}
-          recomendacion={recomendacion}
-          kmDesdeUce={kmDe(recomendacion.oferta.barrio)}
-          alVistaRapida={alVistaRapida}
-          alCambiarGuardado={alCambiarGuardado}
-        />
-      ))}
-    </div>
-  )
-}
-
 export function Trabajos() {
   const [texto, setTexto] = useState('')
   const [textoBuscado, setTextoBuscado] = useState('')
   const [soloCaben, setSoloCaben] = useState(false)
   const [deMiCarrera, setDeMiCarrera] = useState(false)
+  const [soloGuardadas, setSoloGuardadas] = useState(false)
+  const [vistaRapida, setVistaRapida] = useState<Recomendacion | null>(null)
   const [pagina, setPagina] = useState(0)
   const [datos, setDatos] = useState<Pagina | null>(null)
   const [catalogos, setCatalogos] = useState<Catalogos | null>(null)
@@ -62,6 +29,7 @@ export function Trabajos() {
   const [error, setError] = useState<string | null>(null)
   const [perfilIncompleto, setPerfilIncompleto] = useState(false)
   const [reintentos, setReintentos] = useState(0)
+  const buscadorId = useId()
   // Cada búsqueda lleva su número: una respuesta vieja no pisa a una más nueva.
   const secuencia = useRef(0)
 
@@ -81,6 +49,7 @@ export function Trabajos() {
         ...(textoBuscado ? { texto: textoBuscado } : {}),
         soloCaben,
         deMiCarrera,
+        soloGuardadas,
         pagina,
       },
     })
@@ -95,7 +64,7 @@ export function Trabajos() {
       .finally(() => {
         if (mia === secuencia.current) setCargando(false)
       })
-  }, [textoBuscado, soloCaben, deMiCarrera, pagina, reintentos])
+  }, [textoBuscado, soloCaben, deMiCarrera, soloGuardadas, pagina, reintentos])
 
   useEffect(() => {
     // Los km y los nombres salen del catálogo; si no llega, la lista igual se muestra.
@@ -105,58 +74,107 @@ export function Trabajos() {
   }, [])
 
   const totalPaginas = datos ? Math.max(1, Math.ceil(datos.total / datos.tamano)) : 1
-  const actualizarGuardado = (ofertaId: number, guardada: boolean) =>
+  const kmDe = (barrio: string) => catalogos?.barrios.find((uno) => uno.nombre === barrio)?.kmDesdeUce
+  const sinOtrosFiltros = soloGuardadas && !soloCaben && !deMiCarrera && !textoBuscado
+
+  const actualizarGuardado = (ofertaId: number, guardada: boolean) => {
+    if (!datos) return
     setDatos((actual) =>
       actual
-        ? {
-            ...actual,
-            elementos: actual.elementos.map((una) =>
-              una.oferta.id === ofertaId ? { ...una, guardada } : una,
-            ),
-          }
+        ? guardada || !soloGuardadas
+          ? {
+              ...actual,
+              elementos: actual.elementos.map((una) =>
+                una.oferta.id === ofertaId ? { ...una, guardada } : una,
+              ),
+            }
+          : quitarDeGuardados(actual, ofertaId)
         : actual,
     )
+    setVistaRapida((actual) =>
+      actual && actual.oferta.id === ofertaId ? { ...actual, guardada } : actual,
+    )
+    if (!guardada && soloGuardadas) {
+      setVistaRapida(null)
+      // Se vuelve a pedir la página: al quitar uno, el servidor corre los de la siguiente.
+      if (quitarDeGuardados(datos, ofertaId).elementos.length === 0 && pagina > 0) setPagina(pagina - 1)
+      else setReintentos((n) => n + 1)
+    }
+  }
+
+  const todos = !soloCaben && !deMiCarrera && !soloGuardadas
 
   return (
-    <>
-      <h1>Trabajo</h1>
+    <div className="pagina-trabajo">
+      <h1 className="sr-only">Trabajo</h1>
       <form
         className="filtros"
         onSubmit={(evento) => evento.preventDefault()}
         aria-label="Buscar y filtrar trabajos"
       >
-        <Campo
-          etiqueta="Buscar por título, barrio o negocio"
-          type="search"
-          value={texto}
-          onChange={(evento) => {
-            setTexto(evento.target.value)
-            setPagina(0)
-          }}
-          placeholder="Ejemplo: librería"
-        />
-        <label className="casilla">
-          <input
-            type="checkbox"
-            checked={soloCaben}
-            onChange={(evento) => {
-              setSoloCaben(evento.target.checked)
+        <div role="group" aria-label="Filtros">
+          <Boton
+            variante="borde"
+            chico
+            aria-pressed={todos}
+            onClick={() => {
+              setSoloCaben(false)
+              setDeMiCarrera(false)
+              setSoloGuardadas(false)
               setPagina(0)
             }}
-          />
-          Solo los que caben en mi semana
-        </label>
-        <label className="casilla">
-          <input
-            type="checkbox"
-            checked={deMiCarrera}
-            onChange={(evento) => {
-              setDeMiCarrera(evento.target.checked)
+          >
+            Todos
+          </Boton>
+          <Boton
+            variante="borde"
+            chico
+            aria-pressed={soloCaben}
+            onClick={() => {
+              setSoloCaben((esta) => !esta)
               setPagina(0)
             }}
+          >
+            Cabe en mi semana
+          </Boton>
+          <Boton
+            variante="borde"
+            chico
+            aria-pressed={deMiCarrera}
+            onClick={() => {
+              setDeMiCarrera((esta) => !esta)
+              setPagina(0)
+            }}
+          >
+            De mi carrera
+          </Boton>
+          <Boton
+            variante="borde"
+            chico
+            aria-pressed={soloGuardadas}
+            onClick={() => {
+              setSoloGuardadas((esta) => !esta)
+              setPagina(0)
+            }}
+          >
+            Guardados
+          </Boton>
+        </div>
+        <div className="campo buscador-trabajos">
+          <label className="sr-only" htmlFor={buscadorId}>
+            Buscar trabajos
+          </label>
+          <input
+            id={buscadorId}
+            type="search"
+            value={texto}
+            onChange={(evento) => {
+              setTexto(evento.target.value)
+              setPagina(0)
+            }}
+            placeholder="Buscar trabajos"
           />
-          Solo los de mi carrera
-        </label>
+        </div>
       </form>
 
       {cargando && !datos && <Cargando texto="Cargando trabajos…" />}
@@ -167,7 +185,8 @@ export function Trabajos() {
         <ListaDeTrabajos
           pagina={datos}
           catalogos={catalogos}
-          alCambiarGuardado={actualizarGuardado}
+          textoVacio={sinOtrosFiltros ? 'Todavía no guardas trabajos.' : undefined}
+          alVistaRapida={setVistaRapida}
         />
       )}
 
@@ -195,6 +214,15 @@ export function Trabajos() {
           <Link to="/perfil">Completar mi perfil</Link>
         </p>
       )}
-    </>
+
+      {vistaRapida && (
+        <VistaRapida
+          recomendacion={vistaRapida}
+          kmDesdeUce={kmDe(vistaRapida.oferta.barrio)}
+          alCerrar={() => setVistaRapida(null)}
+          alCambiarGuardado={actualizarGuardado}
+        />
+      )}
+    </div>
   )
 }

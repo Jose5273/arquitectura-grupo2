@@ -3,11 +3,14 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, expect, test, vi } from 'vitest'
 import type { components } from '../../api/tipos'
 import { MapaDelBarrio, VistaDeDetalle } from './DetalleDeTrabajo'
+import { FichaDeNegocio } from './FichaDeNegocio'
+import { recomendacionesPrincipales, TareasActuales } from './Inicio'
+import { VistaRapida } from './VistaRapida'
 import { ErrorConReintentar } from './estados'
-import { TareasActuales, VistaRapida } from './Inicio'
 import { VistaDeNegocio } from './PerfilDeNegocio'
-import { TarjetaDeTrabajo } from './TarjetaDeTrabajo'
-import { ListaDeTrabajos } from './Trabajos'
+import { DibujoDeCategoria, TarjetaDeTrabajo } from './TarjetaDeTrabajo'
+import { ListaDeTrabajos } from './ListaDeTrabajos'
+import { Trabajos } from './Trabajos'
 
 type Esquemas = components['schemas']
 type Recomendacion = Esquemas['Recomendacion']
@@ -86,7 +89,8 @@ test('la tarjeta muestra afinidad, turno, pago y km, sin choque', () => {
   expect(html).toContain('Página web para una cafetería')
   expect(html).toContain('Miércoles, 14:00 a 17:00')
   expect(html).toContain('La Gasca, a 0,8 km')
-  expect(html).toContain('$72 al mes')
+  expect(html).toContain('$72')
+  expect(html).toContain('al mes')
   expect(html).toContain('Va contigo 81 de 100')
   expect(html).not.toContain('Choca con')
   // Sin foto usa el dibujo de la categoría.
@@ -115,6 +119,9 @@ test('la tarjeta y el negocio piden la foto subida a la API', () => {
 
 test('la lista vacía tiene su mensaje', () => {
   const html = ver(<ListaDeTrabajos pagina={pagina([])} catalogos={null} />)
+  expect(ver(<ListaDeTrabajos pagina={pagina([])} catalogos={null} textoVacio="Todavía no guardas trabajos." />)).toContain(
+    'Todavía no guardas trabajos.',
+  )
   expect(html).toContain('No hay trabajos con estos filtros')
 })
 
@@ -132,16 +139,34 @@ test('sin `alReintentar` (NO_EXISTE) no se ofrece reintentar', () => {
 })
 
 test('el detalle trae las cuatro partes de la afinidad, el pago y el mapa', () => {
-  const html = ver(<VistaDeDetalle recomendacion={conChoque} kmDesdeUce={0.8} />)
+  const html = ver(
+    <VistaDeDetalle
+      recomendacion={conChoque}
+      kmDesdeUce={0.8}
+      habilidadesEstudiante={['Páginas web']}
+    />,
+  )
   expect(html).toContain('Va contigo 81 de 100')
   for (const parte of ['Habilidades', 'Experiencia', 'Cercanía', 'Gustos']) expect(html).toContain(parte)
   expect(html).toContain('40')
-  expect(html).toContain('$72 al mes')
+  expect(html).toContain('$72')
+  expect(html).toContain('al mes, $25 cada miércoles')
+  expect(html).toContain('Páginas web, lo sabes')
   expect(html).toContain('Choca con Programación Web')
   expect(html).toContain('google.com/maps/dir/?api=1')
   expect(html).toContain('target="_blank"')
   expect(html).toContain('rel="noreferrer"')
   expect(html).toContain('Ver perfil')
+
+  const sinSaber = ver(
+    <VistaDeDetalle
+      recomendacion={conChoque}
+      kmDesdeUce={0.8}
+      habilidadesEstudiante={['Excel']}
+    />,
+  )
+  expect(sinSaber).toContain('Páginas web')
+  expect(sinSaber).not.toContain('Páginas web, lo sabes')
 })
 
 test('el detalle dice «Cerca de tu casa» solo cuando el servidor lo marca', () => {
@@ -185,10 +210,85 @@ test('el negocio sin notas dice «Sin notas todavía» y muestra seguridad sin d
   expect(html).toContain('Explica todo al inicio')
   expect(html).toContain('Paga el mismo día')
   expect(html).toContain('Correo')
-  expect(html).toContain('Confirmado')
-  expect(html).toContain('Identidad')
-  expect(html).toContain('Revisada')
+  expect(html).toContain('Correo confirmado')
+  expect(html).toContain('El equipo de Camello comprobó quién es')
+  expect(html).toContain('RUC o cédula revisados')
   expect(html).toContain('Dirección')
   expect(html).toContain('En revisión')
   expect(html).not.toContain('Calle de ejemplo')
+})
+
+const CATEGORIAS_Y_DIBUJOS: [Esquemas['Categoria'], string][] = [
+  ['SOPORTE_TECNICO', 'computadora'],
+  ['PAGINAS_WEB', 'pagina-web'],
+  ['ENSENANZA', 'clase'],
+  ['DATOS', 'cuentas'],
+  ['FOTO_Y_REDES', 'fotos'],
+  ['BIBLIOTECA', 'libros'],
+  ['INVENTARIO', 'farmacia'],
+  ['AUDIO', 'audio'],
+  ['ATENCION_AL_PUBLICO', 'atencion'],
+]
+
+test('cada categoría tiene su dibujo y el SVG existe en public/dibujos', async () => {
+  const dibujos = import.meta.glob('/public/dibujos/*.svg')
+  for (const [categoria, nombre] of CATEGORIAS_Y_DIBUJOS) {
+    const html = ver(<DibujoDeCategoria categoria={categoria} />)
+    expect(html).toContain(`src="/dibujos/${nombre}.svg"`)
+    expect(`/public/dibujos/${nombre}.svg` in dibujos).toBe(true)
+  }
+})
+
+test('los filtros de Trabajo son botones con aria-pressed', () => {
+  const html = ver(<Trabajos />)
+  expect(html).toContain('Todos')
+  expect(html).toContain('Cabe en mi semana')
+  expect(html).toContain('De mi carrera')
+  expect(html).toContain('Guardados')
+  expect(html).toContain('Buscar trabajos')
+  expect(html).toContain('aria-pressed="true"')
+  expect(html).toContain('aria-pressed="false"')
+})
+
+test('el inicio muestra como máximo 3 recomendadas, en el orden de la API', () => {
+  const rec: Esquemas['PaginaDeRecomendaciones'] = {
+    pagina: 0,
+    tamano: 20,
+    total: 6,
+    elementos: [sinChoque, conChoque, sinChoque, conChoque, sinChoque, conChoque],
+  }
+  const principales = recomendacionesPrincipales(rec)
+  expect(principales).toHaveLength(3)
+  expect(principales).toEqual(rec.elementos.slice(0, 3))
+})
+
+test('el mapa muestra el barrio de la oferta, tiempo a pie y margen desde clase previa', () => {
+  const html = ver(
+    <MapaDelBarrio
+      barrio="La Peña"
+      kmDesdeUce={0.8}
+      clasePrevia={{ materia: 'Minería de Datos', hasta: '13:00' }}
+      desdeTurno="14:00"
+    />,
+  )
+  expect(html).toContain('La Peña')
+  expect(html).not.toContain('Santa Clara')
+  expect(html).toContain('10')
+  expect(html).toContain('minutos aprox. desde la U')
+  expect(html).toContain('Sales de Minería de Datos a las 13:00. Llegas con 50 minutos de sobra.')
+})
+
+test('la ficha del negocio muestra responsable, nombre y nota, o respaldo sin datos', () => {
+  const conDatos = ver(
+    <FichaDeNegocio negocioId={2} nombreNegocio="Cafetería La Gasca" negocio={negocio} />,
+  )
+  expect(conDatos).toContain('Lucía, Cafetería La Gasca')
+  expect(conDatos).toContain('Sin notas todavía')
+  expect(conDatos).toContain('href="/negocios/2"')
+
+  const sinDatos = ver(
+    <FichaDeNegocio negocioId={2} nombreNegocio="Cafetería La Gasca" negocio={null} />,
+  )
+  expect(sinDatos).toContain('Cafetería La Gasca')
+  expect(sinDatos).toContain('Ver perfil')
 })

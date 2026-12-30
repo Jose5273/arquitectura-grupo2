@@ -104,10 +104,12 @@ const negocio = (
   ...datos,
 })
 
+// El id del negocio es el de la cuenta que lo administra, igual que en el backend.
+// Raúl es la cuenta 2 y su negocio también es 2; los demás negocios usan ids libres.
 export const negocios = [
-  negocio({ id: 1, nombreNegocio: 'Librería El Portal', tipo: 'Librería', barrio: 'La Floresta', responsable: 'Raúl' }),
-  negocio({ id: 2, nombreNegocio: 'Cafetería La Gasca', tipo: 'Cafetería', barrio: 'La Gasca', responsable: 'Lucía' }),
-  negocio({ id: 3, nombreNegocio: 'Minimarket Miraflores', tipo: 'Minimarket', barrio: 'Miraflores', responsable: 'Marta' }),
+  negocio({ id: 2, nombreNegocio: 'Librería El Portal', tipo: 'Librería', barrio: 'La Floresta', responsable: 'Raúl' }),
+  negocio({ id: 3, nombreNegocio: 'Cafetería La Gasca', tipo: 'Cafetería', barrio: 'La Gasca', responsable: 'Lucía' }),
+  negocio({ id: 4, nombreNegocio: 'Minimarket Miraflores', tipo: 'Minimarket', barrio: 'Miraflores', responsable: 'Marta' }),
 ]
 
 export const empleador: Esquemas['MiNegocio'] = {
