@@ -147,13 +147,32 @@
   line-height: 1.15;
 }
 
-.afinidad-linea {
+.pago-monto {
+  color: var(--terracota-honda);
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.pago-unidad {
+  color: var(--tinta);
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+
+.pago-destacado-grande .pago-monto {
+  color: var(--terracota);
+  font-size: 3.25rem;
+}
+
+.afinidad-linea,
+.choque {
+  margin: 0;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 
 .choque {
   color: var(--terracota-honda);
-  font-weight: 700;
 }
 
 .paginacion {
@@ -175,113 +194,7 @@
   margin: 0;
 }
 
-.arcos {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(min-content, 5rem));
-  justify-content: start;
-  gap: 0.75rem;
-  align-items: end;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.arco {
-  display: grid;
-  justify-items: center;
-  gap: 0.25rem;
-  text-align: center;
-}
-
-.arco-marco {
-  display: flex;
-  align-items: flex-end;
-  width: 100%;
-  height: 5rem;
-  overflow: hidden;
-  background: var(--blanco);
-  border-radius: 10rem 10rem 0.5rem 0.5rem;
-}
-
-.arco-relleno {
-  width: 100%;
-  background: var(--menta);
-  border-radius: 10rem 10rem 0 0;
-}
-
-.arco-numero {
-  font-weight: 800;
-}
-
-.arco-nombre {
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-
-@media (max-width: 480px) {
-  .arcos {
-    gap: 0.5rem;
-  }
-
-  .arco-nombre {
-    font-size: 0.75rem;
-  }
-}
-
-.mapa-bloque {
-  display: grid;
-  gap: 0.75rem;
-  max-width: 36rem;
-}
-
-.mapa-enlace {
-  display: block;
-  border-radius: var(--arco);
-}
-
-.mapa-dibujo {
-  display: block;
-  width: 100%;
-  height: auto;
-  border: 2px solid var(--linea);
-  border-radius: var(--arco);
-}
-
-.modos-mapa {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.detalle-seccion {
-  display: grid;
-  gap: 0.75rem;
-  margin-top: 1.5rem;
-}
-
-.detalle-seccion h2 {
-  margin: 0;
-}
-
-.detalle-seccion p,
-.detalle-seccion ul {
-  margin: 0;
-}
-
-.lista-etiquetas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.dato-seguridad {
-  display: grid;
-  gap: 0.5rem;
-}
-
+/* Los usa Mi negocio, del empleador. */
 .seguridad-fila {
   display: flex;
   align-items: center;

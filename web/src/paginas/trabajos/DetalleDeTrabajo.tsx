@@ -3,13 +3,11 @@ import { Link, useParams } from 'react-router'
 import { pedir } from '../../api/cliente'
 import { ErrorDeApi } from '../../api/errores'
 import type { components } from '../../api/tipos'
-import { Boton } from '../../componentes/Boton'
 import { BotonGuardar } from '../../componentes/BotonGuardar'
 import { Etiqueta } from '../../componentes/Etiqueta'
 import { Tarjeta } from '../../componentes/Tarjeta'
 import { BotonPostular } from '../postulaciones/BotonPostular'
 import {
-  enlaceAMaps,
   formatearDinero,
   formatearLugar,
   formatearPago,
@@ -19,7 +17,10 @@ import {
   textoDeError,
 } from '../../utilidades/formatos'
 import { Cargando, ErrorConReintentar } from './estados'
+import { MapaDelBarrio } from './MapaDelBarrio'
 import { CercaDeTuCasa, FotoOImagen } from './TarjetaDeTrabajo'
+
+export { MapaDelBarrio }
 
 type Esquemas = components['schemas']
 type Recomendacion = Esquemas['Recomendacion']
@@ -56,68 +57,6 @@ export function ArcosDeAfinidad({ afinidad }: { afinidad: Recomendacion['afinida
         })}
       </ul>
     </>
-  )
-}
-
-type Modo = 'walking' | 'bicycling' | 'transit'
-const MODOS: { modo: Modo; nombre: string }[] = [
-  { modo: 'walking', nombre: 'A pie' },
-  { modo: 'bicycling', nombre: 'Bici' },
-  { modo: 'transit', nombre: 'Bus' },
-]
-
-/** Mapa ilustrado propio: el dibujo lleva el barrio; el enlace lleva la dirección exacta si existe. */
-export function MapaDelBarrio({ barrio, destino }: { barrio: string; destino?: string }) {
-  const [modo, setModo] = useState<Modo>('walking')
-  const enlace = destino ?? barrio
-  return (
-    <div className="mapa-bloque">
-      <a
-        className="mapa-enlace"
-        href={enlaceAMaps(enlace, modo)}
-        target="_blank"
-        rel="noreferrer"
-        aria-label={`Abrir en Google Maps la ruta hasta ${enlace}`}
-      >
-        <svg className="mapa-dibujo" viewBox="0 0 320 170" aria-hidden="true">
-          <rect width="320" height="170" fill="#f8f7f3" />
-          {Array.from({ length: 7 }, (_, i) => (
-            <rect key={`v${i}`} x={18 + i * 46} y="0" width="10" height="170" fill="#e6e3d8" />
-          ))}
-          {Array.from({ length: 4 }, (_, i) => (
-            <rect key={`h${i}`} x="0" y={20 + i * 46} width="320" height="10" fill="#e6e3d8" />
-          ))}
-          <path d="M70 132 L118 104 L150 88" fill="none" stroke="#b34e2a" strokeWidth="4" strokeDasharray="8 6" />
-          <circle cx="150" cy="84" r="16" fill="#dc6d43" />
-          <text x="150" y="66" textAnchor="middle" fontSize="13" fontWeight="700" fill="#2e3a50">
-            {barrio}
-          </text>
-          <circle cx="70" cy="132" r="9" fill="#2e3a50" />
-          <text x="70" y="152" textAnchor="middle" fontSize="12" fontWeight="700" fill="#2e3a50">
-            UCE
-          </text>
-        </svg>
-      </a>
-      <div className="modos-mapa" role="group" aria-label="Cómo llegar">
-        {MODOS.map(({ modo: valor, nombre }) => (
-          <Boton
-            key={valor}
-            variante={modo === valor ? 'primario' : 'borde'}
-            chico
-            aria-pressed={modo === valor}
-            onClick={() => setModo(valor)}
-          >
-            {nombre}
-          </Boton>
-        ))}
-      </div>
-      {!destino && <p>La dirección exacta aparece cuando te aceptan.</p>}
-      <p>
-        <a href={enlaceAMaps(enlace, modo)} target="_blank" rel="noreferrer">
-          Abrir en Google Maps
-        </a>
-      </p>
-    </div>
   )
 }
 
