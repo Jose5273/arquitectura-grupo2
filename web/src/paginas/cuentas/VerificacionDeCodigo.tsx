@@ -8,10 +8,11 @@ import { validarCodigo } from '../../validadores/cuenta'
 
 interface Props {
   correo: string
+  origen: 'registro' | 'ingreso'
   alVolver: () => void
 }
 
-export function VerificacionDeCodigo({ correo, alVolver }: Props) {
+export function VerificacionDeCodigo({ correo, origen, alVolver }: Props) {
   const [codigo, setCodigo] = useState('')
   const [errorCodigo, setErrorCodigo] = useState('')
   const [errorGeneral, setErrorGeneral] = useState('')
@@ -67,7 +68,11 @@ export function VerificacionDeCodigo({ correo, alVolver }: Props) {
     try {
       await pedir('post', '/codigos', { cuerpo: { correo } })
       setCodigo('')
-      setAvisoReenvio('Enviamos un código nuevo a tu correo.')
+      setAvisoReenvio(
+        origen === 'registro'
+          ? 'Enviamos un código nuevo a tu correo.'
+          : 'Si existe una cuenta con ese correo, enviamos un código nuevo.',
+      )
     } catch (causa) {
       setErrorGeneral(
         causa instanceof ErrorDeApi ? causa.message : 'No pudimos enviar otro código.',
@@ -83,7 +88,15 @@ export function VerificacionDeCodigo({ correo, alVolver }: Props) {
         Verifica tu correo
       </h1>
       <p className="ayuda cuenta-subtitulo">
-        Enviamos un código a <strong>{correo}</strong>
+        {origen === 'registro' ? (
+          <>
+            Enviamos un código a <strong>{correo}</strong>
+          </>
+        ) : (
+          <>
+            Si existe una cuenta con <strong>{correo}</strong>, enviamos un código de 4 números.
+          </>
+        )}
       </p>
 
       <form className="formulario-cuenta" onSubmit={entrar} noValidate>
