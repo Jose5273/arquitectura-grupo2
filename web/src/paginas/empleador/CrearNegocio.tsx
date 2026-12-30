@@ -327,12 +327,10 @@ export function CrearNegocio({
   const ContenedorPrincipal = modoEdicion ? 'div' : 'main'
 
   return (
-    <div className="pagina-perfil">
+    <div className={modoEdicion ? 'pagina-perfil' : 'pagina-perfil emp-perfil-verde'}>
       <header className="avance-perfil">
         <div className="avance-marca">
-          <span className="emp-marca-enlace" aria-hidden="true">
-            m
-          </span>
+          <img className="emp-marca-logo" src="/logo.png" alt="" aria-hidden="true" />
           camello
         </div>
         <div className="avance-derecha">

@@ -3,8 +3,9 @@
 .empleador-pagina {
   display: grid;
   gap: 1.5rem;
-  max-width: 60rem;
-  margin: 0 auto;
+  width: 100%;
+  max-width: none;
+  margin: 0;
 }
 
 .empleador-encabezado {
@@ -918,4 +919,46 @@
 
 .emp-tipos-grid .campo-error {
   grid-column: 1 / -1;
+}
+/* Ajustes revisión PR #34 (CAM-37): logo, fondo verde 11-15 y separación de arcos */
+.emp-perfil-verde {
+  background: var(--menta-suave);
+  min-height: 100vh;
+}
+
+.emp-marca-logo {
+  display: block;
+  height: 1.75rem;
+  width: auto;
+  object-fit: contain;
+}
+
+.arcos-emp {
+  grid-template-columns: repeat(4, minmax(max-content, 1fr));
+  gap: 0.75rem;
+}
+
+.arco-emp-nombre {
+  text-align: center;
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .arcos-emp {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.375rem;
+  }
+
+  .arco-emp-nombre {
+    font-size: 0.625rem;
+    white-space: normal;
+  }
+}
+.emp-perfil-verde .perfil-contenido {
+  background: transparent;
+}
+
+.plantilla main:has(.empleador-pagina) {
+  width: 100%;
+  max-width: none;
 }
