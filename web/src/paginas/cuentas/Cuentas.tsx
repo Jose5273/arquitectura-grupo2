@@ -1,8 +1,6 @@
 import { useState } from 'react'
 import { arquitecturaActual } from '../../api/arquitecturas'
 import type { components } from '../../api/tipos'
-import { Boton } from '../../componentes/Boton'
-import { Tarjeta } from '../../componentes/Tarjeta'
 import { Ingreso } from './Ingreso'
 import { Registro } from './Registro'
 import { VerificacionDeCodigo } from './VerificacionDeCodigo'
@@ -11,56 +9,90 @@ type Rol = components['schemas']['Rol']
 
 type Pantalla =
   | { vista: 'inicio' }
-  | { vista: 'ingresar'; correo?: string }
+  | { vista: 'ingresar'; rol: Rol; correo?: string }
   | { vista: 'registrar'; rol: Rol }
-  | { vista: 'codigo'; correo: string; origen: 'registro' | 'ingreso' }
+  | { vista: 'codigo'; rol: Rol; correo: string; origen: 'registro' | 'ingreso' }
 
 export function Cuentas() {
   const [pantalla, setPantalla] = useState<Pantalla>({ vista: 'inicio' })
   const conEjemplos = arquitecturaActual().url === null
 
   return (
-    <main className="entrada">
-      <div className="entrada-marca">
-        <img src="/logo.png" alt="" width="96" height="96" />
-        <h1>Camello</h1>
-        <p className="ayuda">Trabajo estudiantil en Quito</p>
-      </div>
-
+    <main
+      className={
+        pantalla.vista === 'registrar' ? 'entrada entrada-registro' : 'entrada entrada-menta'
+      }
+    >
       {pantalla.vista === 'inicio' && (
-        <Tarjeta>
-          <p className="entrada-pregunta">¿Cómo quieres usar Camello?</p>
-          <Boton onClick={() => setPantalla({ vista: 'registrar', rol: 'ESTUDIANTE' })}>
-            Busco camello
-          </Boton>
-          <Boton
-            variante="borde"
-            onClick={() => setPantalla({ vista: 'registrar', rol: 'EMPLEADOR' })}
-          >
-            Ofrezco camello
-          </Boton>
-          <div className="entrada-separador">
+        <section className="entrada-inicio" aria-labelledby="entrada-titulo">
+          <div className="entrada-cabecera">
+            <div className="camello-marca camello-marca-centro">
+              <img src="/logo.png" alt="" width="50" height="50" />
+              <span>camello</span>
+            </div>
+            <h1 id="entrada-titulo">¿Quién eres hoy?</h1>
+            <p className="entrada-primera-vez">
+              ¿Es tu primera vez?{' '}
+              <button
+                type="button"
+                className="enlace-texto"
+                onClick={() => setPantalla({ vista: 'registrar', rol: 'ESTUDIANTE' })}
+              >
+                Crear cuenta
+              </button>
+            </p>
+            {conEjemplos && (
+              <p className="ayuda entrada-ejemplo">
+                Modo de ejemplo: puedes entrar con dani@uce.edu.ec o crear una cuenta (cualquier
+                código menos 0000).
+              </p>
+            )}
+          </div>
+
+          <div className="entrada-arcos">
             <button
               type="button"
-              className="enlace-texto"
-              onClick={() => setPantalla({ vista: 'ingresar' })}
+              className="arco-eleccion arco-estudiante"
+              onClick={() => setPantalla({ vista: 'ingresar', rol: 'ESTUDIANTE' })}
             >
-              Ya tengo cuenta, quiero ingresar
+              <span className="arco-eleccion-texto">
+                <strong>Estudiante</strong>
+                <span>Quiero un camello</span>
+              </span>
+              <img
+                src="/dibujos/persona-estudiante.svg"
+                alt=""
+                className="arco-eleccion-dibujo"
+              />
+            </button>
+
+            <button
+              type="button"
+              className="arco-eleccion arco-empleador"
+              onClick={() => setPantalla({ vista: 'ingresar', rol: 'EMPLEADOR' })}
+            >
+              <span className="arco-eleccion-texto">
+                <strong>Empleador</strong>
+                <span>Necesito a alguien</span>
+              </span>
+              <img
+                src="/dibujos/persona-empleador.svg"
+                alt=""
+                className="arco-eleccion-dibujo"
+              />
             </button>
           </div>
-          {conEjemplos && (
-            <p className="ayuda">
-              Modo de ejemplo: puedes ingresar con dani@uce.edu.ec o crear una cuenta nueva. Cualquier
-              código sirve, menos 0000.
-            </p>
-          )}
-        </Tarjeta>
+        </section>
       )}
 
       {pantalla.vista === 'ingresar' && (
         <Ingreso
+          rol={pantalla.rol}
           correoInicial={pantalla.correo}
-          alEnviarCodigo={(correo) => setPantalla({ vista: 'codigo', correo, origen: 'ingreso' })}
+          alEnviarCodigo={(correo) =>
+            setPantalla({ vista: 'codigo', rol: pantalla.rol, correo, origen: 'ingreso' })
+          }
+          alIrARegistro={() => setPantalla({ vista: 'registrar', rol: pantalla.rol })}
           alVolver={() => setPantalla({ vista: 'inicio' })}
         />
       )}
@@ -69,8 +101,12 @@ export function Cuentas() {
         <Registro
           rol={pantalla.rol}
           alCambiarRol={(rol) => setPantalla({ vista: 'registrar', rol })}
-          alRegistrar={(correo) => setPantalla({ vista: 'codigo', correo, origen: 'registro' })}
-          alIrAIngreso={(correo) => setPantalla({ vista: 'ingresar', correo })}
+          alRegistrar={(correo) =>
+            setPantalla({ vista: 'codigo', rol: pantalla.rol, correo, origen: 'registro' })
+          }
+          alIrAIngreso={(correo) =>
+            setPantalla({ vista: 'ingresar', rol: pantalla.rol, correo })
+          }
           alVolver={() => setPantalla({ vista: 'inicio' })}
         />
       )}
@@ -78,12 +114,11 @@ export function Cuentas() {
       {pantalla.vista === 'codigo' && (
         <VerificacionDeCodigo
           correo={pantalla.correo}
-          origen={pantalla.origen}
           alVolver={() =>
             setPantalla(
               pantalla.origen === 'registro'
-                ? { vista: 'inicio' }
-                : { vista: 'ingresar', correo: pantalla.correo },
+                ? { vista: 'registrar', rol: pantalla.rol }
+                : { vista: 'ingresar', rol: pantalla.rol, correo: pantalla.correo },
             )
           }
         />

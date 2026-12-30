@@ -9,9 +9,11 @@ import { CamposDeHorario } from '../../componentes/CamposDeHorario'
 import { RONDAS } from '../../utilidades/juego'
 import { pasoDeError } from './CrearPerfil'
 import { Cuentas } from './Cuentas'
+import { Ingreso } from './Ingreso'
 import { JuegoDeGustos } from './JuegoDeGustos'
 import { armarFormularioDeRegistro, Registro } from './Registro'
 import { VentanaDeTerminos } from './VentanaDeTerminos'
+import { VerificacionDeCodigo } from './VerificacionDeCodigo'
 
 const estudianteInicial = structuredClone(estado.estudiante)
 const empleadorInicial = structuredClone(estado.empleador)
@@ -118,9 +120,43 @@ test('pasoDeError ubica el primer paso que debe corregirse', () => {
 
 test('las pantallas de cuentas y campos reutilizables se muestran con sus textos clave', () => {
   const inicio = renderToStaticMarkup(<Cuentas />)
-  expect(inicio).toContain('Busco camello')
-  expect(inicio).toContain('Ofrezco camello')
-  expect(inicio).toContain('Ya tengo cuenta, quiero ingresar')
+  expect(inicio).toContain('¿Quién eres hoy?')
+  expect(inicio).toContain('Estudiante')
+  expect(inicio).toContain('Quiero un camello')
+  expect(inicio).toContain('Empleador')
+  expect(inicio).toContain('Necesito a alguien')
+  expect(inicio).toContain('Crear cuenta')
+
+  const ingresoEstudiante = renderToStaticMarkup(
+    <Ingreso
+      rol="ESTUDIANTE"
+      alEnviarCodigo={() => {}}
+      alIrARegistro={() => {}}
+      alVolver={() => {}}
+    />,
+  )
+  expect(ingresoEstudiante).toContain('Iniciar sesión')
+  expect(ingresoEstudiante).toContain('Como estudiante de la Central')
+  expect(ingresoEstudiante).toContain('Enviarme un código')
+  expect(ingresoEstudiante).not.toContain('cuenta de ejemplo')
+
+  const ingresoEmpleador = renderToStaticMarkup(
+    <Ingreso
+      rol="EMPLEADOR"
+      alEnviarCodigo={() => {}}
+      alIrARegistro={() => {}}
+      alVolver={() => {}}
+    />,
+  )
+  expect(ingresoEmpleador).toContain('Como empleador')
+
+  const verificar = renderToStaticMarkup(
+    <VerificacionDeCodigo correo="dani@uce.edu.ec" alVolver={() => {}} />,
+  )
+  expect(verificar).toContain('Verifica tu correo')
+  expect(verificar).toContain('dani@uce.edu.ec')
+  expect(verificar).toContain('Verificar')
+  expect(verificar).not.toContain('prototipo sirve cualquier')
 
   const registro = renderToStaticMarkup(
     <Registro

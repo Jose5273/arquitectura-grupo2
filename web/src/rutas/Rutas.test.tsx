@@ -31,7 +31,7 @@ test('las rutas de CAM-25 abren sus páginas', async () => {
 })
 
 test('sin sesión se ve la entrada en cualquier dirección', () => {
-  expect(abrir('/trabajo')).toContain('Busco camello')
+  expect(abrir('/trabajo')).toContain('¿Quién eres hoy?')
 })
 
 test.each([

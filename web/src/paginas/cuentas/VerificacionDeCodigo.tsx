@@ -1,20 +1,17 @@
-import { useState, type FormEvent } from 'react'
+import { useId, useState, type FormEvent } from 'react'
 import { pedir } from '../../api/cliente'
 import { ErrorDeApi } from '../../api/errores'
 import { guardarSesion } from '../../api/sesion'
 import { Boton } from '../../componentes/Boton'
-import { Campo } from '../../componentes/Campo'
-import { Tarjeta } from '../../componentes/Tarjeta'
 import { erroresPorCampo } from '../../utilidades/campos'
 import { validarCodigo } from '../../validadores/cuenta'
 
 interface Props {
   correo: string
-  origen: 'registro' | 'ingreso'
   alVolver: () => void
 }
 
-export function VerificacionDeCodigo({ correo, origen, alVolver }: Props) {
+export function VerificacionDeCodigo({ correo, alVolver }: Props) {
   const [codigo, setCodigo] = useState('')
   const [errorCodigo, setErrorCodigo] = useState('')
   const [errorGeneral, setErrorGeneral] = useState('')
@@ -22,6 +19,7 @@ export function VerificacionDeCodigo({ correo, origen, alVolver }: Props) {
   const [avisoReenvio, setAvisoReenvio] = useState('')
   const [enviando, setEnviando] = useState(false)
   const [reenviando, setReenviando] = useState(false)
+  const codigoId = useId()
 
   async function entrar(evento: FormEvent) {
     evento.preventDefault()
@@ -80,30 +78,39 @@ export function VerificacionDeCodigo({ correo, origen, alVolver }: Props) {
   }
 
   return (
-    <Tarjeta>
-      <h2 className="cuenta-titulo">
-        {origen === 'registro' ? 'Verifica tu correo' : 'Escribe tu código'}
-      </h2>
-      <p className="ayuda">
-        {origen === 'registro'
-          ? `Enviamos un código de 4 números a ${correo} para confirmar tu cuenta.`
-          : `Si existe una cuenta con ${correo}, enviamos un código de 4 números.`}
+    <section className="cuenta-arco cuenta-arco-codigo" aria-labelledby="verificar-titulo">
+      <h1 id="verificar-titulo" className="cuenta-titulo">
+        Verifica tu correo
+      </h1>
+      <p className="ayuda cuenta-subtitulo">
+        Enviamos un código a <strong>{correo}</strong>
       </p>
 
       <form className="formulario-cuenta" onSubmit={entrar} noValidate>
-        <Campo
-          etiqueta="Código de 4 números"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          maxLength={4}
-          placeholder="0000"
-          value={codigo}
-          onChange={(evento) => {
-            setCodigo(evento.target.value.replace(/\D/g, '').slice(0, 4))
-            if (errorCodigo) setErrorCodigo('')
-          }}
-          error={errorCodigo || undefined}
-        />
+        <div className="campo campo-codigo">
+          <label className="solo-lector" htmlFor={codigoId}>
+            Código de 4 números
+          </label>
+          <input
+            id={codigoId}
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={4}
+            placeholder="0000"
+            value={codigo}
+            aria-invalid={errorCodigo ? true : undefined}
+            aria-describedby={errorCodigo ? `${codigoId}-error` : undefined}
+            onChange={(evento) => {
+              setCodigo(evento.target.value.replace(/\D/g, '').slice(0, 4))
+              if (errorCodigo) setErrorCodigo('')
+            }}
+          />
+          {errorCodigo && (
+            <p id={`${codigoId}-error`} className="campo-error" role="alert">
+              {errorCodigo}
+            </p>
+          )}
+        </div>
 
         {avisoReenvio && (
           <p className="aviso-info" role="status">
@@ -122,24 +129,26 @@ export function VerificacionDeCodigo({ correo, origen, alVolver }: Props) {
           </div>
         )}
 
-        <div className="acciones-cuenta">
-          <Boton type="submit" disabled={enviando}>
-            {enviando
-              ? 'Verificando…'
-              : origen === 'registro'
-                ? 'Verificar y entrar'
-                : 'Entrar'}
-          </Boton>
-          {!codigoInvalido && (
-            <Boton variante="borde" onClick={pedirOtroCodigo} disabled={reenviando || enviando}>
-              {reenviando ? 'Enviando…' : 'Pedir otro código'}
-            </Boton>
-          )}
-          <Boton variante="claro" chico onClick={alVolver} disabled={enviando}>
-            Usar otro correo
-          </Boton>
-        </div>
+        <Boton type="submit" disabled={enviando}>
+          {enviando ? 'Verificando…' : 'Verificar'}
+        </Boton>
       </form>
-    </Tarjeta>
+
+      <div className="cuenta-enlaces">
+        {!codigoInvalido && (
+          <button
+            type="button"
+            className="enlace-texto"
+            onClick={pedirOtroCodigo}
+            disabled={reenviando || enviando}
+          >
+            {reenviando ? 'Enviando…' : 'Pedir otro código'}
+          </button>
+        )}
+        <button type="button" className="enlace-texto" onClick={alVolver} disabled={enviando}>
+          Usar otro correo
+        </button>
+      </div>
+    </section>
   )
 }
