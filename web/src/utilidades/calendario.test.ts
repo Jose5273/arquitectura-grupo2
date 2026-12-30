@@ -1,6 +1,13 @@
 import type { components } from '../api/tipos'
 import { expect, test } from 'vitest'
-import { clasesDeUnDia, diaDeLaSemana, diasDelMes, trabajosDeUnDia } from './calendario'
+import {
+  bloquesDelDiaParaOferta,
+  claseAntesDelTurno,
+  clasesDeUnDia,
+  diaDeLaSemana,
+  diasDelMes,
+  trabajosDeUnDia,
+} from './calendario'
 
 type Trabajo = components['schemas']['Trabajo']
 
@@ -57,4 +64,45 @@ test('un trabajo de un solo día ocurre solo en su fecha', () => {
   expect(trabajosDeUnDia('2027-01-16', [unico])).toHaveLength(1)
   expect(trabajosDeUnDia('2027-01-23', [unico])).toHaveLength(0)
   expect(trabajosDeUnDia('2027-01-09', [unico])).toHaveLength(0)
+})
+
+test('ordena clases, trabajos activos y la oferta en un turno semanal y uno de un día', () => {
+  const clases = [
+    { dia: 'MIERCOLES' as const, desde: '11:00', hasta: '13:00', materia: 'Minería de Datos' },
+    { dia: 'MIERCOLES' as const, desde: '08:00', hasta: '10:00', materia: 'Arquitectura' },
+    { dia: 'SABADO' as const, desde: '07:00', hasta: '08:30', materia: 'Taller' },
+  ]
+  const trabajos = [
+    trabajo({ tipo: 'SEMANAL', dia: 'MIERCOLES', desde: '17:00', hasta: '19:00' }),
+    trabajo({ tipo: 'SEMANAL', dia: 'MIERCOLES', desde: '10:00', hasta: '11:00' }, 'TERMINADO'),
+    trabajo({ tipo: 'UNICO', fecha: '2027-01-16', desde: '14:00', hasta: '16:00' }),
+  ]
+
+  const semanal = bloquesDelDiaParaOferta(
+    { titulo: 'Papelería', turno: { tipo: 'SEMANAL', dia: 'MIERCOLES', desde: '14:00', hasta: '17:00' } },
+    clases,
+    trabajos,
+  )
+  expect(semanal.map((b) => [b.tipo, b.desde])).toEqual([
+    ['CLASE', '08:00'],
+    ['CLASE', '11:00'],
+    ['OFERTA', '14:00'],
+    ['TRABAJO', '17:00'],
+  ])
+
+  const unico = bloquesDelDiaParaOferta(
+    { titulo: 'Cafetería', turno: { tipo: 'UNICO', fecha: '2027-01-16', desde: '09:00', hasta: '13:00' } },
+    clases,
+    trabajos,
+  )
+  expect(unico.map((b) => [b.tipo, b.desde])).toEqual([
+    ['CLASE', '07:00'],
+    ['OFERTA', '09:00'],
+    ['TRABAJO', '14:00'],
+  ])
+
+  expect(
+    claseAntesDelTurno(clases, { tipo: 'SEMANAL', dia: 'MIERCOLES', desde: '14:00', hasta: '17:00' })
+      ?.materia,
+  ).toBe('Minería de Datos')
 })

@@ -1,73 +1,94 @@
-/* Pantallas de CAM-21: trabajos, detalle, negocio e inicio del estudiante. */
+/* Pantallas de CAM-21 y CAM-35: inicio, trabajos, vista rápida, propuesta y negocio. */
 
 .sr-only {
   position: absolute;
   width: 1px;
   height: 1px;
   overflow: hidden;
-  clip: rect(0 0 0 0);
+  clip: rect(0 0, 0 0);
   white-space: nowrap;
 }
 
 .filtros {
   display: grid;
-  gap: 0.75rem;
-  margin-bottom: 1.5rem;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.filtros > [role="group"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.filtros .boton:not([aria-pressed="true"]) {
+  background: var(--arena);
+  border-color: transparent;
+  color: var(--tinta);
+}
+
+.filtros .boton[aria-pressed="true"] {
+  background: var(--terracota-honda);
+  border-color: var(--terracota-honda);
+  color: var(--blanco);
+}
+
+.buscador-trabajos input {
+  width: 100%;
+  height: 58px;
 }
 
 .lista-trabajos {
   display: grid;
-  gap: 1.25rem;
+  gap: 24px 20px;
 }
 
+/* Tarjeta limpia de 16 y 17 */
 .tarjeta-trabajo {
+  position: relative;
   display: grid;
-  gap: 0.75rem;
+  gap: 6px;
   align-content: start;
   color: inherit;
   text-decoration: none;
 }
 
-.tarjeta-trabajo h2,
-.tarjeta-trabajo h3 {
+.tarjeta-imagen {
+  position: relative;
+  width: 100%;
+  height: 170px;
+  overflow: hidden;
+  border-radius: 84px 84px 12px 12px;
+  background: var(--menta);
+}
+
+.dibujo-categoria,
+.foto-oferta {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* En Historial se mantiene la caja de tarjeta y la altura anterior. */
+.trabajo-historial {
+  gap: 0.75rem;
+}
+
+.trabajo-historial h2,
+.trabajo-historial p {
   margin: 0;
+}
+
+.trabajo-historial h2 {
   font-size: 1.125rem;
   line-height: 1.3;
 }
 
-.tarjeta-trabajo p {
-  margin: 0;
-}
-
-.tarjeta-trabajo .sin-margen {
-  margin: 0;
-}
-
-.dibujo-categoria {
-  /* El mismo arco y tamaño que la foto de la oferta; recorta el dibujo, sin relleno interior. */
-  width: 100%;
+.trabajo-historial .dibujo-categoria {
   height: 9rem;
   overflow: hidden;
   border-radius: 10rem 10rem 0.625rem 0.625rem;
-}
-
-.cerca-de-tu-casa {
-  /* Menta con letra tinta: distinto del botón Guardado, que va en tinta. */
-  display: inline-flex;
-  align-items: center;
-  justify-self: start;
-  gap: 0.375rem;
-  padding: 0.25rem 0.75rem;
-  background: var(--menta);
-  color: var(--tinta);
-  border-radius: 1rem 1rem 0.4375rem 0.4375rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-
-.cerca-de-tu-casa .icono {
-  width: 1.25rem;
-  height: 1.25rem;
 }
 
 .dibujo-atenuado {
@@ -75,17 +96,55 @@
   filter: grayscale(0.7);
 }
 
-.foto-oferta {
-  width: 100%;
-  height: 9rem;
-  object-fit: cover;
-  border-radius: 10rem 10rem 0.625rem 0.625rem;
+.cerca-de-tu-casa {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 1;
+  padding: 4px 10px;
+  background: var(--tinta);
+  color: var(--blanco);
+  border-radius: 12px 12px 6px 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.tarjeta-trabajo h3 {
+  margin: 6px 0 0;
+  font-size: 1.0625rem;
+  line-height: 1.25;
+}
+
+.tarjeta-disparador {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.tarjeta-disparador::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.tarjeta-meta {
+  margin: 0;
+  color: var(--tinta-suave);
+  line-height: 1.5;
 }
 
 .pago-destacado {
+  margin: 2px 0 0;
   color: var(--terracota-honda);
   font-size: 1.3125rem;
   font-weight: 800;
+  line-height: 1.15;
 }
 
 .afinidad-linea {
