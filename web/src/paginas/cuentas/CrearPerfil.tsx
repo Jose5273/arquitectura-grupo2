@@ -207,6 +207,8 @@ export function CrearPerfil({ sesion }: { sesion: Sesion }) {
     return {}
   }
 
+  const todasElegidas = elecciones.every((eleccion) => eleccion !== null)
+
   function avanzar() {
     setErrorGeneral('')
     const problemas = validarPaso(paso)
@@ -215,7 +217,7 @@ export function CrearPerfil({ sesion }: { sesion: Sesion }) {
       return
     }
     setErrores({})
-    if (paso === 2) setRondaJuego(0)
+    if (paso === 2) setRondaJuego(todasElegidas ? RONDAS.length - 1 : 0)
     setPaso((actual) => Math.min(actual + 1, PASOS.length - 1))
   }
 
@@ -363,18 +365,23 @@ export function CrearPerfil({ sesion }: { sesion: Sesion }) {
             )}
 
             {paso === 3 && (
-              <JuegoDeGustos
-                valor={elecciones}
-                onChange={(valor) => {
-                  setElecciones(valor)
-                  setErrores({})
-                }}
-                ronda={rondaJuego}
-                alCambiarRonda={setRondaJuego}
-                alCompletar={(completas) => guardar(completas)}
-                cargando={guardando}
-                error={errores.elecciones}
-              />
+              <>
+                <JuegoDeGustos
+                  valor={elecciones}
+                  onChange={(valor) => {
+                    setElecciones(valor)
+                    setErrores({})
+                  }}
+                  ronda={rondaJuego}
+                  alCambiarRonda={setRondaJuego}
+                  alCompletar={(completas) => guardar(completas)}
+                  cargando={guardando}
+                  error={errores.elecciones}
+                />
+                {todasElegidas && !guardando && rondaJuego === RONDAS.length - 1 && (
+                  <p className="ayuda">Toca tu respuesta para guardar los cambios.</p>
+                )}
+              </>
             )}
 
             {guardando && (

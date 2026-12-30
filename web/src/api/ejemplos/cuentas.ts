@@ -74,7 +74,7 @@ export const estudiante: Esquemas['Estudiante'] = {
   nombre: 'Dani Paredes',
   correo: 'dani@uce.edu.ec',
   correoVerificado: true,
-  fotoUrl: '/logo.png',
+  fotoUrl: '',
   nota: { promedio: 4.8, cantidad: 1 },
   perfil: {
     carrera: 'Sistemas de Información',
@@ -96,7 +96,7 @@ const negocio = (
   buscaAyudaEn: ['Computadoras', 'Inventario'],
   estilos: ['EXPLICA_AL_INICIO', 'TRANQUILO', 'ENSENA_DESDE_CERO', 'HORARIO_CONVERSABLE', 'EN_EQUIPO'],
   promesas: ['FALTAR_EN_EXAMENES', 'PAGA_EL_MISMO_DIA'],
-  fotoUrl: '/logo.png',
+  fotoUrl: '',
   desde: '2026-10-05',
   estudiantesQueTrabajaron: 2,
   seguridad: { correoVerificado: true, identidad: 'REVISADA', direccion: 'EN_REVISION' },

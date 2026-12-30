@@ -150,13 +150,24 @@ test('las pantallas de cuentas y campos reutilizables se muestran con sus textos
   )
   expect(ingresoEmpleador).toContain('Como empleador')
 
-  const verificar = renderToStaticMarkup(
-    <VerificacionDeCodigo correo="dani@uce.edu.ec" alVolver={() => {}} />,
+  const verificarRegistro = renderToStaticMarkup(
+    <VerificacionDeCodigo correo="dani@uce.edu.ec" origen="registro" alVolver={() => {}} />,
   )
-  expect(verificar).toContain('Verifica tu correo')
-  expect(verificar).toContain('dani@uce.edu.ec')
-  expect(verificar).toContain('Verificar')
-  expect(verificar).not.toContain('prototipo sirve cualquier')
+  expect(verificarRegistro).toContain('Verifica tu correo')
+  expect(verificarRegistro).toContain('Enviamos un código a')
+  expect(verificarRegistro).toContain('dani@uce.edu.ec')
+  expect(verificarRegistro).toContain('Verificar')
+  expect(verificarRegistro).not.toContain('prototipo sirve cualquier')
+
+  const verificarIngreso = renderToStaticMarkup(
+    <VerificacionDeCodigo correo="dani@uce.edu.ec" origen="ingreso" alVolver={() => {}} />,
+  )
+  expect(verificarIngreso).toContain('Verifica tu correo')
+  expect(verificarIngreso).toContain('Si existe una cuenta con')
+  expect(verificarIngreso).toContain('dani@uce.edu.ec')
+  expect(verificarIngreso).toContain('enviamos un código de 4 números.')
+  expect(verificarIngreso).toContain('Verificar')
+  expect(verificarIngreso).not.toContain('Enviamos un código a')
 
   const registro = renderToStaticMarkup(
     <Registro

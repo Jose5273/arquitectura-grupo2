@@ -113,6 +113,7 @@ export function Cuentas() {
       {pantalla.vista === 'codigo' && (
         <VerificacionDeCodigo
           correo={pantalla.correo}
+          origen={pantalla.origen}
           alVolver={() =>
             setPantalla(
               pantalla.origen === 'registro'
