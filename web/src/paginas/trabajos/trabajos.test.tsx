@@ -139,16 +139,34 @@ test('sin `alReintentar` (NO_EXISTE) no se ofrece reintentar', () => {
 })
 
 test('el detalle trae las cuatro partes de la afinidad, el pago y el mapa', () => {
-  const html = ver(<VistaDeDetalle recomendacion={conChoque} kmDesdeUce={0.8} />)
+  const html = ver(
+    <VistaDeDetalle
+      recomendacion={conChoque}
+      kmDesdeUce={0.8}
+      habilidadesEstudiante={['Páginas web']}
+    />,
+  )
   expect(html).toContain('Va contigo 81 de 100')
   for (const parte of ['Habilidades', 'Experiencia', 'Cercanía', 'Gustos']) expect(html).toContain(parte)
   expect(html).toContain('40')
-  expect(html).toContain('$72 al mes')
+  expect(html).toContain('$72')
+  expect(html).toContain('al mes, $25 cada miércoles')
+  expect(html).toContain('Páginas web, lo sabes')
   expect(html).toContain('Choca con Programación Web')
   expect(html).toContain('google.com/maps/dir/?api=1')
   expect(html).toContain('target="_blank"')
   expect(html).toContain('rel="noreferrer"')
   expect(html).toContain('Ver perfil')
+
+  const sinSaber = ver(
+    <VistaDeDetalle
+      recomendacion={conChoque}
+      kmDesdeUce={0.8}
+      habilidadesEstudiante={['Excel']}
+    />,
+  )
+  expect(sinSaber).toContain('Páginas web')
+  expect(sinSaber).not.toContain('Páginas web, lo sabes')
 })
 
 test('el detalle dice «Cerca de tu casa» solo cuando el servidor lo marca', () => {
