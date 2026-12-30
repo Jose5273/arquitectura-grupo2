@@ -129,6 +129,24 @@ class ReglasDePerfilEstudianteTest {
     }
 
     @Test
+    void rechazaElCaracterNuloEnHabilidadesYMateria() {
+        String nulo = "\0";
+        assertThatThrownBy(() -> validar(conHabilidades(List.of("Computa" + nulo + "doras", "Excel"))))
+                .isInstanceOfSatisfying(ErrorDeDatosInvalidos.class, error -> {
+                    assertThat(error.codigo()).isEqualTo(CodigoDeError.DATOS_INVALIDOS);
+                    assertThat(error.campos()).containsExactly(
+                            new CampoInvalido("habilidades", "El texto contiene un carácter no permitido."));
+                });
+        assertThatThrownBy(() -> validar(conClases(List.of(
+                new Clase("LUNES", "08:00", "10:00", "Programa" + nulo + "ción Web")))))
+                .isInstanceOfSatisfying(ErrorDeDatosInvalidos.class, error -> {
+                    assertThat(error.codigo()).isEqualTo(CodigoDeError.DATOS_INVALIDOS);
+                    assertThat(error.campos()).containsExactly(
+                            new CampoInvalido("clases", "El texto contiene un carácter no permitido."));
+                });
+    }
+
+    @Test
     void rechazaClasesQueSeCruzanElMismoDia() {
         List<Clase> cruce = List.of(
                 new Clase("LUNES", "08:00", "10:00", "Programación Web"),

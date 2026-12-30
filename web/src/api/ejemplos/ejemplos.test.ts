@@ -73,3 +73,33 @@ test('el rol de la sesión sale del correo y el código 0000 falla', async () =>
   expect((await entrar('raul@elportal.example')).cuenta.rol).toBe('EMPLEADOR')
   await expect(entrar('dani@uce.edu.ec', '0000')).rejects.toMatchObject({ codigo: 'CODIGO_INVALIDO' })
 })
+
+test('los catálogos de ejemplo traen las 8 carreras, 9 tipos y 21 sectores', async () => {
+  const { carreras, tiposDeNegocio, barrios } = await pedir('get', '/catalogos')
+  expect(carreras.map((una) => una.nombre)).toEqual([
+    'Sistemas de Información',
+    'Pedagogía',
+    'Comunicación',
+    'Computación',
+    'Contabilidad y Auditoría',
+    'Administración',
+    'Enfermería',
+    'Otra carrera',
+  ])
+  expect(carreras.find((una) => una.nombre === 'Computación')?.habilidades).toContain('Programación')
+  expect(carreras.find((una) => una.nombre === 'Enfermería')?.habilidades).toContain('Primeros auxilios')
+  expect(tiposDeNegocio).toEqual([
+    'Librería',
+    'Cafetería',
+    'Minimarket',
+    'Academia',
+    'Consultorio',
+    'Farmacia',
+    'Oficina',
+    'Taller',
+    'Otro',
+  ])
+  expect(barrios).toHaveLength(21)
+  expect(barrios[3]).toMatchObject({ nombre: 'Santa Clara', kmDesdeUce: 0.79 })
+  expect(barrios[20]).toMatchObject({ nombre: 'González Suárez', kmDesdeUce: 2.8 })
+})

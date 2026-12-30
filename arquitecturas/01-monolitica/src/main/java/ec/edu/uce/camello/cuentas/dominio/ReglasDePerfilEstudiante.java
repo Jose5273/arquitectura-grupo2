@@ -17,6 +17,7 @@ import ec.edu.uce.camello.cuentas.ClaseDelEstudiante;
 import ec.edu.uce.camello.cuentas.EstudianteEditable;
 import ec.edu.uce.camello.errores.CampoInvalido;
 import ec.edu.uce.camello.errores.ErrorDeDatosInvalidos;
+import ec.edu.uce.camello.errores.TextoInvalido;
 
 /** Reglas del perfil del estudiante: carrera, habilidades, horario, gustos y sector. Sin Spring ni base de datos. */
 public final class ReglasDePerfilEstudiante {
@@ -141,8 +142,13 @@ public final class ReglasDePerfilEstudiante {
         Set<String> vistas = new HashSet<>();
         boolean formatoInvalido = false;
         boolean repetida = false;
+        boolean caracterInvalido = false;
         for (String habilidad : habilidades) {
             String limpia = habilidad == null ? "" : habilidad.trim();
+            if (TextoInvalido.contieneCaracterNulo(limpia)) {
+                caracterInvalido = true;
+                continue;
+            }
             if (limpia.length() < 2 || limpia.length() > LONGITUD_MAXIMA_HABILIDAD) {
                 formatoInvalido = true;
                 continue;
@@ -152,11 +158,15 @@ public final class ReglasDePerfilEstudiante {
             }
             limpias.add(limpia);
         }
-        if (formatoInvalido) {
-            errores.add(new CampoInvalido("habilidades", "Cada habilidad lleva de 2 a 24 letras."));
-        }
-        if (repetida) {
-            errores.add(new CampoInvalido("habilidades", "No repitas habilidades."));
+        if (caracterInvalido) {
+            errores.add(new CampoInvalido("habilidades", TextoInvalido.MENSAJE));
+        } else {
+            if (formatoInvalido) {
+                errores.add(new CampoInvalido("habilidades", "Cada habilidad lleva de 2 a 24 letras."));
+            }
+            if (repetida) {
+                errores.add(new CampoInvalido("habilidades", "No repitas habilidades."));
+            }
         }
         return limpias;
     }
@@ -227,6 +237,10 @@ public final class ReglasDePerfilEstudiante {
         String materia = clase.materia() == null ? null : clase.materia().trim();
         if (materia != null && materia.isEmpty()) {
             materia = null;
+        }
+        if (materia != null && TextoInvalido.contieneCaracterNulo(materia)) {
+            errores.add(new CampoInvalido("clases", TextoInvalido.MENSAJE));
+            return null;
         }
         if (materia != null && materia.length() > LONGITUD_MAXIMA_MATERIA) {
             errores.add(new CampoInvalido("clases", "El nombre de la materia admite hasta 60 letras."));

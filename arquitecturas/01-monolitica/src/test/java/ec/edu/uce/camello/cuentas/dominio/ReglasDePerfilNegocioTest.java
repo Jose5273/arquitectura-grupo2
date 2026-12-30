@@ -20,8 +20,10 @@ import ec.edu.uce.camello.errores.ErrorDeDatosInvalidos;
 /** Reglas puras del perfil del negocio: sin Spring ni base de datos. */
 class ReglasDePerfilNegocioTest {
 
-    private static final Set<String> TIPOS = Set.of("Librería", "Cafetería", "Minimarket");
-    private static final Set<String> BARRIOS = Set.of("La Gasca", "Miraflores", "La Floresta");
+    private static final Set<String> TIPOS = Set.of(
+            "Librería", "Cafetería", "Minimarket", "Academia", "Consultorio",
+            "Farmacia", "Oficina", "Taller", "Otro");
+    private static final Set<String> BARRIOS = Set.of("La Gasca", "Miraflores", "La Floresta", "Santa Clara");
     private static final List<String> ESTILOS = List.of(
             "EXPLICA_AL_INICIO",
             "TRANQUILO",
@@ -73,13 +75,16 @@ class ReglasDePerfilNegocioTest {
     void exigeTipoYBarrioDelCatalogo() {
         assertCampo(conTipo(null), "tipo");
         assertCampo(conTipo(""), "tipo");
-        assertCampo(conTipo("Farmacia"), "tipo");
+        assertCampo(conTipo("Ferretería"), "tipo");
         assertCampo(conBarrio(null), "barrio");
         assertCampo(conBarrio(""), "barrio");
         assertCampo(conBarrio("Marte"), "barrio");
 
         assertThat(validar(conTipo("  Minimarket  ")).tipo()).isEqualTo("Minimarket");
+        assertThat(validar(conTipo("  Farmacia  ")).tipo()).isEqualTo("Farmacia");
+        assertThat(validar(conTipo("  Taller  ")).tipo()).isEqualTo("Taller");
         assertThat(validar(conBarrio("  La Gasca  ")).barrio()).isEqualTo("La Gasca");
+        assertThat(validar(conBarrio("  Santa Clara  ")).barrio()).isEqualTo("Santa Clara");
     }
 
     @Test
@@ -172,6 +177,14 @@ class ReglasDePerfilNegocioTest {
     }
 
     @Test
+    void rechazaElCaracterNuloEnNombreDireccionYBuscaAyudaEn() {
+        String nulo = "\0";
+        assertCaracterNulo(conNombre("Librería" + nulo + " El Portal"), "nombreNegocio");
+        assertCaracterNulo(conDireccion("Calle" + nulo + " de ejemplo N24-10"), "direccion");
+        assertCaracterNulo(conBuscaAyudaEn(List.of("Computa" + nulo + "doras")), "buscaAyudaEn");
+    }
+
+    @Test
     void juntaLosErroresDeLosCamposObligatoriosEnUnaSolaRespuesta() {
         assertThatThrownBy(() -> ReglasDePerfilNegocio.validar(null, TIPOS, BARRIOS))
                 .isInstanceOfSatisfying(ErrorDeDatosInvalidos.class, error -> {
@@ -205,6 +218,15 @@ class ReglasDePerfilNegocioTest {
                 .isInstanceOfSatisfying(ErrorDeDatosInvalidos.class, error -> {
                     assertThat(error.codigo()).isEqualTo(CodigoDeError.DATOS_INVALIDOS);
                     assertThat(error.campos()).extracting(CampoInvalido::campo).contains(campo);
+                });
+    }
+
+    private static void assertCaracterNulo(NegocioEditable datos, String campo) {
+        assertThatThrownBy(() -> validar(datos))
+                .isInstanceOfSatisfying(ErrorDeDatosInvalidos.class, error -> {
+                    assertThat(error.codigo()).isEqualTo(CodigoDeError.DATOS_INVALIDOS);
+                    assertThat(error.campos()).containsExactly(
+                            new CampoInvalido(campo, "El texto contiene un carácter no permitido."));
                 });
     }
 

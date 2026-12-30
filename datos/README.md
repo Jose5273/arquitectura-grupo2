@@ -4,7 +4,7 @@ Aquí viven los datos de ejemplo del proyecto. Todas las arquitecturas cargan lo
 
 | Conjunto | Contenido |
 | --- | --- |
-| Catálogos | Carreras, habilidades, categorías, tipos de negocio, gustos y 3 barrios base (cargados en `V2__cargar_catalogos.sql`) |
+| Catálogos | 8 carreras, habilidades, categorías, 9 tipos de negocio, gustos y 21 barrios (en `V2__cargar_catalogos.sql` y `V7__completar_catalogos.sql`) |
 | Estudiantes | 4 perfiles ficticios con habilidades, 6 elecciones de gustos y 8 bloques de clase |
 | Negocios | 4 negocios ficticios con perfil completo y 28 rasgos |
 | Ofertas | 20 ofertas (semanales y únicas, publicadas y cerradas), con habilidades y tareas |
@@ -12,7 +12,7 @@ Aquí viven los datos de ejemplo del proyecto. Todas las arquitecturas cargan lo
 
 ## Cómo cargarlos
 
-Con PostgreSQL en ejecución y las migraciones `V1` a `V6` aplicadas, ejecuta estos comandos desde la raíz del repositorio:
+Con PostgreSQL en ejecución y las migraciones `V1` a `V7` aplicadas, ejecuta estos comandos desde la raíz del repositorio:
 
 ```powershell
 docker cp datos/datos-ejemplo.sql camello-monolitica-base-datos-1:/tmp/datos-ejemplo.sql
@@ -29,5 +29,5 @@ docker exec camello-monolitica-base-datos-1 psql -U camello -d camello -v ON_ERR
 
 Completado al 2026-12-26 en `datos-ejemplo.sql` (`CAM-18`).
 
-- 21 sectores de Quito alrededor de la UCE: 3 base en `V2__cargar_catalogos.sql` (`La Gasca`, `Miraflores`, `La Floresta`) y 18 adicionales en `datos-ejemplo.sql`.
+- 21 sectores de Quito alrededor de la UCE: 3 base en `V2__cargar_catalogos.sql` (`La Gasca`, `Miraflores`, `La Floresta`) y 18 adicionales en `V7__completar_catalogos.sql` (`CAM-38`).
 - Fuente de coordenadas de los 18 sectores adicionales: OpenStreetMap (Nominatim), consultado el 2026-12-26. Distancias `km_desde_uce` calculadas con la fórmula de Haversine respecto a UCE (`-0.1995, -78.5042`).

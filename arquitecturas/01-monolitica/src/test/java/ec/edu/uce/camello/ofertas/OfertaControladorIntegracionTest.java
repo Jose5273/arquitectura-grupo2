@@ -208,6 +208,41 @@ class OfertaControladorIntegracionTest extends PruebaConDatos {
     }
 
     @Test
+    void rechazaElCaracterNuloEnLosTextosLibresYNoGuardaLaOferta() throws Exception {
+        long negocio = crearNegocio("Librería El Portal", "La Floresta");
+        String sesion = sesionDe(negocio, Rol.EMPLEADOR);
+        String nulo = "\0";
+        Map<String, Object> conTitulo = ofertaValida();
+        conTitulo.put("titulo", "Soporte" + nulo + " técnico en una librería");
+        Map<String, Object> conDescripcion = ofertaValida();
+        conDescripcion.put("descripcion", "Revisar las computadoras" + nulo + " y la red del local.");
+        Map<String, Object> conTarea = ofertaValida();
+        conTarea.put("tareas", List.of("Limpiar" + nulo + " los equipos"));
+        Map<String, Object> conHabilidad = ofertaValida();
+        conHabilidad.put("habilidades", List.of("Computa" + nulo + "doras"));
+
+        Map<String, Map<String, Object>> casos = new LinkedHashMap<>();
+        casos.put("titulo", conTitulo);
+        casos.put("descripcion", conDescripcion);
+        casos.put("tareas", conTarea);
+        casos.put("habilidades", conHabilidad);
+        for (Map.Entry<String, Map<String, Object>> caso : casos.entrySet()) {
+            mockMvc.perform(post("/ofertas")
+                            .header("Authorization", sesion)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(JSON.writeValueAsString(caso.getValue())))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                    .andExpect(jsonPath("$.codigo").value("DATOS_INVALIDOS"))
+                    .andExpect(jsonPath("$.campos[0].campo").value(caso.getKey()))
+                    .andExpect(jsonPath("$.campos[0].mensaje")
+                            .value("El texto contiene un carácter no permitido."));
+        }
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT count(*) FROM oferta WHERE negocio_id = ?", Integer.class, negocio)).isZero();
+    }
+
+    @Test
     void exigeSesionDeEmpleadorRealParaPublicarYListar() throws Exception {
         long negocio = crearNegocio("Librería El Portal", "La Floresta");
         String sesionEmpleador = sesionDe(negocio, Rol.EMPLEADOR);

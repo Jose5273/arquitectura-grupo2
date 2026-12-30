@@ -32,7 +32,7 @@ class CatalogoControladorTest {
         mockMvc.perform(get("/catalogos"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.carreras.length()").value(3))
+                .andExpect(jsonPath("$.carreras.length()").value(8))
                 .andExpect(jsonPath("$.carreras[0].nombre").value("Sistemas de Informaci\u00f3n"))
                 .andExpect(jsonPath("$.carreras[0].habilidades.length()").value(5))
                 .andExpect(jsonPath("$.carreras[0].habilidades[0]").value("Computadoras"))
@@ -43,7 +43,22 @@ class CatalogoControladorTest {
                 .andExpect(jsonPath("$.carreras[1].nombre").value("Pedagog\u00eda"))
                 .andExpect(jsonPath("$.carreras[1].habilidades[0]").value("Dar clases"))
                 .andExpect(jsonPath("$.carreras[2].nombre").value("Comunicaci\u00f3n"))
-                .andExpect(jsonPath("$.carreras[2].habilidades[2]").value("Audio"));
+                .andExpect(jsonPath("$.carreras[2].habilidades[2]").value("Audio"))
+                .andExpect(jsonPath("$.carreras[3].nombre").value("Computaci\u00f3n"))
+                .andExpect(jsonPath("$.carreras[3].habilidades.length()").value(6))
+                .andExpect(jsonPath("$.carreras[3].habilidades[0]").value("Computadoras"))
+                .andExpect(jsonPath("$.carreras[3].habilidades[4]").value("Programaci\u00f3n"))
+                .andExpect(jsonPath("$.carreras[3].habilidades[5]").value("Redes"))
+                .andExpect(jsonPath("$.carreras[4].nombre").value("Contabilidad y Auditor\u00eda"))
+                .andExpect(jsonPath("$.carreras[4].habilidades[0]").value("Facturaci\u00f3n"))
+                .andExpect(jsonPath("$.carreras[4].habilidades[2]").value("Cuentas"))
+                .andExpect(jsonPath("$.carreras[5].nombre").value("Administraci\u00f3n"))
+                .andExpect(jsonPath("$.carreras[5].habilidades[3]").value("Atenci\u00f3n al p\u00fablico"))
+                .andExpect(jsonPath("$.carreras[6].nombre").value("Enfermer\u00eda"))
+                .andExpect(jsonPath("$.carreras[6].habilidades[3]").value("Primeros auxilios"))
+                .andExpect(jsonPath("$.carreras[6].habilidades[4]").value("Orden de fichas"))
+                .andExpect(jsonPath("$.carreras[7].nombre").value("Otra carrera"))
+                .andExpect(jsonPath("$.carreras[7].habilidades[3]").value("Ense\u00f1ar"));
     }
 
     @Test
@@ -62,16 +77,26 @@ class CatalogoControladorTest {
                 .andExpect(jsonPath("$.gustos[0].aparicionesEnElJuego").value(3))
                 .andExpect(jsonPath("$.gustos[3].codigo").value("ORGANIZAR"))
                 .andExpect(jsonPath("$.gustos[3].aparicionesEnElJuego").value(3))
-                .andExpect(jsonPath("$.barrios.length()").value(3))
+                .andExpect(jsonPath("$.barrios.length()").value(21))
                 .andExpect(jsonPath("$.barrios[0].nombre").value("La Gasca"))
                 .andExpect(jsonPath("$.barrios[0].latitud").value(-0.192))
                 .andExpect(jsonPath("$.barrios[0].longitud").value(-78.501))
                 .andExpect(jsonPath("$.barrios[0].kmDesdeUce").value(0.8))
                 .andExpect(jsonPath("$.barrios[2].nombre").value("La Floresta"))
                 .andExpect(jsonPath("$.barrios[2].kmDesdeUce").value(3.1))
-                .andExpect(jsonPath("$.tiposDeNegocio.length()").value(3))
+                .andExpect(jsonPath("$.barrios[3].nombre").value("Santa Clara"))
+                .andExpect(jsonPath("$.barrios[3].kmDesdeUce").value(0.79))
+                .andExpect(jsonPath("$.barrios[20].nombre").value("Gonz\u00e1lez Su\u00e1rez"))
+                .andExpect(jsonPath("$.barrios[20].kmDesdeUce").value(2.8))
+                .andExpect(jsonPath("$.tiposDeNegocio.length()").value(9))
                 .andExpect(jsonPath("$.tiposDeNegocio[0]").value("Librer\u00eda"))
                 .andExpect(jsonPath("$.tiposDeNegocio[1]").value("Cafeter\u00eda"))
-                .andExpect(jsonPath("$.tiposDeNegocio[2]").value("Minimarket"));
+                .andExpect(jsonPath("$.tiposDeNegocio[2]").value("Minimarket"))
+                .andExpect(jsonPath("$.tiposDeNegocio[3]").value("Academia"))
+                .andExpect(jsonPath("$.tiposDeNegocio[4]").value("Consultorio"))
+                .andExpect(jsonPath("$.tiposDeNegocio[5]").value("Farmacia"))
+                .andExpect(jsonPath("$.tiposDeNegocio[6]").value("Oficina"))
+                .andExpect(jsonPath("$.tiposDeNegocio[7]").value("Taller"))
+                .andExpect(jsonPath("$.tiposDeNegocio[8]").value("Otro"));
     }
 }

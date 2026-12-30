@@ -22,6 +22,7 @@ import ec.edu.uce.camello.errores.CampoInvalido;
 import ec.edu.uce.camello.errores.CodigoDeError;
 import ec.edu.uce.camello.errores.ErrorDeDatosInvalidos;
 import ec.edu.uce.camello.errores.ErrorDeNegocio;
+import ec.edu.uce.camello.errores.TextoInvalido;
 import ec.edu.uce.camello.ofertas.Oferta;
 import ec.edu.uce.camello.ofertas.OfertaServicio;
 
@@ -51,6 +52,10 @@ public class CalificacionServicio {
     public PeriodoCalificado calificar(SesionAutenticada sesion, long trabajoId, CalificacionNueva nueva) {
         TrabajoGuardado trabajo = trabajos.buscarTrabajoDe(sesion, trabajoId);
         validarEtiquetas(nueva.etiquetas(), sesion.rol());
+        if (TextoInvalido.contieneCaracterNulo(nueva.comentario())) {
+            throw new ErrorDeDatosInvalidos(List.of(
+                    new CampoInvalido("comentario", TextoInvalido.MENSAJE)));
+        }
         Instant ahora = reloj.instant();
         Oferta oferta = ofertas.buscarOferta(trabajo.ofertaId());
         String periodo = PeriodoDeCalificacion.actual(trabajo, oferta.turno(), ahora)
