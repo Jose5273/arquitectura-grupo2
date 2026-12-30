@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router'
 import { expect, test } from 'vitest'
+import { arquitecturaActual } from '../../api/arquitecturas'
 import { ErrorDeApi } from '../../api/errores'
 import { ofertas } from '../../api/ejemplos/ofertas'
 import type { components } from '../../api/tipos'
@@ -11,6 +12,12 @@ import { VistaDeAceptados } from './Aceptados'
 import { VistaDePostular } from './BotonPostular'
 import { VistaDeCalificar } from './Calificar'
 import { VistaDeHistorial } from './Historial'
+import {
+  leerTrabajosVistos,
+  marcarTrabajoVisto,
+  primerTrabajoPorVer,
+  YaTienesCamello,
+} from './YaTienesCamello'
 
 type Esquemas = components['schemas']
 
@@ -119,4 +126,37 @@ test('cada error al postular dice qué pasó, y el perfil incompleto lleva al pe
   expect(conError('OFERTA_CERRADA', 'Ya eligieron a otra persona.')).toContain('Ya eligieron')
   expect(conError('YA_POSTULASTE', 'Ya postulaste a este trabajo.')).toContain('Ya postulaste')
   expect(conError('PERFIL_INCOMPLETO', 'x')).toContain('href="/perfil"')
+})
+
+test('YaTienesCamello muestra el trabajo pendiente una vez por cuenta y tolera datos dañados', () => {
+  const clave1 = `camello.aceptadosVistos.${arquitecturaActual().codigo}.1`
+  const clave2 = `camello.aceptadosVistos.${arquitecturaActual().codigo}.2`
+  localStorage.removeItem(clave1)
+  localStorage.removeItem(clave2)
+  const porEmpezar = trabajo({ id: 44, estado: 'POR_EMPEZAR', oferta: fija })
+  const enCurso = trabajo({ id: 45, estado: 'EN_CURSO', oferta: fija })
+  const deUnDiaPendiente = trabajo({ id: 46, estado: 'POR_EMPEZAR', oferta: deUnDia })
+
+  expect(primerTrabajoPorVer([enCurso, porEmpezar], 1)?.id).toBe(44)
+  const html = ver(<YaTienesCamello trabajos={[porEmpezar]} cuentaId={1} />)
+  expect(html).toContain('¡Ya tienes camello!')
+  expect(html).toContain('Librería El Portal te espera el martes.')
+  expect(html).toContain('Verlo en mi calendario')
+  expect(html).toContain('Todos los martes')
+
+  const htmlUnDia = ver(<YaTienesCamello trabajos={[deUnDiaPendiente]} cuentaId={1} />)
+  expect(htmlUnDia).toContain('Cafetería La Gasca te espera el 16 de enero.')
+  expect(htmlUnDia).toContain('16 de enero')
+
+  marcarTrabajoVisto(1, 44)
+  expect(primerTrabajoPorVer([porEmpezar], 1)).toBeNull()
+  // Otra cuenta en el mismo navegador sigue viéndolo.
+  expect(primerTrabajoPorVer([porEmpezar], 2)?.id).toBe(44)
+
+  // Dato dañado en localStorage no rompe la lectura.
+  localStorage.setItem(clave1, '{no es json')
+  expect([...leerTrabajosVistos(1)]).toEqual([])
+  expect(primerTrabajoPorVer([porEmpezar], 1)?.id).toBe(44)
+  localStorage.removeItem(clave1)
+  localStorage.removeItem(clave2)
 })

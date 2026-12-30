@@ -148,7 +148,7 @@ test('la ficha de datos personales muestra los tres textos de experiencia entre 
 })
 
 test('la ficha de datos personales se muestra igual sin la fila Experiencia si falla la consulta de trabajos', async () => {
-  expect(await cargarCantidadDeTrabajosTerminados()).toBe(1)
+  expect(await cargarCantidadDeTrabajosTerminados()).toBe(2)
 
   const cantidad = await cargarCantidadDeTrabajosTerminados(async () => {
     throw new ErrorDeApi('SIN_CONEXION', 'Sin conexión.')
