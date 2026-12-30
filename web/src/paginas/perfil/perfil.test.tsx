@@ -126,7 +126,7 @@ test('la ficha de datos personales muestra correo solo lectura y sector con «So
   expect(html).toContain('12 de mayo de 2004')
   expect(html).toContain('Estudiante de Sistemas de Información, 7.º semestre')
   expect(html).toContain('La Gasca. Solo tú lo ves')
-  expect(html).toContain('Editar perfil')
+  expect(html).toContain('Editar mi perfil')
   expect(html).not.toContain('Número de cuenta')
 })
 
@@ -219,14 +219,12 @@ test('las notas muestran promedio, arcos, reseñas y estado vacío', async () =>
   })
   const conNotas = ver(
     <SeccionDeNotas
-      nota={estudianteInicial.nota}
       calificaciones={calificaciones}
       cargando={false}
       error={null}
       alReintentar={() => {}}
     />,
   )
-  expect(conNotas).toContain('4,8 de 5')
   expect(conNotas).toContain('5 de 5')
   expect(conNotas).toContain('«Dejó todo funcionando.»')
   expect(conNotas).toContain('Cafetería La Gasca')
@@ -234,14 +232,12 @@ test('las notas muestran promedio, arcos, reseñas y estado vacío', async () =>
 
   const sinNotas = ver(
     <SeccionDeNotas
-      nota={{ promedio: null, cantidad: 0 }}
       calificaciones={[]}
       cargando={false}
       error={null}
       alReintentar={() => {}}
     />,
   )
-  expect(sinNotas).toContain('Sin notas todavía')
   expect(sinNotas).toContain('Todavía no tienes notas visibles')
 })
 

@@ -8,7 +8,7 @@ import { Etiqueta } from '../../componentes/Etiqueta'
 import { Tarjeta } from '../../componentes/Tarjeta'
 import { useCatalogos } from '../../hooks/useCatalogos'
 import { useSesion } from '../../hooks/useSesion'
-import { formatearFecha, textoDeError } from '../../utilidades/formatos'
+import { formatearFecha, formatearNota, textoDeError } from '../../utilidades/formatos'
 import { mostrarHora, nombreDelDia } from '../../utilidades/horas'
 import { resumenDeGustos } from '../../utilidades/juego'
 import {
@@ -20,8 +20,9 @@ import {
 } from '../../utilidades/perfil'
 import { JuegoDeGustos } from '../cuentas/JuegoDeGustos'
 import { Cargando, ErrorConReintentar, Vacio } from '../trabajos/estados'
-import { VistaRapida } from '../trabajos/VistaRapida'
 import { ListaDeTrabajos } from '../trabajos/ListaDeTrabajos'
+import { NotaEnArcos } from '../trabajos/NotaEnArcos'
+import { VistaRapida } from '../trabajos/VistaRapida'
 import { FormularioDePerfil } from './FormularioDePerfil'
 import { SeccionDeNotas } from './SeccionDeNotas'
 
@@ -166,96 +167,131 @@ function ModalJuegoDeGustos({
 export function FichaDeDatosPersonales({
   estudiante,
   trabajosTerminados = null,
+  gustos = null,
   alEditar,
+  alJugar,
+  children,
 }: {
   estudiante: Estudiante
   trabajosTerminados?: number | null
+  gustos?: Catalogos['gustos'] | null
   alEditar?: () => void
+  alJugar?: () => void
+  children?: React.ReactNode
 }) {
-  const { perfil } = estudiante
+  const { perfil, nota } = estudiante
+  const foto = estudiante.fotoUrl
+    ? direccionDeFoto(estudiante.fotoUrl)
+    : '/dibujos/persona-estudiante.svg'
+
   return (
-    <Tarjeta className="datos-personales">
-      <div className="perfil-cabecera">
-        {estudiante.fotoUrl && (
-          <img className="foto-perfil" src={direccionDeFoto(estudiante.fotoUrl)} alt="" />
-        )}
-        <div className="perfil-identidad">
-          <h2>Datos personales</h2>
-          <p className="ayuda">Tu correo se usa para ingresar y no se puede cambiar.</p>
+    <div className="perfil-distribucion">
+      <div className="perfil-izquierda">
+        <div className="perfil-foto-marco">
+          <img className="foto-perfil-grande" src={foto} alt="" />
         </div>
         {perfil && alEditar && (
-          <Boton variante="borde" chico onClick={alEditar}>
-            Editar perfil
-          </Boton>
+          <Boton onClick={alEditar}>Editar mi perfil</Boton>
         )}
       </div>
 
-      <dl className="ficha-datos">
-        <div className="ficha-fila">
-          <dt>Nombre</dt>
-          <dd>{estudiante.nombre}</dd>
-        </div>
-        <div className="ficha-fila">
-          <dt>Correo</dt>
-          <dd>{estudiante.correo}</dd>
-        </div>
-        {perfil && (
-          <>
-            <div className="ficha-fila">
-              <dt>Fecha de nacimiento</dt>
-              <dd>{formatearFecha(perfil.fechaNacimiento)}</dd>
-            </div>
-            <div className="ficha-fila">
-              <dt>Ocupación</dt>
-              <dd>{formatearOcupacion(perfil.carrera, perfil.semestre)}</dd>
-            </div>
-            {trabajosTerminados !== null && (
-              <div className="ficha-fila">
-                <dt>Experiencia</dt>
-                <dd>{formatearExperiencia(trabajosTerminados)}</dd>
-              </div>
-            )}
-            <div className="ficha-fila">
-              <dt>Sector donde vives</dt>
-              <dd>{formatearSectorPrivado(perfil.sector)}</dd>
-            </div>
-          </>
-        )}
-      </dl>
-
-      {perfil ? (
-        <div className="perfil-resumen-bloques">
-          <div>
-            <h3>Habilidades</h3>
-            <ul className="lista-etiquetas">
-              {perfil.habilidades.map((habilidad) => (
-                <li key={habilidad}>
-                  <Etiqueta tono="arena">{habilidad}</Etiqueta>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <h3>Horario de clases</h3>
-            {perfil.clases.length === 0 ? (
-              <p className="ayuda">No tienes clases registradas.</p>
+      <div className="perfil-derecha">
+        <header className="perfil-titulo-bloque">
+          <h1>{estudiante.nombre}</h1>
+          <div className="perfil-nota-resumen">
+            {nota.promedio === null ? (
+              <p className="ayuda">{formatearNota(nota)}</p>
             ) : (
-              <ul className="lista-clases-resumen">
-                {perfil.clases.map((clase, indice) => (
-                  <li key={`${clase.dia}-${clase.desde}-${indice}`} className="clase-resumen">
-                    <strong>{nombreDelDia(clase.dia)}</strong>, {mostrarHora(clase.desde)} a{' '}
-                    {mostrarHora(clase.hasta)}
-                    {clase.materia ? ` · ${clase.materia}` : ''}
+              <>
+                <NotaEnArcos valor={nota.promedio} />
+                <span className="perfil-nota-cantidad">
+                  en {nota.cantidad} {nota.cantidad === 1 ? 'nota' : 'notas'}
+                </span>
+              </>
+            )}
+          </div>
+        </header>
+
+        <section className="ficha-datos-caja" aria-label="Datos personales">
+          <h2 className="sr-only">Datos personales</h2>
+          <dl className="ficha-datos">
+            <div className="ficha-fila">
+              <dt>Nombre</dt>
+              <dd>{estudiante.nombre}</dd>
+            </div>
+            <div className="ficha-fila">
+              <dt>Correo</dt>
+              <dd>{estudiante.correo}</dd>
+            </div>
+            {perfil && (
+              <>
+                <div className="ficha-fila">
+                  <dt>Fecha de nacimiento</dt>
+                  <dd>{formatearFecha(perfil.fechaNacimiento)}</dd>
+                </div>
+                <div className="ficha-fila">
+                  <dt>Ocupación</dt>
+                  <dd>{formatearOcupacion(perfil.carrera, perfil.semestre)}</dd>
+                </div>
+                {trabajosTerminados !== null && (
+                  <div className="ficha-fila">
+                    <dt>Experiencia</dt>
+                    <dd>{formatearExperiencia(trabajosTerminados)}</dd>
+                  </div>
+                )}
+                <div className="ficha-fila">
+                  <dt>Sector donde vives</dt>
+                  <dd>{formatearSectorPrivado(perfil.sector)}</dd>
+                </div>
+              </>
+            )}
+          </dl>
+        </section>
+
+        {perfil ? (
+          <>
+            <section className="perfil-seccion" aria-label="Lo que sé hacer">
+              <h2>Lo que sé hacer</h2>
+              <ul className="lista-etiquetas">
+                {perfil.habilidades.map((habilidad) => (
+                  <li key={habilidad}>
+                    <Etiqueta tono="arena">{habilidad}</Etiqueta>
                   </li>
                 ))}
               </ul>
+            </section>
+
+            {gustos && gustos.length > 0 && (
+              <ArcosDeGustos elecciones={perfil.elecciones} gustos={gustos} alJugar={alJugar} />
             )}
-          </div>
-        </div>
-      ) : (
-        <p className="ayuda">Todavía no completaste los datos de tu perfil.</p>
-      )}
-    </Tarjeta>
+
+            {children}
+
+            <section className="perfil-seccion" aria-label="Horario de clases">
+              <h2>Horario de clases</h2>
+              {perfil.clases.length === 0 ? (
+                <p className="ayuda">No tienes clases registradas.</p>
+              ) : (
+                <ul className="lista-clases-resumen">
+                  {perfil.clases.map((clase, indice) => (
+                    <li key={`${clase.dia}-${clase.desde}-${indice}`} className="clase-resumen">
+                      <strong>{nombreDelDia(clase.dia)}</strong>, {mostrarHora(clase.desde)} a{' '}
+                      {mostrarHora(clase.hasta)}
+                      {clase.materia ? ` · ${clase.materia}` : ''}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </>
+        ) : (
+          <>
+            <p className="ayuda">Todavía no completaste los datos de tu perfil.</p>
+            {children}
+          </>
+        )}
+      </div>
+    </div>
   )
 }
 
@@ -437,10 +473,11 @@ export function MiPerfil() {
   }
 
   const kmDe = (barrio: string) => catalogos?.barrios.find((uno) => uno.nombre === barrio)?.kmDesdeUce
+  const mostrarTituloGenerico = cargandoPerfil || Boolean(errorPerfil) || editando || !estudiante
 
   return (
     <div className="pagina-mi-perfil">
-      <h1>Mi perfil</h1>
+      {mostrarTituloGenerico && <h1>Mi perfil</h1>}
 
       {avisoGuardado && (
         <p className="aviso-info" role="status">
@@ -448,66 +485,67 @@ export function MiPerfil() {
         </p>
       )}
 
-      <section className="perfil-seccion" aria-label="Mis datos">
-        {cargandoPerfil && <Cargando texto="Cargando tu perfil…" />}
-        {errorPerfil && (
-          <ErrorConReintentar
-            mensaje={errorPerfil}
-            alReintentar={() => setReintentoPerfil((n) => n + 1)}
-          />
-        )}
-        {!cargandoPerfil && !errorPerfil && estudiante && !editando && (
-          <FichaDeDatosPersonales
-            estudiante={estudiante}
-            trabajosTerminados={trabajosTerminados}
-            alEditar={() => {
-              setAvisoGuardado('')
-              setEditando(true)
-            }}
-          />
-        )}
-        {!cargandoPerfil && !errorPerfil && estudiante && estudiante.perfil && editando && (
-          <>
-            {cargaCatalogos.estado === 'cargando' && (
-              <Tarjeta>
-                <Cargando texto="Cargando opciones para editar tu perfil…" />
-              </Tarjeta>
-            )}
-            {cargaCatalogos.estado === 'error' && (
-              <Tarjeta>
-                <ErrorConReintentar
-                  mensaje={cargaCatalogos.mensaje}
-                  alReintentar={reintentarCatalogos}
-                />
-              </Tarjeta>
-            )}
-            {cargaCatalogos.estado === 'listo' && (
-              <FormularioDePerfil
-                correo={estudiante.correo}
-                perfilOriginal={estudiante.perfil}
-                catalogos={cargaCatalogos.catalogos}
-                alGuardar={(actualizado) => {
-                  setEstudiante(actualizado)
-                  setEditando(false)
-                  setAvisoGuardado('Cambios guardados en tu perfil.')
-                  setReintentoGuardados((n) => n + 1)
-                }}
-                alCancelar={() => setEditando(false)}
-              />
-            )}
-          </>
-        )}
-      </section>
+      {cargandoPerfil && <Cargando texto="Cargando tu perfil…" />}
+      {errorPerfil && (
+        <ErrorConReintentar
+          mensaje={errorPerfil}
+          alReintentar={() => setReintentoPerfil((n) => n + 1)}
+        />
+      )}
 
-      {estudiante?.perfil && catalogos && !editando && (
-        <ArcosDeGustos
-          elecciones={estudiante.perfil.elecciones}
-          gustos={catalogos.gustos}
+      {!cargandoPerfil && !errorPerfil && estudiante && !editando && (
+        <FichaDeDatosPersonales
+          estudiante={estudiante}
+          trabajosTerminados={trabajosTerminados}
+          gustos={catalogos?.gustos ?? null}
+          alEditar={() => {
+            setAvisoGuardado('')
+            setEditando(true)
+          }}
           alJugar={() => {
             setAvisoGuardado('')
             setJugando(true)
           }}
-        />
+        >
+          <SeccionDeNotas
+            calificaciones={calificaciones}
+            cargando={cargandoNotas}
+            error={errorNotas}
+            alReintentar={() => setReintentoNotas((n) => n + 1)}
+          />
+        </FichaDeDatosPersonales>
+      )}
+
+      {!cargandoPerfil && !errorPerfil && estudiante && estudiante.perfil && editando && (
+        <section className="perfil-seccion" aria-label="Editar perfil">
+          {cargaCatalogos.estado === 'cargando' && (
+            <Tarjeta>
+              <Cargando texto="Cargando opciones para editar tu perfil…" />
+            </Tarjeta>
+          )}
+          {cargaCatalogos.estado === 'error' && (
+            <Tarjeta>
+              <ErrorConReintentar
+                mensaje={cargaCatalogos.mensaje}
+                alReintentar={reintentarCatalogos}
+              />
+            </Tarjeta>
+          )}
+          {cargaCatalogos.estado === 'listo' && (
+            <FormularioDePerfil
+              correo={estudiante.correo}
+              perfilOriginal={estudiante.perfil}
+              catalogos={cargaCatalogos.catalogos}
+              alGuardar={(actualizado) => {
+                setEstudiante(actualizado)
+                setEditando(false)
+                setAvisoGuardado('Cambios guardados en tu perfil.')
+                setReintentoGuardados((n) => n + 1)
+              }}
+              alCancelar={() => setEditando(false)}
+            />
+          )}
+        </section>
       )}
 
       {jugando && estudiante?.perfil && (
@@ -523,15 +561,17 @@ export function MiPerfil() {
         />
       )}
 
-      <SeccionGuardados
-        pagina={guardados}
-        catalogos={catalogos}
-        cargando={cargandoGuardados}
-        error={errorGuardados}
-        alReintentar={() => setReintentoGuardados((n) => n + 1)}
-        alCambiarPagina={setPaginaGuardados}
-        alVistaRapida={setVistaRapida}
-      />
+      {!editando && (
+        <SeccionGuardados
+          pagina={guardados}
+          catalogos={catalogos}
+          cargando={cargandoGuardados}
+          error={errorGuardados}
+          alReintentar={() => setReintentoGuardados((n) => n + 1)}
+          alCambiarPagina={setPaginaGuardados}
+          alVistaRapida={setVistaRapida}
+        />
+      )}
 
       {vistaRapida && (
         <VistaRapida
@@ -541,14 +581,6 @@ export function MiPerfil() {
           alCambiarGuardado={manejarCambioDeGuardado}
         />
       )}
-
-      <SeccionDeNotas
-        nota={estudiante?.nota ?? null}
-        calificaciones={calificaciones}
-        cargando={cargandoNotas}
-        error={errorNotas}
-        alReintentar={() => setReintentoNotas((n) => n + 1)}
-      />
     </div>
   )
 }

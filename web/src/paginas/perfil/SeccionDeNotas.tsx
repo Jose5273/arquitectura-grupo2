@@ -1,13 +1,9 @@
 import type { components } from '../../api/tipos'
-import { Etiqueta } from '../../componentes/Etiqueta'
-import { Tarjeta } from '../../componentes/Tarjeta'
-import { formatearFecha, formatearNota } from '../../utilidades/formatos'
 import { nombreDeEtiqueta } from '../empleador/etiquetas'
 import { Cargando, ErrorConReintentar, Vacio } from '../trabajos/estados'
 
 type Esquemas = components['schemas']
 type Calificacion = Esquemas['Calificacion']
-type Nota = Esquemas['Nota']
 
 const TOTAL_ARCOS = 5
 
@@ -27,7 +23,10 @@ export function ArcosDeNota({ valor }: { valor: number }) {
 }
 
 function TarjetaDeResena({ calificacion }: { calificacion: Calificacion }) {
-  const fecha = calificacion.enviadaEn.slice(0, 10)
+  const etiquetas =
+    calificacion.etiquetas && calificacion.etiquetas.length > 0
+      ? calificacion.etiquetas.map((una) => nombreDeEtiqueta(una)).join(', ')
+      : ''
   return (
     <li className="resena">
       <div className="resena-nota">
@@ -37,52 +36,35 @@ function TarjetaDeResena({ calificacion }: { calificacion: Calificacion }) {
       {calificacion.comentario && (
         <p className="resena-comentario">«{calificacion.comentario}»</p>
       )}
-      {calificacion.etiquetas && calificacion.etiquetas.length > 0 && (
-        <ul className="lista-etiquetas">
-          {calificacion.etiquetas.map((etiqueta) => (
-            <li key={etiqueta}>
-              <Etiqueta tono="arena">{nombreDeEtiqueta(etiqueta)}</Etiqueta>
-            </li>
-          ))}
-        </ul>
-      )}
       <p className="resena-meta">
-        {calificacion.autor} · {calificacion.tituloDelTrabajo} · {formatearFecha(fecha)}
+        {etiquetas ? `${calificacion.autor}. ${etiquetas}` : calificacion.autor}
       </p>
     </li>
   )
 }
 
 interface Props {
-  nota: Nota | null
   calificaciones: Calificacion[] | null
   cargando: boolean
   error: string | null
   alReintentar: () => void
 }
 
-export function SeccionDeNotas({ nota, calificaciones, cargando, error, alReintentar }: Props) {
+export function SeccionDeNotas({
+  calificaciones,
+  cargando,
+  error,
+  alReintentar,
+}: Props) {
   return (
-    <section className="perfil-seccion" aria-label="Mis notas">
-      <h2>Mis notas</h2>
-      {nota && (
-        <Tarjeta className="nota-resumen">
-          {nota.promedio !== null && <ArcosDeNota valor={nota.promedio} />}
-          <p className="nota-resumen-texto">
-            <strong>{formatearNota(nota)}</strong>
-            {nota.promedio !== null &&
-              ` · ${nota.cantidad} ${nota.cantidad === 1 ? 'nota' : 'notas'}`}
-          </p>
-        </Tarjeta>
-      )}
+    <section className="perfil-seccion" aria-label="Lo que dicen de mí">
+      <h2>Lo que dicen de mí</h2>
       {cargando && <Cargando texto="Cargando tus notas…" />}
       {error && <ErrorConReintentar mensaje={error} alReintentar={alReintentar} />}
       {!cargando && !error && calificaciones && calificaciones.length === 0 && (
-        <Tarjeta>
-          <Vacio>
-            Todavía no tienes notas visibles. Aparecen cuando tú y el negocio se califican.
-          </Vacio>
-        </Tarjeta>
+        <Vacio>
+          Todavía no tienes notas visibles. Aparecen cuando tú y el negocio se califican.
+        </Vacio>
       )}
       {!cargando && !error && calificaciones && calificaciones.length > 0 && (
         <ul className="lista-resenas">
