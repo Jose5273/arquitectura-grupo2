@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { pedir } from '../../api/cliente'
 import { ErrorDeApi } from '../../api/errores'
 import type { components } from '../../api/tipos'
 import { Boton } from '../../componentes/Boton'
-import { Campo } from '../../componentes/Campo'
 import { quitarDeGuardados } from '../../utilidades/perfil'
 import { textoDeError } from '../../utilidades/formatos'
 import { Cargando, ErrorConReintentar } from './estados'
@@ -30,6 +29,7 @@ export function Trabajos() {
   const [error, setError] = useState<string | null>(null)
   const [perfilIncompleto, setPerfilIncompleto] = useState(false)
   const [reintentos, setReintentos] = useState(0)
+  const buscadorId = useId()
   // Cada búsqueda lleva su número: una respuesta vieja no pisa a una más nueva.
   const secuencia = useRef(0)
 
@@ -102,25 +102,30 @@ export function Trabajos() {
     }
   }
 
+  const todos = !soloCaben && !deMiCarrera && !soloGuardadas
+
   return (
     <div className="pagina-trabajo">
-      <h1>Trabajo</h1>
+      <h1 className="sr-only">Trabajo</h1>
       <form
         className="filtros"
         onSubmit={(evento) => evento.preventDefault()}
         aria-label="Buscar y filtrar trabajos"
       >
-        <Campo
-          etiqueta="Buscar por título, barrio o negocio"
-          type="search"
-          value={texto}
-          onChange={(evento) => {
-            setTexto(evento.target.value)
-            setPagina(0)
-          }}
-          placeholder="Ejemplo: librería"
-        />
         <div role="group" aria-label="Filtros">
+          <Boton
+            variante="borde"
+            chico
+            aria-pressed={todos}
+            onClick={() => {
+              setSoloCaben(false)
+              setDeMiCarrera(false)
+              setSoloGuardadas(false)
+              setPagina(0)
+            }}
+          >
+            Todos
+          </Boton>
           <Boton
             variante="borde"
             chico
@@ -130,7 +135,7 @@ export function Trabajos() {
               setPagina(0)
             }}
           >
-            Caben en mi semana
+            Cabe en mi semana
           </Boton>
           <Boton
             variante="borde"
@@ -155,6 +160,21 @@ export function Trabajos() {
             Guardados
           </Boton>
         </div>
+        <div className="campo buscador-trabajos">
+          <label className="sr-only" htmlFor={buscadorId}>
+            Buscar trabajos
+          </label>
+          <input
+            id={buscadorId}
+            type="search"
+            value={texto}
+            onChange={(evento) => {
+              setTexto(evento.target.value)
+              setPagina(0)
+            }}
+            placeholder="Buscar trabajos"
+          />
+        </div>
       </form>
 
       {cargando && !datos && <Cargando texto="Cargando trabajos…" />}
@@ -167,7 +187,6 @@ export function Trabajos() {
           catalogos={catalogos}
           textoVacio={sinOtrosFiltros ? 'Todavía no guardas trabajos.' : undefined}
           alVistaRapida={setVistaRapida}
-          alCambiarGuardado={actualizarGuardado}
         />
       )}
 

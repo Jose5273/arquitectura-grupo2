@@ -13,13 +13,11 @@ export function ListaDeTrabajos({
   pagina,
   catalogos,
   alVistaRapida,
-  alCambiarGuardado,
   textoVacio,
 }: {
   pagina: Pagina
   catalogos: Catalogos | null
   alVistaRapida?: (recomendacion: Recomendacion) => void
-  alCambiarGuardado?: (ofertaId: number, guardada: boolean) => void
   textoVacio?: string
 }) {
   if (pagina.elementos.length === 0) {
@@ -38,7 +36,6 @@ export function ListaDeTrabajos({
           recomendacion={recomendacion}
           kmDesdeUce={kmDe(recomendacion.oferta.barrio)}
           alVistaRapida={alVistaRapida}
-          alCambiarGuardado={alCambiarGuardado}
         />
       ))}
     </div>

@@ -145,7 +145,6 @@ export function SeccionGuardados({
   alReintentar,
   alCambiarPagina,
   alVistaRapida,
-  alCambiarGuardado,
 }: {
   pagina: PaginaDeRecomendaciones | null
   catalogos: Catalogos | null
@@ -154,7 +153,6 @@ export function SeccionGuardados({
   alReintentar: () => void
   alCambiarPagina?: (nueva: number) => void
   alVistaRapida?: (recomendacion: Recomendacion) => void
-  alCambiarGuardado?: (ofertaId: number, guardada: boolean) => void
 }) {
   const totalPaginas = pagina ? Math.max(1, Math.ceil(pagina.total / pagina.tamano)) : 1
 
@@ -177,7 +175,6 @@ export function SeccionGuardados({
             pagina={pagina}
             catalogos={catalogos}
             alVistaRapida={alVistaRapida}
-            alCambiarGuardado={alCambiarGuardado}
           />
           {alCambiarPagina && pagina.total > pagina.tamano && (
             <div className="paginacion">
@@ -387,7 +384,6 @@ export function MiPerfil() {
         alReintentar={() => setReintentoGuardados((n) => n + 1)}
         alCambiarPagina={setPaginaGuardados}
         alVistaRapida={setVistaRapida}
-        alCambiarGuardado={manejarCambioDeGuardado}
       />
 
       {vistaRapida && (

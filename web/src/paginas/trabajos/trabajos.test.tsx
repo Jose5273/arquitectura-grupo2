@@ -3,7 +3,8 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, expect, test, vi } from 'vitest'
 import type { components } from '../../api/tipos'
 import { MapaDelBarrio, VistaDeDetalle } from './DetalleDeTrabajo'
-import { TareasActuales } from './Inicio'
+import { FichaDeNegocio } from './FichaDeNegocio'
+import { recomendacionesPrincipales, TareasActuales } from './Inicio'
 import { VistaRapida } from './VistaRapida'
 import { ErrorConReintentar } from './estados'
 import { VistaDeNegocio } from './PerfilDeNegocio'
@@ -88,7 +89,8 @@ test('la tarjeta muestra afinidad, turno, pago y km, sin choque', () => {
   expect(html).toContain('Página web para una cafetería')
   expect(html).toContain('Miércoles, 14:00 a 17:00')
   expect(html).toContain('La Gasca, a 0,8 km')
-  expect(html).toContain('$72 al mes')
+  expect(html).toContain('$72')
+  expect(html).toContain('al mes')
   expect(html).toContain('Va contigo 81 de 100')
   expect(html).not.toContain('Choca con')
   // Sin foto usa el dibujo de la categoría.
@@ -221,8 +223,54 @@ test('cada categoría tiene su dibujo y el SVG existe en public/dibujos', async 
 
 test('los filtros de Trabajo son botones con aria-pressed', () => {
   const html = ver(<Trabajos />)
-  expect(html).toContain('Caben en mi semana')
+  expect(html).toContain('Todos')
+  expect(html).toContain('Cabe en mi semana')
   expect(html).toContain('De mi carrera')
   expect(html).toContain('Guardados')
+  expect(html).toContain('Buscar trabajos')
+  expect(html).toContain('aria-pressed="true"')
   expect(html).toContain('aria-pressed="false"')
+})
+
+test('el inicio muestra como máximo 3 recomendadas, en el orden de la API', () => {
+  const rec: Esquemas['PaginaDeRecomendaciones'] = {
+    pagina: 0,
+    tamano: 20,
+    total: 6,
+    elementos: [sinChoque, conChoque, sinChoque, conChoque, sinChoque, conChoque],
+  }
+  const principales = recomendacionesPrincipales(rec)
+  expect(principales).toHaveLength(3)
+  expect(principales).toEqual(rec.elementos.slice(0, 3))
+})
+
+test('el mapa muestra el barrio de la oferta, tiempo a pie y margen desde clase previa', () => {
+  const html = ver(
+    <MapaDelBarrio
+      barrio="La Peña"
+      kmDesdeUce={0.8}
+      clasePrevia={{ materia: 'Minería de Datos', hasta: '13:00' }}
+      desdeTurno="14:00"
+    />,
+  )
+  expect(html).toContain('La Peña')
+  expect(html).not.toContain('Santa Clara')
+  expect(html).toContain('10')
+  expect(html).toContain('minutos aprox. desde la U')
+  expect(html).toContain('Sales de Minería de Datos a las 13:00. Llegas con 50 minutos de sobra.')
+})
+
+test('la ficha del negocio muestra responsable, nombre y nota, o respaldo sin datos', () => {
+  const conDatos = ver(
+    <FichaDeNegocio negocioId={2} nombreNegocio="Cafetería La Gasca" negocio={negocio} />,
+  )
+  expect(conDatos).toContain('Lucía, Cafetería La Gasca')
+  expect(conDatos).toContain('Sin notas todavía')
+  expect(conDatos).toContain('href="/negocios/2"')
+
+  const sinDatos = ver(
+    <FichaDeNegocio negocioId={2} nombreNegocio="Cafetería La Gasca" negocio={null} />,
+  )
+  expect(sinDatos).toContain('Cafetería La Gasca')
+  expect(sinDatos).toContain('Ver perfil')
 })

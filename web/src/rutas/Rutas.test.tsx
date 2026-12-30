@@ -41,7 +41,7 @@ test.each([
   guardarSesion(await pedir('post', '/sesiones', { cuerpo: { correo, codigo: '1234' } }))
   for (const { ruta } of menus[rol]) {
     const pagina = abrir(ruta)
-    expect(pagina).toContain('<h1>')
+    expect(pagina).toMatch(/<h1[\s>]/)
     expect(pagina).toContain(propia)
     expect(pagina).not.toContain(ajena)
   }

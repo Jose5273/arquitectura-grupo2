@@ -3,12 +3,14 @@ import { Link } from 'react-router'
 import { pedir } from '../../api/cliente'
 import { ErrorDeApi } from '../../api/errores'
 import type { components } from '../../api/tipos'
-import { Boton } from '../../componentes/Boton'
+import { Icono } from '../../componentes/Icono'
 import { useSesion } from '../../hooks/useSesion'
 import { clasesDeUnDia, diasDelMes, fechaISO, trabajosDeUnDia } from '../../utilidades/calendario'
 import {
   MESES,
   etiquetaDiaCorta,
+  formatearDiaYNumero,
+  formatearDinero,
   formatearFecha,
   formatearPago,
   textoDeError,
@@ -18,9 +20,16 @@ import { ListaDeTrabajos } from './ListaDeTrabajos'
 import { VistaRapida } from './VistaRapida'
 
 type Esquemas = components['schemas']
+type PaginaDeRecomendaciones = Esquemas['PaginaDeRecomendaciones']
 type Recomendacion = Esquemas['Recomendacion']
 type Trabajo = Esquemas['Trabajo']
 type Clase = Esquemas['Clase']
+
+const MAXIMO_RECOMENDADAS_EN_INICIO = 3
+
+/** Recorta a las 3 recomendadas principales en el mismo orden que devolvió la API. */
+export const recomendacionesPrincipales = (pagina: PaginaDeRecomendaciones): Recomendacion[] =>
+  pagina.elementos.slice(0, MAXIMO_RECOMENDADAS_EN_INICIO)
 
 /** Fila del bloque «Tareas actuales»: los trabajos que aún no terminan. */
 export function TareasActuales({ trabajos }: { trabajos: Trabajo[] }) {
@@ -37,9 +46,13 @@ export function TareasActuales({ trabajos }: { trabajos: Trabajo[] }) {
             <span>
               <span className="titulo-fila">{trabajo.oferta.titulo}</span>
               <br />
-              {trabajo.oferta.turno.desde} a {trabajo.oferta.turno.hasta} · {trabajo.oferta.barrio}
+              {trabajo.oferta.turno.desde} a {trabajo.oferta.turno.hasta}, {trabajo.oferta.barrio}
             </span>
-            <span className="pago-fila">{formatearPago(trabajo.oferta)}</span>
+            <span className="pago-fila" aria-label={formatearPago(trabajo.oferta)}>
+              {formatearDinero(
+                trabajo.oferta.pagoMensualEstimado ?? trabajo.oferta.pagoPorDia,
+              )}
+            </span>
           </div>
         ))
       )}
@@ -47,7 +60,7 @@ export function TareasActuales({ trabajos }: { trabajos: Trabajo[] }) {
   )
 }
 
-const DIAS_SEMANA = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom']
+const DIAS_SEMANA = ['L', 'M', 'X', 'J', 'V', 'S', 'D']
 
 /** Calendario mensual: días con clase o trabajo, el elegido en tinta y sus bloques debajo. */
 export function CalendarioMensual({ clases, trabajos }: { clases: Clase[]; trabajos: Trabajo[] }) {
@@ -74,15 +87,30 @@ export function CalendarioMensual({ clases, trabajos }: { clases: Clase[]; traba
   return (
     <div className="calendario">
       <div className="calendario-cabecera">
-        <Boton variante="borde" chico onClick={() => moverMes(-1)} aria-label="Mes anterior">
-          Anterior
-        </Boton>
-        <h3>
-          {MESES[cursor.mes - 1]} {cursor.anio}
-        </h3>
-        <Boton variante="borde" chico onClick={() => moverMes(1)} aria-label="Mes siguiente">
-          Siguiente
-        </Boton>
+        <div>
+          <h2>Calendario</h2>
+          <p className="calendario-mes">
+            {MESES[cursor.mes - 1]} {cursor.anio}
+          </p>
+        </div>
+        <div className="calendario-controles">
+          <button
+            type="button"
+            className="calendario-mover"
+            onClick={() => moverMes(-1)}
+            aria-label="Mes anterior"
+          >
+            <Icono trazo="M15 18L9 12L15 6" />
+          </button>
+          <button
+            type="button"
+            className="calendario-mover"
+            onClick={() => moverMes(1)}
+            aria-label="Mes siguiente"
+          >
+            <Icono trazo="M9 18L15 12L9 6" />
+          </button>
+        </div>
       </div>
       <div className="calendario-semana" aria-hidden="true">
         {DIAS_SEMANA.map((dia) => (
@@ -111,23 +139,26 @@ export function CalendarioMensual({ clases, trabajos }: { clases: Clase[]; traba
         })}
       </div>
       <div className="bloques-dia">
-        <p>
-          <strong>{formatearFecha(elegido)}</strong>
-        </p>
+        <p className="calendario-dia-titulo">{formatearDiaYNumero(elegido)}</p>
         {clasesDelDia.length === 0 && trabajosDelDia.length === 0 && (
-          <p>Este día no tienes clases ni trabajos.</p>
+          <p className="ayuda">Este día no tienes clases ni trabajos.</p>
         )}
         {clasesDelDia.map((clase, indice) => (
           <div className="bloque-dia-clase" key={`${clase.dia}-${clase.desde}-${indice}`}>
-            {clase.materia ?? 'Tu clase'} · {clase.desde} a {clase.hasta}
+            <strong>{clase.materia ?? 'Tu clase'}</strong>
+            <small>
+              {clase.desde} a {clase.hasta}
+            </small>
           </div>
         ))}
         {trabajosDelDia.map((trabajo) => (
           <div className="bloque-dia-trabajo" key={trabajo.id}>
-            <Link to={`/trabajo/${trabajo.oferta.id}`}>{trabajo.oferta.titulo}</Link>
-            <small>
-              {trabajo.oferta.turno.desde} a {trabajo.oferta.turno.hasta} · {trabajo.oferta.barrio}
-            </small>
+            <Link to={`/trabajo/${trabajo.oferta.id}`}>
+              <strong>{trabajo.oferta.titulo}</strong>
+              <small>
+                {trabajo.oferta.turno.desde} a {trabajo.oferta.turno.hasta}
+              </small>
+            </Link>
           </div>
         ))}
       </div>
@@ -136,7 +167,7 @@ export function CalendarioMensual({ clases, trabajos }: { clases: Clase[]; traba
 }
 
 export function Inicio() {
-  const [paginaRec, setPaginaRec] = useState<Esquemas['PaginaDeRecomendaciones'] | null>(null)
+  const [paginaRec, setPaginaRec] = useState<PaginaDeRecomendaciones | null>(null)
   const [catalogos, setCatalogos] = useState<Esquemas['Catalogos'] | null>(null)
   const [trabajos, setTrabajos] = useState<Trabajo[] | null>(null)
   const [clases, setClases] = useState<Clase[] | null>(null)
@@ -152,7 +183,9 @@ export function Inicio() {
     setErrorRec(null)
     setErrorAgenda(null)
     setPerfilIncompleto(false)
-    pedir('get', '/recomendaciones', { consulta: { pagina: 0, tamano: 4 } })
+    pedir('get', '/recomendaciones', {
+      consulta: { pagina: 0, tamano: MAXIMO_RECOMENDADAS_EN_INICIO },
+    })
       .then(setPaginaRec)
       .catch((fallo: unknown) => {
         setErrorRec(textoDeError(fallo))
@@ -189,7 +222,16 @@ export function Inicio() {
 
   return (
     <div className="inicio">
-      <h1>{nombre ? `Hola, ${nombre.split(' ')[0]}` : 'Hola'}</h1>
+      <h1 className="sr-only">Inicio</h1>
+      <header className="inicio-cabecera">
+        <div className="inicio-marca">
+          <img src="/logo.png" alt="" width="44" height="44" />
+          <span>camello</span>
+        </div>
+        <p className="inicio-saludo">
+          {nombre ? `¡Qué más, ${nombre.split(' ')[0]}!` : '¡Qué más!'}
+        </p>
+      </header>
 
       <section className="inicio-agenda" aria-label="Tus tareas actuales">
         {trabajos && <TareasActuales trabajos={trabajos} />}
@@ -207,8 +249,8 @@ export function Inicio() {
         )}
       </section>
 
-      <section className="inicio-trabajos" aria-label="Trabajos que van contigo">
-        <h2>Trabajos para ti</h2>
+      <section className="inicio-trabajos" aria-label="Recomendadas cerca de ti">
+        <h2>Recomendadas cerca de ti</h2>
         {!paginaRec && !errorRec && <Cargando texto="Cargando trabajos…" />}
         {errorRec && <ErrorConReintentar mensaje={errorRec} alReintentar={reintentar} />}
         {perfilIncompleto && (
@@ -219,14 +261,13 @@ export function Inicio() {
         {paginaRec && (
           <>
             <ListaDeTrabajos
-              pagina={paginaRec}
+              pagina={{ ...paginaRec, elementos: recomendacionesPrincipales(paginaRec) }}
               catalogos={catalogos}
               alVistaRapida={setVistaRapida}
-              alCambiarGuardado={actualizarGuardado}
               textoVacio={paginaRec.total === 0 ? 'Todavía no hay trabajos para ti.' : undefined}
             />
             {paginaRec.total > 0 && (
-              <p>
+              <p className="inicio-ver-todos">
                 <Link to="/trabajo">Ver todos los trabajos</Link>
               </p>
             )}

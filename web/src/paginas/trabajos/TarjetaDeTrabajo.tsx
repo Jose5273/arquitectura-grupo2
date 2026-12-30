@@ -2,14 +2,10 @@ import { Link } from 'react-router'
 import { direccionDeFoto } from '../../api/arquitecturas'
 import type { components } from '../../api/tipos'
 import { Dibujo, type NombreDeDibujo } from '../../componentes/Dibujo'
-import { Boton } from '../../componentes/Boton'
-import { BotonGuardar } from '../../componentes/BotonGuardar'
-import { Icono } from '../../componentes/Icono'
 import {
   formatearLugar,
-  formatearPago,
   formatearTurno,
-  nombreDeCategoria,
+  partirPago,
 } from '../../utilidades/formatos'
 
 type Esquemas = components['schemas']
@@ -48,17 +44,9 @@ export function DibujoDeCategoria({
   )
 }
 
-/** «Cerca de tu casa»: menta con letra tinta, para no confundirlo con Guardado. */
+/** «Cerca de tu casa»: tinta con letra blanca sobre el dibujo o detalle. */
 export function CercaDeTuCasa() {
-  return (
-    <span className="cerca-de-tu-casa">
-      <Icono
-        trazo="M12 21C12 21 19 14.5 19 9.5A7 7 0 0 0 5 9.5C5 14.5 12 21 12 21ZM12 12A2.5 2.5 0 1 0 12 7A2.5 2.5 0 0 0 12 12"
-        aria-hidden="true"
-      />
-      Cerca de tu casa
-    </span>
-  )
+  return <span className="cerca-de-tu-casa">Cerca de tu casa</span>
 }
 
 export function FotoOImagen({ recomendacion, acotado }: { recomendacion: Recomendacion; acotado?: boolean }) {
@@ -76,44 +64,50 @@ interface Props {
   /** Km desde la UCE según `GET /catalogos`; si no llegó, solo se muestra el barrio. */
   kmDesdeUce?: number
   alVistaRapida?: (recomendacion: Recomendacion) => void
-  alCambiarGuardado?: (ofertaId: number, guardada: boolean) => void
 }
 
 export function TarjetaDeTrabajo({
   recomendacion,
   kmDesdeUce,
   alVistaRapida,
-  alCambiarGuardado,
 }: Props) {
   const { oferta, choque, afinidad, cercaDeTuCasa } = recomendacion
   const lugar = formatearLugar(oferta.barrio, kmDesdeUce)
+  const { monto, unidad } = partirPago(oferta)
   return (
-    <article className="tarjeta tarjeta-trabajo">
-      <FotoOImagen recomendacion={recomendacion} />
+    <article className="tarjeta-trabajo">
+      <div className="tarjeta-imagen">
+        <FotoOImagen recomendacion={recomendacion} />
+        {cercaDeTuCasa && <CercaDeTuCasa />}
+      </div>
       <h3>
-        <Link to={`/trabajo/${oferta.id}`}>{oferta.titulo}</Link>
+        {alVistaRapida ? (
+          <button
+            type="button"
+            className="tarjeta-disparador"
+            onClick={() => alVistaRapida(recomendacion)}
+          >
+            {oferta.titulo}
+          </button>
+        ) : (
+          <Link className="tarjeta-disparador" to={`/trabajo/${oferta.id}`}>
+            {oferta.titulo}
+          </Link>
+        )}
       </h3>
-      <p>
+      <p className="tarjeta-meta">
         {formatearTurno(oferta.turno)}
         <br />
-        {lugar} · {nombreDeCategoria(oferta.categoria)}
+        {lugar}
       </p>
-      <p className="pago-destacado">{formatearPago(oferta)}</p>
-      <p className="afinidad-linea">Va contigo {afinidad.total} de 100</p>
-      {cercaDeTuCasa && <CercaDeTuCasa />}
-      {choque && <p className="choque">Choca con {choque.con}</p>}
-      <div className="tarjeta-acciones">
-        <BotonGuardar
-          ofertaId={oferta.id}
-          guardada={recomendacion.guardada}
-          alCambiar={alCambiarGuardado}
-        />
-        {alVistaRapida && (
-          <Boton variante="borde" chico onClick={() => alVistaRapida(recomendacion)}>
-            Vista rápida
-          </Boton>
-        )}
-      </div>
+      <p className="pago-destacado">
+        <span className="pago-monto">{monto}</span> <span className="pago-unidad">{unidad}</span>
+      </p>
+      {choque ? (
+        <p className="choque">Choca con {choque.con}</p>
+      ) : (
+        <p className="afinidad-linea">Va contigo {afinidad.total} de 100</p>
+      )}
     </article>
   )
 }
