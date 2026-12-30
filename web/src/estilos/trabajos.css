@@ -58,17 +58,30 @@
 }
 
 .dibujo-categoria {
-  display: grid;
-  place-items: center;
-  padding: 1.5rem 1rem;
-  background: var(--menta);
+  /* El mismo arco y tamaño que la foto de la oferta; recorta el dibujo, sin relleno interior. */
+  width: 100%;
+  height: 9rem;
+  overflow: hidden;
   border-radius: 10rem 10rem 0.625rem 0.625rem;
-  color: var(--tinta);
 }
 
-.dibujo-categoria svg {
-  width: 4rem;
-  height: 4rem;
+.cerca-de-tu-casa {
+  /* Menta con letra tinta: distinto del botón Guardado, que va en tinta. */
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 0.375rem;
+  padding: 0.25rem 0.75rem;
+  background: var(--menta);
+  color: var(--tinta);
+  border-radius: 1rem 1rem 0.4375rem 0.4375rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.cerca-de-tu-casa .icono {
+  width: 1.25rem;
+  height: 1.25rem;
 }
 
 .dibujo-atenuado {

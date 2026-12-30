@@ -6,7 +6,7 @@ import { MapaDelBarrio, VistaDeDetalle } from './DetalleDeTrabajo'
 import { ErrorConReintentar } from './estados'
 import { TareasActuales, VistaRapida } from './Inicio'
 import { VistaDeNegocio } from './PerfilDeNegocio'
-import { TarjetaDeTrabajo } from './TarjetaDeTrabajo'
+import { DibujoDeCategoria, TarjetaDeTrabajo } from './TarjetaDeTrabajo'
 import { ListaDeTrabajos } from './Trabajos'
 
 type Esquemas = components['schemas']
@@ -192,3 +192,25 @@ test('el negocio sin notas dice «Sin notas todavía» y muestra seguridad sin d
   expect(html).toContain('En revisión')
   expect(html).not.toContain('Calle de ejemplo')
 })
+
+const CATEGORIAS_Y_DIBUJOS: [Esquemas['Categoria'], string][] = [
+  ['SOPORTE_TECNICO', 'computadora'],
+  ['PAGINAS_WEB', 'pagina-web'],
+  ['ENSENANZA', 'clase'],
+  ['DATOS', 'cuentas'],
+  ['FOTO_Y_REDES', 'fotos'],
+  ['BIBLIOTECA', 'libros'],
+  ['INVENTARIO', 'farmacia'],
+  ['AUDIO', 'audio'],
+  ['ATENCION_AL_PUBLICO', 'atencion'],
+]
+
+test('cada categoría tiene su dibujo y el SVG existe en public/dibujos', async () => {
+  const dibujos = import.meta.glob('/public/dibujos/*.svg')
+  for (const [categoria, nombre] of CATEGORIAS_Y_DIBUJOS) {
+    const html = ver(<DibujoDeCategoria categoria={categoria} />)
+    expect(html).toContain(`src="/dibujos/${nombre}.svg"`)
+    expect(`/public/dibujos/${nombre}.svg` in dibujos).toBe(true)
+  }
+})
+

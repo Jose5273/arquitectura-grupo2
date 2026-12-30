@@ -19,7 +19,7 @@ import {
   textoDeError,
 } from '../../utilidades/formatos'
 import { Cargando, ErrorConReintentar } from './estados'
-import { FotoOImagen } from './TarjetaDeTrabajo'
+import { CercaDeTuCasa, FotoOImagen } from './TarjetaDeTrabajo'
 
 type Esquemas = components['schemas']
 type Recomendacion = Esquemas['Recomendacion']
@@ -147,7 +147,7 @@ export function VistaDeDetalle({
         {nombreDeCategoria(oferta.categoria)}
       </p>
       <BotonPostular oferta={oferta} choque={choque} />
-      {cercaDeTuCasa && <Etiqueta tono="tinta">Cerca de tu casa</Etiqueta>}
+      {cercaDeTuCasa && <CercaDeTuCasa />}
       {choque && <p className="choque">Choca con {choque.con}</p>}
       <div className="detalle-acciones">
         <BotonGuardar
