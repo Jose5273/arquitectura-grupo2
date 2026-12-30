@@ -15,20 +15,6 @@
   margin-bottom: 1.5rem;
 }
 
-.filtros .casilla {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.filtros .casilla input {
-  width: 1.375rem;
-  height: 1.375rem;
-  accent-color: var(--terracota-honda);
-}
-
 .lista-trabajos {
   display: grid;
   gap: 1.25rem;
@@ -273,7 +259,30 @@
 }
 
 .dibujo-acotado {
+  margin-bottom: 1rem;
   max-width: 20rem;
+}
+
+.inicio {
+  display: grid;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media (min-width: 75rem) {
+  .inicio {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    grid-template-areas:
+      "saludo calendario"
+      "tareas calendario"
+      "trabajos calendario";
+  }
+  .inicio > h1 { grid-area: saludo; }
+  .inicio-agenda { grid-area: tareas; }
+  .inicio-trabajos { grid-area: trabajos; }
+  .inicio-calendario {
+    grid-area: calendario;
+  }
 }
 
 .inicio-tareas {
@@ -348,16 +357,6 @@
 .vista-rapida h2,
 .vista-rapida p {
   margin: 0;
-}
-
-.calendario-desplegable {
-  margin-top: 2rem;
-}
-
-.calendario-desplegable summary {
-  font-size: 1.25rem;
-  font-weight: 700;
-  cursor: pointer;
 }
 
 .calendario {
@@ -455,8 +454,37 @@
   font-weight: 400;
 }
 
+.filtros > [role="group"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.filtros .boton:not([aria-pressed="true"]) {
+  background: var(--arena);
+  border-color: transparent;
+  color: var(--tinta);
+}
+
+.filtros .boton[aria-pressed="true"] {
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: var(--blanco);
+}
+
 @media (min-width: 48rem) {
   .lista-trabajos {
     grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  }
+
+  /* En Inicio comparte el ancho con el calendario. */
+  .inicio .lista-trabajos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 75rem) {
+  .pagina-trabajo .lista-trabajos {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }

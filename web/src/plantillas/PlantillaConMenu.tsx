@@ -34,6 +34,7 @@ export function PlantillaConMenu({ sesion: { cuenta } }: { sesion: Sesion }) {
           >
             <Icono trazo="M4 6H20M4 12H20M4 18H20" />
           </button>
+          <img src="/logo.png" alt="" width="40" height="40" />
           camello
         </div>
         <div id="menu" className={`lateral-contenido ${abierto ? 'abierto' : ''}`}>

@@ -3,11 +3,15 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, expect, test, vi } from 'vitest'
 import type { components } from '../../api/tipos'
 import { MapaDelBarrio, VistaDeDetalle } from './DetalleDeTrabajo'
+import {
+  TareasActuales,
+  VistaRapida,
+  recomendacionesPrincipales,
+} from './Inicio'
 import { ErrorConReintentar } from './estados'
-import { TareasActuales, VistaRapida } from './Inicio'
 import { VistaDeNegocio } from './PerfilDeNegocio'
 import { DibujoDeCategoria, TarjetaDeTrabajo } from './TarjetaDeTrabajo'
-import { ListaDeTrabajos } from './Trabajos'
+import { ListaDeTrabajos, Trabajos } from './Trabajos'
 
 type Esquemas = components['schemas']
 type Recomendacion = Esquemas['Recomendacion']
@@ -115,6 +119,9 @@ test('la tarjeta y el negocio piden la foto subida a la API', () => {
 
 test('la lista vacía tiene su mensaje', () => {
   const html = ver(<ListaDeTrabajos pagina={pagina([])} catalogos={null} />)
+  expect(ver(<ListaDeTrabajos pagina={pagina([])} catalogos={null} textoVacio="Todavía no guardas trabajos." />)).toContain(
+    'Todavía no guardas trabajos.',
+  )
   expect(html).toContain('No hay trabajos con estos filtros')
 })
 
@@ -214,3 +221,22 @@ test('cada categoría tiene su dibujo y el SVG existe en public/dibujos', async 
   }
 })
 
+test('los filtros de Trabajo son botones con aria-pressed', () => {
+  const html = ver(<Trabajos />)
+  expect(html).toContain('Caben en mi semana')
+  expect(html).toContain('De mi carrera')
+  expect(html).toContain('Guardados')
+  expect(html).toContain('aria-pressed="false"')
+})
+
+test('el inicio muestra como máximo 4 recomendadas, en el orden de la API', () => {
+  const pagina: Esquemas['PaginaDeRecomendaciones'] = {
+    pagina: 0,
+    tamano: 20,
+    total: 6,
+    elementos: [sinChoque, conChoque, sinChoque, conChoque, sinChoque, conChoque],
+  }
+  const principales = recomendacionesPrincipales(pagina)
+  expect(principales.length).toBeLessThanOrEqual(4)
+  expect(principales).toEqual(pagina.elementos.slice(0, 4))
+})

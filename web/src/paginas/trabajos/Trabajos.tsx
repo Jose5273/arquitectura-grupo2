@@ -6,9 +6,11 @@ import type { components } from '../../api/tipos'
 import { Boton } from '../../componentes/Boton'
 import { Campo } from '../../componentes/Campo'
 import { Tarjeta } from '../../componentes/Tarjeta'
+import { quitarDeGuardados } from '../../utilidades/perfil'
 import { textoDeError } from '../../utilidades/formatos'
 import { Cargando, ErrorConReintentar, Vacio } from './estados'
 import { TarjetaDeTrabajo } from './TarjetaDeTrabajo'
+import { VistaRapida } from './Inicio'
 
 type Esquemas = components['schemas']
 type Pagina = Esquemas['PaginaDeRecomendaciones']
@@ -19,18 +21,20 @@ type Recomendacion = Esquemas['Recomendacion']
 export function ListaDeTrabajos({
   pagina,
   catalogos,
+  textoVacio = 'No hay trabajos con estos filtros. Prueba quitando alguno.',
   alVistaRapida,
   alCambiarGuardado,
 }: {
   pagina: Pagina
   catalogos: Catalogos | null
+  textoVacio?: string
   alVistaRapida?: (recomendacion: Recomendacion) => void
   alCambiarGuardado?: (ofertaId: number, guardada: boolean) => void
 }) {
   if (pagina.elementos.length === 0) {
     return (
       <Tarjeta>
-        <Vacio>No hay trabajos con estos filtros. Prueba quitando alguno.</Vacio>
+        <Vacio>{textoVacio}</Vacio>
       </Tarjeta>
     )
   }
@@ -55,6 +59,8 @@ export function Trabajos() {
   const [textoBuscado, setTextoBuscado] = useState('')
   const [soloCaben, setSoloCaben] = useState(false)
   const [deMiCarrera, setDeMiCarrera] = useState(false)
+  const [soloGuardadas, setSoloGuardadas] = useState(false)
+  const [vistaRapida, setVistaRapida] = useState<Recomendacion | null>(null)
   const [pagina, setPagina] = useState(0)
   const [datos, setDatos] = useState<Pagina | null>(null)
   const [catalogos, setCatalogos] = useState<Catalogos | null>(null)
@@ -81,6 +87,7 @@ export function Trabajos() {
         ...(textoBuscado ? { texto: textoBuscado } : {}),
         soloCaben,
         deMiCarrera,
+        soloGuardadas,
         pagina,
       },
     })
@@ -95,7 +102,7 @@ export function Trabajos() {
       .finally(() => {
         if (mia === secuencia.current) setCargando(false)
       })
-  }, [textoBuscado, soloCaben, deMiCarrera, pagina, reintentos])
+  }, [textoBuscado, soloCaben, deMiCarrera, soloGuardadas, pagina, reintentos])
 
   useEffect(() => {
     // Los km y los nombres salen del catálogo; si no llega, la lista igual se muestra.
@@ -105,20 +112,39 @@ export function Trabajos() {
   }, [])
 
   const totalPaginas = datos ? Math.max(1, Math.ceil(datos.total / datos.tamano)) : 1
-  const actualizarGuardado = (ofertaId: number, guardada: boolean) =>
+  const kmDe = (barrio: string) => catalogos?.barrios.find((uno) => uno.nombre === barrio)?.kmDesdeUce
+  const sinOtrosFiltros = soloGuardadas && !soloCaben && !deMiCarrera && !textoBuscado
+
+  const actualizarGuardado = (ofertaId: number, guardada: boolean) => {
+    if (!datos) return
     setDatos((actual) =>
       actual
-        ? {
-            ...actual,
-            elementos: actual.elementos.map((una) =>
-              una.oferta.id === ofertaId ? { ...una, guardada } : una,
-            ),
-          }
+        ? guardada || !soloGuardadas
+          ? {
+              ...actual,
+              elementos: actual.elementos.map((una) =>
+                una.oferta.id === ofertaId ? { ...una, guardada } : una,
+              ),
+            }
+          : quitarDeGuardados(actual, ofertaId)
         : actual,
     )
+    setVistaRapida((actual) =>
+      actual && actual.oferta.id === ofertaId ? { ...actual, guardada } : actual,
+    )
+    if (!guardada && soloGuardadas) {
+      setVistaRapida(null)
+      const siguiente = quitarDeGuardados(datos, ofertaId)
+      // Si la página quedó vacía pero hay más guardados, se piden los que siguen.
+      if (siguiente.elementos.length === 0 && siguiente.total > 0) {
+        if (pagina > 0) setPagina(pagina - 1)
+        else setReintentos((n) => n + 1)
+      }
+    }
+  }
 
   return (
-    <>
+    <div className="pagina-trabajo">
       <h1>Trabajo</h1>
       <form
         className="filtros"
@@ -135,28 +161,41 @@ export function Trabajos() {
           }}
           placeholder="Ejemplo: librería"
         />
-        <label className="casilla">
-          <input
-            type="checkbox"
-            checked={soloCaben}
-            onChange={(evento) => {
-              setSoloCaben(evento.target.checked)
+        <div role="group" aria-label="Filtros">
+          <Boton
+            variante="borde"
+            chico
+            aria-pressed={soloCaben}
+            onClick={() => {
+              setSoloCaben((esta) => !esta)
               setPagina(0)
             }}
-          />
-          Solo los que caben en mi semana
-        </label>
-        <label className="casilla">
-          <input
-            type="checkbox"
-            checked={deMiCarrera}
-            onChange={(evento) => {
-              setDeMiCarrera(evento.target.checked)
+          >
+            Caben en mi semana
+          </Boton>
+          <Boton
+            variante="borde"
+            chico
+            aria-pressed={deMiCarrera}
+            onClick={() => {
+              setDeMiCarrera((esta) => !esta)
               setPagina(0)
             }}
-          />
-          Solo los de mi carrera
-        </label>
+          >
+            De mi carrera
+          </Boton>
+          <Boton
+            variante="borde"
+            chico
+            aria-pressed={soloGuardadas}
+            onClick={() => {
+              setSoloGuardadas((esta) => !esta)
+              setPagina(0)
+            }}
+          >
+            Guardados
+          </Boton>
+        </div>
       </form>
 
       {cargando && !datos && <Cargando texto="Cargando trabajos…" />}
@@ -167,6 +206,8 @@ export function Trabajos() {
         <ListaDeTrabajos
           pagina={datos}
           catalogos={catalogos}
+          textoVacio={sinOtrosFiltros ? 'Todavía no guardas trabajos.' : undefined}
+          alVistaRapida={setVistaRapida}
           alCambiarGuardado={actualizarGuardado}
         />
       )}
@@ -195,6 +236,15 @@ export function Trabajos() {
           <Link to="/perfil">Completar mi perfil</Link>
         </p>
       )}
-    </>
+
+      {vistaRapida && (
+        <VistaRapida
+          recomendacion={vistaRapida}
+          kmDesdeUce={kmDe(vistaRapida.oferta.barrio)}
+          alCerrar={() => setVistaRapida(null)}
+          alCambiarGuardado={actualizarGuardado}
+        />
+      )}
+    </div>
   )
 }

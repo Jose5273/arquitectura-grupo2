@@ -7,6 +7,7 @@ import { Boton } from '../../componentes/Boton'
 import { BotonGuardar } from '../../componentes/BotonGuardar'
 import { Tarjeta } from '../../componentes/Tarjeta'
 import { BotonPostular } from '../postulaciones/BotonPostular'
+import { useSesion } from '../../hooks/useSesion'
 import { clasesDeUnDia, diasDelMes, fechaISO, trabajosDeUnDia } from '../../utilidades/calendario'
 import {
   MESES,
@@ -208,6 +209,10 @@ export function CalendarioMensual({ clases, trabajos }: { clases: Clase[]; traba
   )
 }
 
+/** Las recomendadas principales: las cuatro primeras, en el orden de afinidad que da la API. */
+export const recomendacionesPrincipales = (pagina: Esquemas['PaginaDeRecomendaciones']) =>
+  pagina.elementos.slice(0, 4)
+
 export function Inicio() {
   const [paginaRec, setPaginaRec] = useState<Esquemas['PaginaDeRecomendaciones'] | null>(null)
   const [catalogos, setCatalogos] = useState<Esquemas['Catalogos'] | null>(null)
@@ -218,6 +223,8 @@ export function Inicio() {
   const [perfilIncompleto, setPerfilIncompleto] = useState(false)
   const [vistaRapida, setVistaRapida] = useState<Recomendacion | null>(null)
   const [reintentos, setReintentos] = useState(0)
+  const sesion = useSesion()
+  const nombre = sesion?.cuenta?.nombre ?? ''
 
   useEffect(() => {
     setErrorRec(null)
@@ -259,16 +266,25 @@ export function Inicio() {
   }
 
   return (
-    <>
-      <h1>Inicio</h1>
+    <div className="inicio">
+      <h1>{nombre ? `Hola, ${nombre.split(' ')[0]}` : 'Hola'}</h1>
 
-      <section aria-label="Tus tareas actuales">
+      <section className="inicio-agenda" aria-label="Tus tareas actuales">
         {trabajos && <TareasActuales trabajos={trabajos} />}
         {!trabajos && !errorAgenda && <Cargando texto="Cargando tus tareas…" />}
         {!trabajos && errorAgenda && <ErrorConReintentar mensaje={errorAgenda} alReintentar={reintentar} />}
       </section>
 
-      <section aria-label="Trabajos que van contigo">
+      <section className="inicio-calendario" aria-label="Calendario">
+        {clases && trabajos && <CalendarioMensual clases={clases} trabajos={trabajos} />}
+        {(!clases || !trabajos) && !errorAgenda && <Cargando texto="Cargando tu calendario…" />}
+        {/* Si fallaron los trabajos, el mismo error ya sale en las tareas. */}
+        {!clases && trabajos && errorAgenda && (
+          <ErrorConReintentar mensaje={errorAgenda} alReintentar={reintentar} />
+        )}
+      </section>
+
+      <section className="inicio-trabajos" aria-label="Trabajos que van contigo">
         <h2>Trabajos para ti</h2>
         {!paginaRec && !errorRec && <Cargando texto="Cargando trabajos…" />}
         {errorRec && <ErrorConReintentar mensaje={errorRec} alReintentar={reintentar} />}
@@ -278,12 +294,17 @@ export function Inicio() {
           </p>
         )}
         {paginaRec && (
-          <ListaDeTrabajos
-            pagina={paginaRec}
-            catalogos={catalogos}
-            alVistaRapida={setVistaRapida}
-            alCambiarGuardado={actualizarGuardado}
-          />
+          <>
+            <ListaDeTrabajos
+              pagina={{ ...paginaRec, elementos: recomendacionesPrincipales(paginaRec) }}
+              catalogos={catalogos}
+              alVistaRapida={setVistaRapida}
+              alCambiarGuardado={actualizarGuardado}
+            />
+            <p>
+              <Link to="/trabajo">Ver todos los trabajos</Link>
+            </p>
+          </>
         )}
       </section>
 
@@ -295,18 +316,6 @@ export function Inicio() {
           alCambiarGuardado={actualizarGuardado}
         />
       )}
-
-      <details className="calendario-desplegable">
-        <summary>Calendario</summary>
-        {errorAgenda && !trabajos && (
-          <ErrorConReintentar mensaje={errorAgenda} alReintentar={reintentar} />
-        )}
-        {errorAgenda && trabajos && clases === null && (
-          <ErrorConReintentar mensaje={errorAgenda} alReintentar={reintentar} />
-        )}
-        {clases && trabajos && <CalendarioMensual clases={clases} trabajos={trabajos} />}
-        {!clases && !errorAgenda && <Cargando texto="Cargando tu calendario…" />}
-      </details>
-    </>
+    </div>
   )
 }

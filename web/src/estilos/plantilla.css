@@ -136,4 +136,8 @@
     max-width: 60rem;
     padding: 2.75rem 3rem;
   }
+  .plantilla main:has(.inicio),
+  .plantilla main:has(.pagina-trabajo) {
+    max-width: 72rem;
+  }
 }
