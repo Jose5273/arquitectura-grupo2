@@ -419,7 +419,21 @@
 }
 
 .registro-acciones .boton {
+  width: 100%;
+  height: 54px;
+}
 
+/* 04 · Casilla con arco y ventana de términos */
+.casilla-fila {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.casilla-arco {
+  appearance: none;
+  flex-shrink: 0;
+  width: 1.375rem;
   height: 1.375rem;
   margin: 0.125rem 0 0;
   background: var(--blanco);
@@ -489,6 +503,11 @@
   margin: 0 0 1.25rem;
 }
 
+.lista-terminos > div {
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--linea);
+}
+
 .lista-terminos dt {
   font-weight: 700;
 }
@@ -504,104 +523,117 @@
   justify-content: flex-start;
 }
 
-/* Cabecera y cuerpo de crear perfil */
+/* 06 a 10 · Cabecera y cuerpo de crear perfil */
 .pagina-perfil {
-  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
-}
-
-.avance-perfil {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-  padding: 0.875rem 1.25rem;
   background: var(--menta-suave);
 }
 
-.avance-marca {
+.avance-perfil {
+  width: min(100% - 32px, 920px);
+  margin: 0 auto;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  font-size: 1.375rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 24px 0 12px;
 }
 
 .avance-derecha {
   display: flex;
   align-items: center;
-  gap: 0.875rem;
+  gap: 14px;
 }
 
 .arcos-pasos {
   display: flex;
   align-items: flex-end;
-  gap: 0.375rem;
+  gap: 7px;
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
 .arco-paso {
-  width: 0.9375rem;
-  height: 1rem;
+  width: 26px;
+  height: 20px;
   background: var(--blanco);
-  border-radius: 0.625rem 0.625rem 0.2rem 0.2rem;
+  border-radius: 13px 13px 4px 4px;
+}
+
+.arco-paso.hecho {
+  background: var(--terracota);
 }
 
 .arco-paso.actual {
-  height: 1.25rem;
+  width: 26px;
+  height: 34px;
   background: var(--terracota-honda);
 }
 
+.avance-salir {
+  color: var(--tinta-suave);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.avance-salir:hover {
+  text-decoration: underline;
+}
+
 .perfil-contenido {
-  width: 100%;
-  max-width: 46rem;
+  width: min(100% - 32px, 920px);
   margin: 0 auto;
-  padding: 1.5rem 1rem 3rem;
+  padding: 20px 0 48px;
 }
 
 .perfil-encabezado {
   display: grid;
-  gap: 0.375rem;
-  margin-bottom: 1.25rem;
+  gap: 6px;
+  margin-bottom: 24px;
 }
 
 .perfil-encabezado h1 {
   margin: 0;
 }
 
+.perfil-subtitulo {
+  margin: 0;
+  color: var(--tinta-suave);
+}
+
 .acciones-paso {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
+  justify-content: flex-start;
+  gap: 12px;
   flex-wrap: wrap;
-  margin-top: 1.5rem;
+  margin-top: 28px;
 }
 
 /* Campos reutilizables (carrera, habilidades, horario, sector) */
 .grupo-de-campos {
   display: grid;
-  gap: 1.25rem;
+  gap: 20px;
 }
 
 .opciones-grandes {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
   border: 0;
   margin: 0;
   padding: 0;
 }
 
-.opciones-grandes legend,
-.chips legend {
+.opciones-grandes legend:not(.solo-lector),
+.chips legend:not(.solo-lector) {
   width: 100%;
-  margin-bottom: 0.5rem;
+  margin-bottom: 8px;
   font-weight: 600;
   grid-column: 1 / -1;
 }
@@ -609,11 +641,11 @@
 .opcion-grande {
   display: grid;
   place-items: center;
-  min-height: 5.5rem;
-  padding: 1.125rem 1rem;
+  min-height: 110px;
+  padding: 16px 14px;
   background: var(--blanco);
   border: 2px solid transparent;
-  border-radius: var(--arco);
+  border-radius: 48px 48px 14px 14px;
   color: var(--tinta);
   font-weight: 600;
   text-align: center;
@@ -633,27 +665,32 @@
 .campos-en-fila {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-  gap: 1rem;
+  gap: 16px;
+  align-items: start;
 }
 
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 8px;
   border: 0;
   margin: 0;
   padding: 0;
 }
 
 .chip {
-  padding: 0.5rem 0.9375rem 0.5625rem;
+  padding: 8px 16px 9px;
   background: var(--arena);
   border: 0;
-  border-radius: 1rem 1rem 0.4375rem 0.4375rem;
+  border-radius: 16px 16px 7px 7px;
   color: var(--tinta);
   font-size: 0.9375rem;
   font-weight: 500;
   cursor: pointer;
+}
+
+.pagina-perfil .chip:not([aria-pressed='true']) {
+  background: var(--blanco);
 }
 
 .chip[aria-pressed='true'] {
@@ -669,15 +706,17 @@
 .agregar {
   display: flex;
   align-items: flex-end;
-  gap: 0.625rem;
+  gap: 10px;
   flex-wrap: wrap;
+  justify-content: flex-start;
 }
 
 .agregar .campo {
-  flex: 1 1 12rem;
+  flex: 0 1 320px;
+  width: min(100%, 320px);
 }
 
-/* Horario: las clases son cuadradas */
+/* 08 · Horario */
 .horario-marco {
   overflow-x: auto;
 }
@@ -685,12 +724,12 @@
 .horario {
   width: 100%;
   border-collapse: separate;
-  border-spacing: 0.25rem;
+  border-spacing: 6px;
   table-layout: fixed;
 }
 
 .horario th {
-  padding: 0.25rem 0.125rem;
+  padding: 4px 2px;
   color: var(--tinta-suave);
   font-size: 0.8125rem;
   font-weight: 600;
@@ -699,7 +738,7 @@
 
 .horario tbody th {
   width: 2.75rem;
-  padding-right: 0.375rem;
+  padding-right: 6px;
   text-align: right;
 }
 
@@ -710,17 +749,22 @@
 .celda {
   display: block;
   width: 100%;
-  height: 2.25rem;
+  height: 46px;
   padding: 0;
   background: var(--blanco);
   border: 1px solid var(--linea);
-  border-radius: 0.25rem;
+  border-radius: 16px 16px 4px 4px;
   cursor: pointer;
+}
+
+.pagina-perfil .celda {
+  border-color: transparent;
 }
 
 .celda[aria-pressed='true'] {
   background: var(--tinta);
   border-color: var(--tinta);
+  border-radius: 0;
 }
 
 .celda:disabled {
@@ -728,9 +772,27 @@
   cursor: not-allowed;
 }
 
-.clases {
+.horario-otras {
+  margin-top: 4px;
+}
+
+.horario-otras summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--tinta);
+}
+
+.horario-otras-contenido {
   display: grid;
-  gap: 0.75rem;
+  gap: 12px;
+  justify-items: start;
+  margin-top: 12px;
+}
+
+.clases {
+  width: 100%;
+  display: grid;
+  gap: 12px;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -739,9 +801,9 @@
 .clase {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
-  gap: 0.625rem;
+  gap: 10px;
   align-items: end;
-  padding: 0.875rem;
+  padding: 14px;
   background: var(--fondo);
   border-radius: var(--radio-campo);
 }

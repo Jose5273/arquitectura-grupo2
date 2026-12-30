@@ -192,11 +192,19 @@ test('las pantallas de cuentas y campos reutilizables se muestran con sus textos
   const habilidades = renderToStaticMarkup(
     <CamposDeHabilidades valor={['Excel']} onChange={() => {}} sugerencias={['Excel', 'Redes']} />,
   )
-  expect(habilidades).toContain('Otra habilidad')
+  expect(habilidades).toContain('Agrega otra')
+  expect(habilidades).toContain('Agregar')
 
   const horario = renderToStaticMarkup(<CamposDeHorario valor={[]} onChange={() => {}} />)
+  expect(horario).toContain('Otras horas o materias')
+  expect(horario).toContain('<details class="horario-otras">')
   expect(horario).toContain('Agregar clase')
   expect(horario).toContain('8:00')
+
+  const horarioConError = renderToStaticMarkup(
+    <CamposDeHorario valor={[]} onChange={() => {}} error="Revisa tus clases." />,
+  )
+  expect(horarioConError).toContain('<details class="horario-otras" open="">')
 
   const juego = renderToStaticMarkup(
     <JuegoDeGustos valor={RONDAS.map(() => null)} onChange={() => {}} />,
