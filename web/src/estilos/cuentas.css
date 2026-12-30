@@ -21,7 +21,7 @@
   background: none;
   border: 0;
   color: var(--terracota-honda);
-  font-weight: 500;
+  font-weight: 600;
   text-decoration: underline;
   cursor: pointer;
 }
@@ -30,6 +30,7 @@
   display: grid;
   gap: 0.625rem;
   justify-items: start;
+  width: 100%;
   margin: 0;
   padding: 0.875rem 1rem;
   background: var(--blanco);
@@ -37,6 +38,7 @@
   border-radius: var(--radio-campo);
   color: var(--terracota-honda);
   font-weight: 500;
+  text-align: left;
 }
 
 .aviso-error p {
@@ -44,6 +46,7 @@
 }
 
 .aviso-info {
+  width: 100%;
   margin: 0;
   padding: 0.75rem 1rem;
   background: var(--blanco);
@@ -72,103 +75,351 @@
   border-color: var(--terracota-honda);
 }
 
-/* Entrada, ingreso, registro y verificación */
+/* Marca y títulos compartidos del flujo */
+.camello-marca,
+.avance-marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.camello-marca img,
+.avance-marca img {
+  width: 50px;
+  height: 50px;
+  flex-shrink: 0;
+}
+
+.camello-marca span,
+.avance-marca span {
+  font-size: 31px;
+}
+
+.camello-marca-centro {
+  justify-self: center;
+}
+
+.entrada h1,
+.perfil-encabezado h1,
+.resumen-titulo {
+  font-size: clamp(2rem, 7vw, 44px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+
+/* 01 · Entrada */
 .entrada {
-  max-width: 28rem;
-}
-
-.entrada-marca {
-  margin-bottom: 1.25rem;
-  text-align: center;
-}
-
-.entrada-marca h1 {
-  margin: 0.5rem 0 0.25rem;
-}
-
-.entrada .tarjeta {
+  max-width: none;
+  margin: 0;
+  min-height: 100dvh;
   text-align: left;
 }
 
-.entrada-pregunta {
-  margin: 0 0 0.25rem;
-  font-weight: 600;
+.entrada-menta {
+  padding: 0;
+  background: var(--menta-suave);
+  display: grid;
+  place-items: center;
+}
+
+.entrada-inicio {
+  width: 100%;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  justify-items: center;
+  align-items: start;
+  gap: 16px;
+  padding: 26px 16px 0;
+}
+
+.entrada-cabecera {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  text-align: center;
+  max-width: 36rem;
+}
+
+.entrada-cabecera h1 {
+  margin: 6px 0 0;
+}
+
+.entrada-primera-vez {
+  margin: 0;
+}
+
+.entrada-ejemplo {
+  font-size: 0.875rem;
+}
+
+.entrada-arcos {
+  width: 100%;
+  align-self: end;
+  justify-self: center;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+
+.arco-eleccion {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 310px;
+  padding: 48px 10px 0;
+  border: 0;
+  border-radius: 14rem 14rem 0 0;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.arco-estudiante {
+  background: var(--terracota);
+  color: var(--blanco);
+}
+
+.arco-empleador {
+  background: var(--menta);
+  color: var(--tinta);
+}
+
+.arco-eleccion-texto {
+  display: grid;
+  gap: 4px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.arco-eleccion-texto strong {
+  font-size: clamp(1.375rem, 3vw, 1.75rem);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.arco-eleccion-texto span {
+  font-size: 0.9375rem;
+}
+
+.arco-eleccion-dibujo {
+  display: block;
+  width: min(100%, 155px);
+  height: auto;
+  min-height: 0;
+  object-fit: contain;
+  object-position: bottom;
+  margin-top: auto;
+}
+
+/* 02 y 05 · Iniciar sesión y Verificar */
+.cuenta-arco {
+  width: min(100% - 32px, 460px);
+  margin: 24px auto;
+  padding: 64px 44px 36px;
+  background: var(--fondo);
+  border-radius: 230px 230px 20px 20px;
+  display: grid;
+  gap: 14px;
+  justify-items: center;
   text-align: center;
 }
 
-.entrada-separador {
-  padding-top: 0.625rem;
-  border-top: 1px solid var(--linea);
-  text-align: center;
+.cuenta-arco-codigo {
+  width: min(100% - 32px, 440px);
+  padding: 64px 24px 36px;
+  border-radius: 220px 220px 20px 20px;
+}
+
+.arco-avatar {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background: var(--menta);
+  display: grid;
+  place-items: end center;
+  overflow: hidden;
+}
+
+.arco-avatar-dani {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.arco-avatar-empleador {
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
 }
 
 .cuenta-titulo {
-  margin: 0;
-  font-size: 1.5rem;
+  margin: 4px 0 0;
 }
 
-.registro-cabecera {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  flex-wrap: wrap;
+/* Dentro del arco el título del Figma es más chico; a 44 px roza la curva. */
+.cuenta-arco .cuenta-titulo {
+  font-size: clamp(1.75rem, 7vw, 36px);
 }
 
-.selector-rol {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+.cuenta-subtitulo {
+  margin-bottom: 4px;
 }
 
 .formulario-cuenta {
+  width: 100%;
   display: grid;
-  gap: 1rem;
+  gap: 14px;
+  text-align: left;
 }
 
-.acciones-cuenta {
+.cuenta-arco input {
+  height: 59px;
+}
+
+.cuenta-arco .boton {
+  width: 100%;
+  height: 54px;
+}
+
+.campo-codigo input {
+  text-align: center;
+  font-size: 1.625rem;
+  font-weight: 700;
+  letter-spacing: 0.5rem;
+}
+
+.cuenta-enlaces {
   display: grid;
-  gap: 0.625rem;
-  margin-top: 0.25rem;
+  gap: 10px;
+  justify-items: center;
+  margin-top: 4px;
 }
 
-.campo-foto {
-  display: flex;
-  align-items: center;
-  gap: 0.875rem;
-  flex-wrap: wrap;
-}
-
-.campo-foto-control {
-  flex: 1 1 12rem;
+/* 03 · Crear cuenta */
+.entrada-registro {
+  padding: 32px 16px 48px;
+  background: var(--fondo);
   display: grid;
-  gap: 0.375rem;
+  align-items: start;
+  justify-items: center;
 }
 
-.campo-foto-control input[type='file'] {
-  padding: 0.625rem 0.75rem;
+.registro-pantalla {
+  width: min(100%, 940px);
 }
 
-.foto-previa {
-  width: 4rem;
-  height: 4rem;
+.registro-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.registro-datos {
+  display: grid;
+  gap: 18px;
+}
+
+.registro-titulo {
+  margin: 0;
+}
+
+.selector-rol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.pestana-rol {
+  width: 100%;
+  padding: 12px 16px;
+  background: var(--arena);
+  border: 0;
+  border-radius: 18px 18px 7px 7px;
+  color: var(--tinta);
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+
+.pestana-rol[aria-pressed='true'] {
+  background: var(--tinta);
+  color: var(--blanco);
+}
+
+.registro-foto-columna {
+  display: grid;
+  gap: 20px;
+}
+
+.registro-foto-bloque {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  text-align: center;
+}
+
+.subir-foto {
+  display: grid;
+  place-items: center;
+  width: 250px;
+  height: 250px;
   border-radius: 50%;
+  background: var(--menta);
+  color: var(--tinta);
+  cursor: pointer;
+  overflow: hidden;
+  border: 3px solid transparent;
+}
+
+.subir-foto:has(input:focus-visible) {
+  outline: 3px solid var(--terracota);
+  outline-offset: 3px;
+}
+
+.subir-foto-contenido {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  padding: 16px;
+  font-size: 0.9375rem;
+}
+
+.subir-foto-previa {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  border: 2px solid var(--menta);
-  flex-shrink: 0;
 }
 
-/* Casilla con arco y ventana de términos */
-.casilla-fila {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.625rem;
+.registro-foto-ayuda {
+  font-size: 0.875rem;
 }
 
-.casilla-arco {
-  appearance: none;
-  flex-shrink: 0;
-  width: 1.375rem;
+.registro-linea {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--linea);
+  margin: 0;
+}
+
+.registro-acciones {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+}
+
+.registro-acciones .boton {
+
   height: 1.375rem;
   margin: 0.125rem 0 0;
   background: var(--blanco);
@@ -595,4 +846,40 @@
   .carta-gusto {
     padding: 0.75rem;
   }
+}
+
+
+  .entrada h1,
+  .perfil-encabezado h1,
+  .resumen-titulo {
+    font-size: 44px;
+  }
+
+  .entrada-arcos {
+    width: auto;
+    grid-template-columns: repeat(2, 430px);
+    gap: 24px;
+  }
+
+  .arco-eleccion {
+    width: 430px;
+    height: min(558px, calc(100dvh - 220px));
+    min-height: 360px;
+    padding: clamp(48px, calc(154px - max(0px, (900px - 100dvh) * 0.6)), 154px) 24px 0;
+    border-radius: 215px 215px 0 0;
+    gap: 16px;
+  }
+
+  .arco-eleccion-dibujo {
+    width: min(300px, 100%);
+  }
+
+  .registro-grid {
+    grid-template-columns: 564px 320px;
+    justify-content: space-between;
+    gap: 0;
+    align-items: start;
+  }
+
+  .pagina-perfil .opciones-grandes {
 }
