@@ -531,51 +531,364 @@
   font-weight: 600;
 }
 
-.bloque-dia-trabajo {
-  padding: 0.75rem 1rem;
-  background: var(--terracota-honda);
-  border-radius: var(--arco);
+.ficha-negocio {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  background: var(--menta-suave);
+  border-radius: 48px 48px 12px 12px;
+}
+
+.ficha-negocio-marco {
+  display: grid;
+  place-items: end center;
+  width: 88px;
+  height: 88px;
+  border-radius: 44px 44px 8px 8px;
+  background: var(--menta);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.ficha-negocio-foto {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ficha-negocio-dibujo {
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
+}
+
+.ficha-negocio-datos {
+  display: grid;
+  gap: 4px;
+}
+
+.ficha-negocio-nombre,
+.ficha-negocio-enlace {
+  margin: 0;
+}
+
+.ficha-negocio-enlace {
+  font-weight: 700;
+}
+
+/* 19 · Propuesta */
+.pagina-propuesta {
+  display: grid;
+  gap: 36px;
+}
+
+.propuesta-volver {
+  margin: 0;
+}
+
+.propuesta-volver a {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.propuesta-cabecera,
+.propuesta-cuerpo,
+.propuesta-negocio-grid {
+  display: grid;
+  gap: 28px;
+  align-items: start;
+}
+
+.propuesta-columna {
+  display: grid;
+  gap: 24px;
+}
+
+.propuesta-imagen {
+  position: relative;
+  width: 100%;
+  height: 280px;
+  border-radius: 230px 230px 16px 16px;
+  overflow: hidden;
+  background: var(--menta);
+}
+
+.propuesta-resumen {
+  display: grid;
+  gap: 12px;
+}
+
+.propuesta-resumen h1 {
+  margin: 0;
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  line-height: 1.08;
+}
+
+.propuesta-meta,
+.propuesta-descripcion,
+.propuesta-promesas {
+  margin: 0;
+}
+
+.detalle-seccion {
+  display: grid;
+  gap: 12px;
+}
+
+.detalle-seccion h2,
+.propuesta-afinidad h2,
+.propuesta-como-llegar h2,
+.propuesta-negocio h2 {
+  margin: 0;
+}
+
+.lista-tareas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+
+.lista-tareas li {
+  padding: 12px 0;
+  border-top: 1px solid var(--linea);
+  font-weight: 600;
+}
+
+.lista-etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.etiqueta-sabe,
+.etiqueta-no-sabe {
+  padding: 6px 14px;
+  border-radius: 14px 14px 6px 6px;
+  font-size: 0.875rem;
+}
+
+.etiqueta-sabe {
+  background: var(--tinta);
   color: var(--blanco);
   font-weight: 600;
 }
 
-.bloque-dia-trabajo small,
-.bloque-dia-clase small {
-  display: block;
-  font-weight: 400;
-}
-
-.filtros > [role="group"] {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.filtros .boton:not([aria-pressed="true"]) {
+.etiqueta-no-sabe {
   background: var(--arena);
-  border-color: transparent;
   color: var(--tinta);
+  font-weight: 500;
 }
 
-.filtros .boton[aria-pressed="true"] {
+.arcos-afinidad {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: end;
+  gap: 8px;
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+
+.arco-afinidad {
+  display: grid;
+  gap: 6px;
+}
+
+.arco-afinidad-marco {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: var(--arena);
+  border-radius: 48px 48px 6px 6px;
+  overflow: hidden;
+}
+
+.arco-afinidad-relleno {
+  position: absolute;
+  inset: auto 0 0;
+  background: var(--menta);
+  border-radius: 48px 48px 0 0;
+}
+
+.arco-afinidad-numero {
+  position: relative;
+  z-index: 1;
+  font-weight: 800;
+}
+
+.arco-afinidad-nombre {
+  font-size: 0.8125rem;
+  color: var(--tinta-suave);
+}
+
+.lista-dia-propuesta {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.propuesta-como-llegar,
+.propuesta-negocio {
+  display: grid;
+  gap: 16px;
+}
+
+/* Mapa de 19 y Aceptados: en Aceptados, dentro de una tarjeta, va en una sola columna. */
+.mapa-bloque {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 36rem;
+  background: var(--menta-suave);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.mapa-enlace {
+  display: block;
+}
+
+.mapa-dibujo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mapa-panel {
+  padding: 24px;
+  display: grid;
+  gap: 14px;
+  align-content: center;
+}
+
+.modos-mapa {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.modo-mapa {
+  padding: 8px 12px;
+  background: var(--arena);
+  border: 0;
+  border-radius: 14px 14px 6px 6px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.modo-mapa[aria-pressed="true"] {
   background: var(--tinta);
-  border-color: var(--tinta);
   color: var(--blanco);
+}
+
+.mapa-panel .boton-enlace {
+  text-align: center;
+}
+
+.mapa-tiempo,
+.mapa-margen,
+.mapa-destino {
+  margin: 0;
+}
+
+.mapa-tiempo strong {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.propuesta-negocio-izquierda {
+  display: grid;
+  gap: 12px;
 }
 
 @media (min-width: 48rem) {
   .lista-trabajos {
-    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
   }
 
-  /* En Inicio comparte el ancho con el calendario. */
-  .inicio .lista-trabajos {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .vista-rapida {
+    padding: 40px;
+  }
+
+  .vista-rapida-cerrar {
+    top: 24px;
+    right: 24px;
+  }
+
+  .vista-rapida-cuerpo {
+    grid-template-columns: 340px minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .vista-rapida-imagen {
+    height: 300px;
+  }
+
+  .propuesta-imagen {
+    height: 360px;
+  }
+
+  .fila-tarea {
+    border-radius: 48px 48px 10px 10px;
+  }
+
+  .dia-corto {
+    width: 74px;
+    padding: 14px 4px;
+    border-radius: 37px 37px 8px 8px;
+    font-size: 1.125rem;
+  }
+
+  .dia-corto::first-line {
+    font-size: 0.875rem;
+  }
+}
+
+@media (min-width: 60rem) {
+  .propuesta-cabecera,
+  .propuesta-cuerpo,
+  .propuesta-negocio-grid {
+    grid-template-columns: repeat(2, 524px);
+    justify-content: space-between;
+    gap: 48px;
+  }
+
+  .propuesta-como-llegar .mapa-bloque {
+    max-width: none;
+    grid-template-columns: 658px minmax(0, 1fr);
   }
 }
 
 @media (min-width: 75rem) {
+  .inicio {
+    grid-template-columns: minmax(0, 1fr) 316px;
+    grid-template-areas:
+      "cabecera cabecera"
+      "tareas calendario"
+      "trabajos calendario";
+    gap: 24px 32px;
+  }
+
+  .inicio-cabecera { grid-area: cabecera; }
+  .inicio-agenda { grid-area: tareas; }
+  .inicio-trabajos { grid-area: trabajos; }
+  .inicio-calendario { grid-area: calendario; }
+
+  .inicio .lista-trabajos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
   .pagina-trabajo .lista-trabajos {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
   }
 }
