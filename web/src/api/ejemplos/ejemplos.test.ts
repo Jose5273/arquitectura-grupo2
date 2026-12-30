@@ -74,6 +74,31 @@ test('el rol de la sesión sale del correo y el código 0000 falla', async () =>
   await expect(entrar('dani@uce.edu.ec', '0000')).rejects.toMatchObject({ codigo: 'CODIGO_INVALIDO' })
 })
 
+test('cada negocio usa el id de su cuenta y las notas que recibe son las suyas', async () => {
+  const miNegocio = await pedir('get', '/negocios/yo')
+  expect(miNegocio.negocio?.id).toBe(miNegocio.id)
+
+  const libreria = await pedir('get', '/negocios/{negocioId}', {
+    ruta: { negocioId: miNegocio.negocio!.id },
+  })
+  expect(libreria.nombreNegocio).toBe('Librería El Portal')
+
+  const notasDeLaLibreria = await pedir('get', '/calificaciones', {
+    consulta: { cuentaId: libreria.id },
+  })
+  expect(notasDeLaLibreria.map((nota) => nota.autor)).toEqual(['Dani Paredes', 'Camila Torres'])
+  expect(notasDeLaLibreria.map((nota) => nota.tituloDelTrabajo)).toEqual([
+    'Soporte técnico en una librería',
+    'Apoyo en inventario de libros',
+  ])
+
+  const estudiante = await pedir('get', '/estudiantes/yo')
+  const notasDelEstudiante = await pedir('get', '/calificaciones', {
+    consulta: { cuentaId: estudiante.id },
+  })
+  expect(notasDelEstudiante.map((nota) => nota.autor)).toEqual(['Cafetería La Gasca'])
+})
+
 test('los catálogos de ejemplo traen las 8 carreras, 9 tipos y 21 sectores', async () => {
   const { carreras, tiposDeNegocio, barrios } = await pedir('get', '/catalogos')
   expect(carreras.map((una) => una.nombre)).toEqual([
