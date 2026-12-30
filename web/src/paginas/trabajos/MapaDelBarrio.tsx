@@ -102,19 +102,16 @@ function MapaIlustrado({ barrio }: { barrio: string }) {
 /** Mapa ilustrado propio con modos de ruta, tiempo a pie y margen desde la clase anterior. */
 export function MapaDelBarrio({
   barrio,
-  destino,
   kmDesdeUce,
   clasePrevia,
   desdeTurno,
 }: {
   barrio: string
-  destino?: string
   kmDesdeUce?: number
   clasePrevia?: { materia?: string; hasta: string } | null
   desdeTurno?: string
 }) {
   const [modo, setModo] = useState<Modo>('walking')
-  const enlace = destino ?? barrio
   const minutos = kmDesdeUce !== undefined ? minutosAPie(kmDesdeUce) : null
   const margen =
     minutos !== null && clasePrevia && desdeTurno
@@ -125,10 +122,10 @@ export function MapaDelBarrio({
     <div className="mapa-bloque">
       <a
         className="mapa-enlace"
-        href={enlaceAMaps(enlace, modo)}
+        href={enlaceAMaps(barrio, modo)}
         target="_blank"
         rel="noreferrer"
-        aria-label={`Abrir en Google Maps la ruta hasta ${enlace}`}
+        aria-label={`Abrir en Google Maps la ruta hasta ${barrio}`}
       >
         <MapaIlustrado barrio={barrio} />
       </a>
@@ -163,17 +160,11 @@ export function MapaDelBarrio({
           </p>
         )}
 
-        {destino ? (
-          <p className="mapa-destino">
-            <strong>{destino}</strong>
-          </p>
-        ) : (
-          <p className="ayuda">La dirección exacta aparece cuando te aceptan.</p>
-        )}
+        <p className="ayuda">La dirección exacta aparece cuando te aceptan.</p>
 
         <a
           className="boton boton-borde boton-enlace"
-          href={enlaceAMaps(enlace, modo)}
+          href={enlaceAMaps(barrio, modo)}
           target="_blank"
           rel="noreferrer"
         >

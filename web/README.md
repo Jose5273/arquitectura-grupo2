@@ -81,4 +81,4 @@ Con los datos de ejemplo, el código de ingreso `0000` muestra el error y cualqu
 
 ## Estado
 
-Listas la base (menús, componentes comunes y cliente de la API), las pantallas de cuentas y creación de perfil de estudiante (CAM-17), y las pantallas de trabajos, propuesta en detalle y perfil del empleador (CAM-21). El resto de pantallas muestra qué tarjeta la construye.
+Todas las pantallas del estudiante (entrada, inicio, trabajos, vista rápida, propuesta, perfil del negocio, aceptados, historial, calificación y Mi perfil) y del empleador (inicio, creación de ofertas, postulantes, equipo y perfil del negocio) están listas y conectadas al contrato mediante `api/`.

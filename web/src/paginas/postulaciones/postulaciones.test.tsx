@@ -164,6 +164,20 @@ test('cada error al postular dice qué pasó, y el perfil incompleto lleva al pe
   expect(conError('PERFIL_INCOMPLETO', 'x')).toContain('href="/perfil"')
 })
 
+test('aceptados distingue «Es tu trabajo» y «Por empezar»', () => {
+  const html = ver(
+    <VistaDeAceptados
+      postulaciones={[]}
+      trabajos={[
+        trabajo({ id: 1, estado: 'EN_CURSO' }),
+        trabajo({ id: 2, estado: 'POR_EMPEZAR', puedoCalificar: false }),
+      ]}
+    />,
+  )
+  expect(html).toContain('Es tu trabajo')
+  expect(html).toContain('Por empezar')
+})
+
 test('YaTienesCamello muestra el trabajo pendiente una vez por cuenta y tolera datos dañados', () => {
   const clave1 = `camello.aceptadosVistos.${arquitecturaActual().codigo}.1`
   const clave2 = `camello.aceptadosVistos.${arquitecturaActual().codigo}.2`
