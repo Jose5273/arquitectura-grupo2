@@ -1,23 +1,33 @@
-import { useState, type FormEvent } from 'react'
+import { useId, useState, type FormEvent } from 'react'
 import { pedir } from '../../api/cliente'
 import { ErrorDeApi } from '../../api/errores'
+import type { components } from '../../api/tipos'
 import { Boton } from '../../componentes/Boton'
-import { Campo } from '../../componentes/Campo'
-import { Tarjeta } from '../../componentes/Tarjeta'
 import { erroresPorCampo } from '../../utilidades/campos'
 import { validarCorreo } from '../../validadores/cuenta'
 
+type Rol = components['schemas']['Rol']
+
 interface Props {
+  rol: Rol
   correoInicial?: string
   alEnviarCodigo: (correo: string) => void
+  alIrARegistro: () => void
   alVolver: () => void
 }
 
-export function Ingreso({ correoInicial = '', alEnviarCodigo, alVolver }: Props) {
+export function Ingreso({
+  rol,
+  correoInicial = '',
+  alEnviarCodigo,
+  alIrARegistro,
+  alVolver,
+}: Props) {
   const [correo, setCorreo] = useState(correoInicial)
   const [errorCorreo, setErrorCorreo] = useState('')
   const [errorGeneral, setErrorGeneral] = useState('')
   const [enviando, setEnviando] = useState(false)
+  const correoId = useId()
 
   async function enviar(evento: FormEvent) {
     evento.preventDefault()
@@ -51,37 +61,69 @@ export function Ingreso({ correoInicial = '', alEnviarCodigo, alVolver }: Props)
     }
   }
 
+  const esEmpleador = rol === 'EMPLEADOR'
+
   return (
-    <Tarjeta>
-      <h2 className="cuenta-titulo">Ingresar</h2>
-      <p className="ayuda">Escribe tu correo y te enviaremos un código de 4 números.</p>
-      <form className="formulario-cuenta" onSubmit={enviar} noValidate>
-        <Campo
-          etiqueta="Correo"
-          type="email"
-          autoComplete="email"
-          maxLength={120}
-          value={correo}
-          onChange={(evento) => {
-            setCorreo(evento.target.value)
-            if (errorCorreo) setErrorCorreo('')
-          }}
-          error={errorCorreo || undefined}
+    <section className="cuenta-arco" aria-labelledby="ingreso-titulo">
+      <div className="arco-avatar">
+        <img
+          src={esEmpleador ? '/dibujos/persona-empleador.svg' : '/dibujos/persona-dani.svg'}
+          alt=""
+          className={esEmpleador ? 'arco-avatar-empleador' : 'arco-avatar-dani'}
         />
+      </div>
+      <h1 id="ingreso-titulo" className="cuenta-titulo">
+        Iniciar sesión
+      </h1>
+      <p className="ayuda cuenta-subtitulo">
+        {esEmpleador ? 'Como empleador' : 'Como estudiante de la Central'}
+      </p>
+
+      <form className="formulario-cuenta" onSubmit={enviar} noValidate>
+        <div className="campo">
+          <label className="solo-lector" htmlFor={correoId}>
+            Correo
+          </label>
+          <input
+            id={correoId}
+            type="email"
+            autoComplete="email"
+            maxLength={120}
+            placeholder={esEmpleador ? 'correo@ejemplo.com' : 'nombre@uce.edu.ec'}
+            value={correo}
+            aria-invalid={errorCorreo ? true : undefined}
+            aria-describedby={errorCorreo ? `${correoId}-error` : undefined}
+            onChange={(evento) => {
+              setCorreo(evento.target.value)
+              if (errorCorreo) setErrorCorreo('')
+            }}
+          />
+          {errorCorreo && (
+            <p id={`${correoId}-error`} className="campo-error" role="alert">
+              {errorCorreo}
+            </p>
+          )}
+        </div>
+
         {errorGeneral && (
           <p className="aviso-error" role="alert">
             {errorGeneral}
           </p>
         )}
-        <div className="acciones-cuenta">
-          <Boton type="submit" disabled={enviando}>
-            {enviando ? 'Enviando código…' : 'Enviar código'}
-          </Boton>
-          <Boton variante="borde" onClick={alVolver} disabled={enviando}>
-            Volver
-          </Boton>
-        </div>
+
+        <Boton type="submit" disabled={enviando}>
+          {enviando ? 'Enviando código…' : 'Enviarme un código'}
+        </Boton>
       </form>
-    </Tarjeta>
+
+      <div className="cuenta-enlaces">
+        <button type="button" className="enlace-texto" onClick={alIrARegistro} disabled={enviando}>
+          Crear cuenta
+        </button>
+        <button type="button" className="enlace-texto" onClick={alVolver} disabled={enviando}>
+          Volver
+        </button>
+      </div>
+    </section>
   )
 }

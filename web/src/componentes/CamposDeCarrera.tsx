@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useId, type ReactNode } from 'react'
 import { fechaDeHoy } from '../utilidades/fechas'
 import type { DatosDeCarrera } from '../validadores/perfil'
 import { Campo } from './Campo'
@@ -10,10 +10,22 @@ interface Props {
   carreras: string[]
   errores?: Partial<Record<keyof DatosDeCarrera, string>>
   hoy?: string
+  etiquetaSemestre?: string
+  ocultarLeyenda?: boolean
+  extraEnFila?: ReactNode
 }
 
 /** Carrera con opciones grandes, semestre y fecha de nacimiento. También lo usa Mi perfil. */
-export function CamposDeCarrera({ valor, onChange, carreras, errores = {}, hoy = fechaDeHoy() }: Props) {
+export function CamposDeCarrera({
+  valor,
+  onChange,
+  carreras,
+  errores = {},
+  hoy = fechaDeHoy(),
+  etiquetaSemestre = 'Semestre',
+  ocultarLeyenda = false,
+  extraEnFila,
+}: Props) {
   const id = useId()
   const cambiar = (cambio: Partial<DatosDeCarrera>) => onChange({ ...valor, ...cambio })
 
@@ -23,7 +35,7 @@ export function CamposDeCarrera({ valor, onChange, carreras, errores = {}, hoy =
         className="opciones-grandes"
         aria-describedby={errores.carrera ? `${id}-error` : undefined}
       >
-        <legend>Carrera</legend>
+        <legend className={ocultarLeyenda ? 'solo-lector' : undefined}>Carrera</legend>
         {carreras.map((nombre) => (
           <label key={nombre} className={`opcion-grande ${valor.carrera === nombre ? 'elegida' : ''}`}>
             <input
@@ -44,7 +56,7 @@ export function CamposDeCarrera({ valor, onChange, carreras, errores = {}, hoy =
       </fieldset>
       <div className="campos-en-fila">
         <Campo
-          etiqueta="Semestre"
+          etiqueta={etiquetaSemestre}
           type="number"
           inputMode="numeric"
           min={1}
@@ -55,6 +67,7 @@ export function CamposDeCarrera({ valor, onChange, carreras, errores = {}, hoy =
           }
           error={errores.semestre}
         />
+        {extraEnFila}
         <Campo
           etiqueta="Fecha de nacimiento"
           type="date"

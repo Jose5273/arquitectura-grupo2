@@ -9,9 +9,11 @@ import { CamposDeHorario } from '../../componentes/CamposDeHorario'
 import { RONDAS } from '../../utilidades/juego'
 import { pasoDeError } from './CrearPerfil'
 import { Cuentas } from './Cuentas'
+import { Ingreso } from './Ingreso'
 import { JuegoDeGustos } from './JuegoDeGustos'
 import { armarFormularioDeRegistro, Registro } from './Registro'
 import { VentanaDeTerminos } from './VentanaDeTerminos'
+import { VerificacionDeCodigo } from './VerificacionDeCodigo'
 
 const estudianteInicial = structuredClone(estado.estudiante)
 const empleadorInicial = structuredClone(estado.empleador)
@@ -109,18 +111,63 @@ test('un empleador puede registrarse y entrar', async () => {
 
 test('pasoDeError ubica el primer paso que debe corregirse', () => {
   expect(pasoDeError({ fechaNacimiento: 'No puede ser futura.' })).toBe(0)
+  expect(pasoDeError({ sector: 'Sector inválido.' })).toBe(0)
   expect(pasoDeError({ habilidades: 'Elige al menos 2.' })).toBe(1)
   expect(pasoDeError({ clases: 'Se cruzan.' })).toBe(2)
   expect(pasoDeError({ elecciones: 'Faltan rondas.' })).toBe(3)
-  expect(pasoDeError({ sector: 'Sector inválido.' })).toBe(4)
   expect(pasoDeError({ otro: 'Error' })).toBeNull()
 })
 
 test('las pantallas de cuentas y campos reutilizables se muestran con sus textos clave', () => {
   const inicio = renderToStaticMarkup(<Cuentas />)
-  expect(inicio).toContain('Busco camello')
-  expect(inicio).toContain('Ofrezco camello')
-  expect(inicio).toContain('Ya tengo cuenta, quiero ingresar')
+  expect(inicio).toContain('¿Quién eres hoy?')
+  expect(inicio).toContain('Estudiante')
+  expect(inicio).toContain('Quiero un camello')
+  expect(inicio).toContain('Empleador')
+  expect(inicio).toContain('Necesito a alguien')
+  expect(inicio).toContain('Crear cuenta')
+
+  const ingresoEstudiante = renderToStaticMarkup(
+    <Ingreso
+      rol="ESTUDIANTE"
+      alEnviarCodigo={() => {}}
+      alIrARegistro={() => {}}
+      alVolver={() => {}}
+    />,
+  )
+  expect(ingresoEstudiante).toContain('Iniciar sesión')
+  expect(ingresoEstudiante).toContain('Como estudiante de la Central')
+  expect(ingresoEstudiante).toContain('Enviarme un código')
+  expect(ingresoEstudiante).not.toContain('cuenta de ejemplo')
+
+  const ingresoEmpleador = renderToStaticMarkup(
+    <Ingreso
+      rol="EMPLEADOR"
+      alEnviarCodigo={() => {}}
+      alIrARegistro={() => {}}
+      alVolver={() => {}}
+    />,
+  )
+  expect(ingresoEmpleador).toContain('Como empleador')
+
+  const verificarRegistro = renderToStaticMarkup(
+    <VerificacionDeCodigo correo="dani@uce.edu.ec" origen="registro" alVolver={() => {}} />,
+  )
+  expect(verificarRegistro).toContain('Verifica tu correo')
+  expect(verificarRegistro).toContain('Enviamos un código a')
+  expect(verificarRegistro).toContain('dani@uce.edu.ec')
+  expect(verificarRegistro).toContain('Verificar')
+  expect(verificarRegistro).not.toContain('prototipo sirve cualquier')
+
+  const verificarIngreso = renderToStaticMarkup(
+    <VerificacionDeCodigo correo="dani@uce.edu.ec" origen="ingreso" alVolver={() => {}} />,
+  )
+  expect(verificarIngreso).toContain('Verifica tu correo')
+  expect(verificarIngreso).toContain('Si existe una cuenta con')
+  expect(verificarIngreso).toContain('dani@uce.edu.ec')
+  expect(verificarIngreso).toContain('enviamos un código de 4 números.')
+  expect(verificarIngreso).toContain('Verificar')
+  expect(verificarIngreso).not.toContain('Enviamos un código a')
 
   const registro = renderToStaticMarkup(
     <Registro
@@ -128,12 +175,13 @@ test('las pantallas de cuentas y campos reutilizables se muestran con sus textos
       alRegistrar={() => {}}
       alCambiarRol={() => {}}
       alIrAIngreso={() => {}}
-      alVolver={() => {}}
     />,
   )
+  expect(registro).toContain('Crear cuenta')
   expect(registro).toContain('@uce.edu.ec')
-  expect(registro).toContain('Foto de perfil')
+  expect(registro).toContain('Sube tu foto')
   expect(registro).toContain('términos y condiciones')
+  expect(registro).toContain('Ya tengo cuenta')
 
   const terminos = renderToStaticMarkup(<VentanaDeTerminos alCerrar={() => {}} alAceptar={() => {}} />)
   expect(terminos).toContain('<dialog')
@@ -155,17 +203,34 @@ test('las pantallas de cuentas y campos reutilizables se muestran con sus textos
   const habilidades = renderToStaticMarkup(
     <CamposDeHabilidades valor={['Excel']} onChange={() => {}} sugerencias={['Excel', 'Redes']} />,
   )
-  expect(habilidades).toContain('Otra habilidad')
+  expect(habilidades).toContain('Agrega otra')
+  expect(habilidades).toContain('Agregar')
 
   const horario = renderToStaticMarkup(<CamposDeHorario valor={[]} onChange={() => {}} />)
+  expect(horario).toContain('Otras horas o materias')
+  expect(horario).toContain('<details class="horario-otras">')
   expect(horario).toContain('Agregar clase')
   expect(horario).toContain('8:00')
 
-  const juego = renderToStaticMarkup(
-    <JuegoDeGustos valor={RONDAS.map(() => null)} onChange={() => {}} />,
+  const horarioConError = renderToStaticMarkup(
+    <CamposDeHorario valor={[]} onChange={() => {}} error="Revisa tus clases." />,
   )
-  expect(juego).toContain('Ronda 1 de 6')
+  expect(horarioConError).toContain('<details class="horario-otras" open="">')
+
+  const juego = renderToStaticMarkup(
+    <JuegoDeGustos
+      valor={RONDAS.map(() => null)}
+      onChange={() => {}}
+      ronda={0}
+      alCambiarRonda={() => {}}
+      alCompletar={() => {}}
+      cargando={false}
+    />,
+  )
+  expect(juego).toContain('Sin pensarlo mucho. 1 de 6')
   expect(juego).toContain('Arreglar algo dañado')
+  expect(juego).toContain('/dibujos/computadora.svg')
+  expect(juego).not.toContain('rondas-navegacion')
 
   const sector = renderToStaticMarkup(
     <CampoDeSector valor={null} onChange={() => {}} barrios={['La Gasca', 'La Floresta']} />,

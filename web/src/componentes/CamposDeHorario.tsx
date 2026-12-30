@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from 'react'
+import { useEffect, useState, type ComponentProps, type ReactNode } from 'react'
 import type { components } from '../api/tipos'
 import { DIAS, HORAS, mostrarHora } from '../utilidades/horas'
 import { chocan, MAXIMO_DE_CLASES } from '../validadores/horario'
@@ -37,6 +37,12 @@ function Selector({ etiqueta, children, ...resto }: { etiqueta: string; children
  * También lo usa Mi perfil.
  */
 export function CamposDeHorario({ valor, onChange, error }: Props) {
+  const [abierto, setAbierto] = useState(Boolean(error))
+
+  useEffect(() => {
+    if (error) setAbierto(true)
+  }, [error])
+
   // Tocar un bloque ocupado quita las clases que lo cruzan; uno libre agrega esa clase.
   function alternar(bloque: Clase) {
     const ocupado = valor.some((clase) => chocan(clase, bloque))
@@ -90,68 +96,79 @@ export function CamposDeHorario({ valor, onChange, error }: Props) {
         </table>
       </div>
 
-      <p className="ayuda">Si una clase tiene otras horas o quieres poner la materia, escríbela aquí.</p>
-      {valor.length > 0 && (
-        <ul className="clases">
-          {valor.map((clase, indice) => (
-            <li key={indice} className="clase">
-              <Selector
-                etiqueta="Día"
-                value={clase.dia}
-                onChange={(evento) => cambiar(indice, { dia: evento.target.value as Clase['dia'] })}
-              >
-                {DIAS.map(({ codigo, nombre }) => (
-                  <option key={codigo} value={codigo}>
-                    {nombre}
-                  </option>
-                ))}
-              </Selector>
-              <Selector
-                etiqueta="Desde"
-                value={clase.desde}
-                onChange={(evento) => cambiar(indice, { desde: evento.target.value })}
-              >
-                {HORAS.map((hora) => (
-                  <option key={hora} value={hora}>
-                    {mostrarHora(hora)}
-                  </option>
-                ))}
-              </Selector>
-              <Selector
-                etiqueta="Hasta"
-                value={clase.hasta}
-                onChange={(evento) => cambiar(indice, { hasta: evento.target.value })}
-              >
-                {HORAS.map((hora) => (
-                  <option key={hora} value={hora}>
-                    {mostrarHora(hora)}
-                  </option>
-                ))}
-              </Selector>
-              <Campo
-                etiqueta="Materia (opcional)"
-                value={clase.materia ?? ''}
-                maxLength={60}
-                onChange={(evento) => cambiar(indice, { materia: evento.target.value })}
-              />
-              <Boton variante="borde" chico onClick={() => quitar(indice)}>
-                Quitar
-              </Boton>
-            </li>
-          ))}
-        </ul>
-      )}
-      <Boton
-        variante="borde"
-        chico
-        disabled={lleno}
-        onClick={() => onChange([...valor, { dia: 'LUNES', desde: '07:00', hasta: '08:00' }])}
+      <details
+        className="horario-otras"
+        open={abierto}
+        onToggle={(evento) => setAbierto(evento.currentTarget.open)}
       >
-        Agregar clase
-      </Boton>
-      <p className="ayuda">
-        {valor.length} {valor.length === 1 ? 'clase' : 'clases'} de {MAXIMO_DE_CLASES} posibles.
-      </p>
+        <summary>Otras horas o materias</summary>
+        <div className="horario-otras-contenido">
+          <p className="ayuda">
+            Si una clase tiene otras horas o quieres poner la materia, escríbela aquí.
+          </p>
+          {valor.length > 0 && (
+            <ul className="clases">
+              {valor.map((clase, indice) => (
+                <li key={indice} className="clase">
+                  <Selector
+                    etiqueta="Día"
+                    value={clase.dia}
+                    onChange={(evento) => cambiar(indice, { dia: evento.target.value as Clase['dia'] })}
+                  >
+                    {DIAS.map(({ codigo, nombre }) => (
+                      <option key={codigo} value={codigo}>
+                        {nombre}
+                      </option>
+                    ))}
+                  </Selector>
+                  <Selector
+                    etiqueta="Desde"
+                    value={clase.desde}
+                    onChange={(evento) => cambiar(indice, { desde: evento.target.value })}
+                  >
+                    {HORAS.map((hora) => (
+                      <option key={hora} value={hora}>
+                        {mostrarHora(hora)}
+                      </option>
+                    ))}
+                  </Selector>
+                  <Selector
+                    etiqueta="Hasta"
+                    value={clase.hasta}
+                    onChange={(evento) => cambiar(indice, { hasta: evento.target.value })}
+                  >
+                    {HORAS.map((hora) => (
+                      <option key={hora} value={hora}>
+                        {mostrarHora(hora)}
+                      </option>
+                    ))}
+                  </Selector>
+                  <Campo
+                    etiqueta="Materia (opcional)"
+                    value={clase.materia ?? ''}
+                    maxLength={60}
+                    onChange={(evento) => cambiar(indice, { materia: evento.target.value })}
+                  />
+                  <Boton variante="borde" chico onClick={() => quitar(indice)}>
+                    Quitar
+                  </Boton>
+                </li>
+              ))}
+            </ul>
+          )}
+          <Boton
+            variante="borde"
+            chico
+            disabled={lleno}
+            onClick={() => onChange([...valor, { dia: 'LUNES', desde: '07:00', hasta: '08:00' }])}
+          >
+            Agregar clase
+          </Boton>
+          <p className="ayuda">
+            {valor.length} {valor.length === 1 ? 'clase' : 'clases'} de {MAXIMO_DE_CLASES} posibles.
+          </p>
+        </div>
+      </details>
       {error && (
         <p className="campo-error" role="alert">
           {error}

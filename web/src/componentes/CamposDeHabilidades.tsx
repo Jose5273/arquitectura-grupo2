@@ -9,12 +9,19 @@ interface Props {
   /** Las habilidades de la carrera en GET /catalogos. */
   sugerencias: string[]
   error?: string
+  ocultarSubtitulos?: boolean
 }
 
 const igual = (una: string, otra: string) => una.trim().toLowerCase() === otra.trim().toLowerCase()
 
 /** Elegir de las sugeridas o escribir otras, de 2 a 15. También lo usa Mi perfil. */
-export function CamposDeHabilidades({ valor, onChange, sugerencias, error }: Props) {
+export function CamposDeHabilidades({
+  valor,
+  onChange,
+  sugerencias,
+  error,
+  ocultarSubtitulos = false,
+}: Props) {
   const [nueva, setNueva] = useState('')
   const tiene = (habilidad: string) => valor.some((una) => igual(una, habilidad))
   const lleno = valor.length >= MAXIMO_DE_HABILIDADES
@@ -33,7 +40,9 @@ export function CamposDeHabilidades({ valor, onChange, sugerencias, error }: Pro
     <div className="grupo-de-campos">
       {sugerencias.length > 0 && (
         <fieldset className="chips">
-          <legend>Sugeridas para tu carrera</legend>
+          <legend className={ocultarSubtitulos ? 'solo-lector' : undefined}>
+            Sugeridas para tu carrera
+          </legend>
           {sugerencias.map((habilidad) => (
             <button
               key={habilidad}
@@ -50,7 +59,9 @@ export function CamposDeHabilidades({ valor, onChange, sugerencias, error }: Pro
       )}
       {propias.length > 0 && (
         <fieldset className="chips">
-          <legend>Agregadas por ti</legend>
+          <legend className={ocultarSubtitulos ? 'solo-lector' : undefined}>
+            Agregadas por ti
+          </legend>
           {propias.map((habilidad) => (
             <button
               key={habilidad}
@@ -67,7 +78,7 @@ export function CamposDeHabilidades({ valor, onChange, sugerencias, error }: Pro
       )}
       <div className="agregar">
         <Campo
-          etiqueta="Otra habilidad"
+          etiqueta="Agrega otra"
           value={nueva}
           maxLength={24}
           disabled={lleno}

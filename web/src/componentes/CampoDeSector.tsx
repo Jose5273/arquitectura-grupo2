@@ -8,17 +8,29 @@ interface Props {
   /** Nombres de los barrios de GET /catalogos. */
   barrios: string[]
   error?: string
+  etiqueta?: string
+  ayuda?: string
+  mostrarEtiquetaDePrivacidad?: boolean
 }
 
 /** Sector donde vive: opcional y privado. También lo usa Mi perfil. */
-export function CampoDeSector({ valor, onChange, barrios, error }: Props) {
+export function CampoDeSector({
+  valor,
+  onChange,
+  barrios,
+  error,
+  etiqueta = 'Sector donde vives',
+  ayuda = 'Es opcional. Sirve para avisarte qué trabajos quedan cerca de tu casa.',
+  mostrarEtiquetaDePrivacidad = true,
+}: Props) {
   const id = useId()
   const descripcion = error ? `${id}-ayuda ${id}-error` : `${id}-ayuda`
 
   return (
     <div className="campo">
       <label htmlFor={id}>
-        Sector donde vives <Etiqueta tono="clara">Solo tú lo ves</Etiqueta>
+        {etiqueta}{' '}
+        {mostrarEtiquetaDePrivacidad && <Etiqueta tono="clara">Solo tú lo ves</Etiqueta>}
       </label>
       <select
         id={id}
@@ -35,7 +47,7 @@ export function CampoDeSector({ valor, onChange, barrios, error }: Props) {
         ))}
       </select>
       <p id={`${id}-ayuda`} className="ayuda">
-        Es opcional. Sirve para avisarte qué trabajos quedan cerca de tu casa.
+        {ayuda}
       </p>
       {error && (
         <p id={`${id}-error`} className="campo-error" role="alert">
