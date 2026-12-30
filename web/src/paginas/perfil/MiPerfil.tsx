@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { direccionDeFoto } from '../../api/arquitecturas'
 import { pedir } from '../../api/cliente'
@@ -10,12 +10,15 @@ import { useCatalogos } from '../../hooks/useCatalogos'
 import { useSesion } from '../../hooks/useSesion'
 import { formatearFecha, textoDeError } from '../../utilidades/formatos'
 import { mostrarHora, nombreDelDia } from '../../utilidades/horas'
+import { resumenDeGustos } from '../../utilidades/juego'
 import {
   formatearExperiencia,
   formatearOcupacion,
   formatearSectorPrivado,
+  perfilConElecciones,
   quitarDeGuardados,
 } from '../../utilidades/perfil'
+import { JuegoDeGustos } from '../cuentas/JuegoDeGustos'
 import { Cargando, ErrorConReintentar, Vacio } from '../trabajos/estados'
 import { VistaRapida } from '../trabajos/VistaRapida'
 import { ListaDeTrabajos } from '../trabajos/ListaDeTrabajos'
@@ -28,6 +31,7 @@ type Calificacion = Esquemas['Calificacion']
 type PaginaDeRecomendaciones = Esquemas['PaginaDeRecomendaciones']
 type Recomendacion = Esquemas['Recomendacion']
 type Catalogos = Esquemas['Catalogos']
+type Gusto = Esquemas['Gusto']
 
 export async function cargarCantidadDeTrabajosTerminados(
   consultar: () => Promise<Esquemas['Trabajo'][]> = () =>
@@ -39,6 +43,124 @@ export async function cargarCantidadDeTrabajosTerminados(
   } catch {
     return null
   }
+}
+
+export function ArcosDeGustos({
+  elecciones,
+  gustos,
+  alJugar,
+}: {
+  elecciones: Gusto[]
+  gustos: Catalogos['gustos']
+  alJugar?: () => void
+}) {
+  const { titulo, arcos } = resumenDeGustos(elecciones, gustos)
+  const tituloPersonal = titulo.replace(/^Lo tuyo/, 'Lo mío')
+  return (
+    <section className="perfil-seccion" aria-label="Tu estilo de trabajo">
+      <h2>{tituloPersonal}</h2>
+      <ul className="perfil-gustos-arcos">
+        {arcos.map((arco) => (
+          <li key={arco.codigo} className="perfil-gusto">
+            <span className="perfil-gusto-marco" aria-hidden="true">
+              <span
+                className={`perfil-gusto-relleno ${arco.esGanador ? 'ganador' : ''}`}
+                style={{ height: `${Math.round(arco.proporcion * 100)}%` }}
+              />
+            </span>
+            <span className="perfil-gusto-nombre">
+              {arco.nombre}{' '}
+              <span className="sr-only">
+                : {arco.veces} de {arco.apariciones}
+              </span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      {alJugar && (
+        <div className="perfil-jugar-envoltura">
+          <Boton variante="borde" onClick={alJugar}>
+            Jugar otra vez
+          </Boton>
+        </div>
+      )}
+    </section>
+  )
+}
+
+function ModalJuegoDeGustos({
+  perfilOriginal,
+  alGuardar,
+  alCerrar,
+}: {
+  perfilOriginal: Esquemas['EstudianteEditable']
+  alGuardar: (actualizado: Estudiante) => void
+  alCerrar: () => void
+}) {
+  const dialogo = useRef<HTMLDialogElement>(null)
+  const tituloId = useId()
+  const [valor, setValor] = useState<(Gusto | null)[]>(() => Array(6).fill(null))
+  const [ronda, setRonda] = useState(0)
+  const [pendiente, setPendiente] = useState<Gusto[] | null>(null)
+  const [cargando, setCargando] = useState(false)
+  const [error, setError] = useState<string | undefined>(undefined)
+
+  useEffect(() => {
+    dialogo.current?.showModal()
+  }, [])
+
+  async function guardarElecciones(elecciones: Gusto[]) {
+    setPendiente(elecciones)
+    setCargando(true)
+    setError(undefined)
+    try {
+      const cuerpo = perfilConElecciones(perfilOriginal, elecciones)
+      const actualizado = await pedir('put', '/estudiantes/yo', { cuerpo })
+      alGuardar(actualizado)
+    } catch (fallo) {
+      setError(textoDeError(fallo))
+    } finally {
+      setCargando(false)
+    }
+  }
+
+  return (
+    <dialog
+      ref={dialogo}
+      className="juego-dialogo"
+      aria-labelledby={tituloId}
+      onClose={alCerrar}
+    >
+      <div className="juego-caja">
+        <button
+          type="button"
+          className="juego-cerrar"
+          aria-label="Cerrar"
+          autoFocus
+          onClick={() => dialogo.current?.close()}
+        >
+          ×
+        </button>
+        <h2 id={tituloId}>¿Qué prefieres hacer?</h2>
+        <JuegoDeGustos
+          valor={valor}
+          onChange={setValor}
+          ronda={ronda}
+          alCambiarRonda={setRonda}
+          alCompletar={guardarElecciones}
+          cargando={cargando}
+          error={error}
+        />
+        {error && pendiente && !cargando && (
+          <div className="juego-reintentar">
+            <Boton type="button" onClick={() => guardarElecciones(pendiente)}>
+              Reintentar guardar
+            </Boton>
+          </div>
+        )}
+      </div>
+    </dialog>
+  )
 }
 
 export function FichaDeDatosPersonales({
@@ -218,6 +340,7 @@ export function MiPerfil() {
   const [trabajosTerminados, setTrabajosTerminados] = useState<number | null>(null)
 
   const [editando, setEditando] = useState(false)
+  const [jugando, setJugando] = useState(false)
   const [avisoGuardado, setAvisoGuardado] = useState('')
 
   const [calificaciones, setCalificaciones] = useState<Calificacion[] | null>(null)
@@ -375,6 +498,30 @@ export function MiPerfil() {
           </>
         )}
       </section>
+
+      {estudiante?.perfil && catalogos && !editando && (
+        <ArcosDeGustos
+          elecciones={estudiante.perfil.elecciones}
+          gustos={catalogos.gustos}
+          alJugar={() => {
+            setAvisoGuardado('')
+            setJugando(true)
+          }}
+        />
+      )}
+
+      {jugando && estudiante?.perfil && (
+        <ModalJuegoDeGustos
+          perfilOriginal={estudiante.perfil}
+          alGuardar={(actualizado) => {
+            setEstudiante(actualizado)
+            setJugando(false)
+            setAvisoGuardado('Preferencias actualizadas en tu perfil.')
+            setReintentoGuardados((n) => n + 1)
+          }}
+          alCerrar={() => setJugando(false)}
+        />
+      )}
 
       <SeccionGuardados
         pagina={guardados}

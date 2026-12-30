@@ -7,11 +7,12 @@ import { estado } from '../../api/ejemplos/estado'
 import { ErrorDeApi } from '../../api/errores'
 import { guardarSesion } from '../../api/sesion'
 import { alternarGuardado, BotonGuardar } from '../../componentes/BotonGuardar'
-import { armarPerfilCompleto, borradorDesdePerfil } from '../../utilidades/perfil'
+import { armarPerfilCompleto, borradorDesdePerfil, perfilConElecciones } from '../../utilidades/perfil'
 import { VistaDeDetalle } from '../trabajos/DetalleDeTrabajo'
 import { VistaRapida } from '../trabajos/VistaRapida'
 import { FormularioDePerfil } from './FormularioDePerfil'
 import {
+  ArcosDeGustos,
   cargarCantidadDeTrabajosTerminados,
   FichaDeDatosPersonales,
   SeccionGuardados,
@@ -290,4 +291,40 @@ test('la sección de guardados muestra las ofertas guardadas y su estado vacío'
   )
   expect(vacia).toContain('Todavía no tienes trabajos guardados')
   expect(vacia).toContain('Explorar trabajos')
+})
+
+test('los arcos de gustos muestran el ganador en terracota honda y los conteos accesibles', () => {
+  const html = ver(
+    <ArcosDeGustos
+      elecciones={estudianteInicial.perfil!.elecciones}
+      gustos={catalogos.gustos}
+      alJugar={() => {}}
+    />,
+  )
+  expect(html).toContain('Lo mío es arreglar cosas')
+  expect(html).toContain('Jugar otra vez')
+  expect(html).toContain('perfil-gusto-relleno ganador')
+  expect(html).toContain('3 de 3')
+})
+
+test('guardar nuevas elecciones del juego no borra ningún campo del perfil', async () => {
+  const antes = await pedir('get', '/estudiantes/yo')
+  const nuevas: ('CREAR' | 'ORGANIZAR')[] = [
+    'CREAR',
+    'CREAR',
+    'ORGANIZAR',
+    'CREAR',
+    'CREAR',
+    'ORGANIZAR',
+  ]
+  const cuerpo = perfilConElecciones(antes.perfil!, nuevas)
+  const actualizado = await pedir('put', '/estudiantes/yo', { cuerpo })
+
+  expect(actualizado.perfil?.elecciones).toEqual(nuevas)
+  expect(actualizado.perfil?.carrera).toBe(antes.perfil?.carrera)
+  expect(actualizado.perfil?.semestre).toBe(antes.perfil?.semestre)
+  expect(actualizado.perfil?.fechaNacimiento).toBe(antes.perfil?.fechaNacimiento)
+  expect(actualizado.perfil?.habilidades).toEqual(antes.perfil?.habilidades)
+  expect(actualizado.perfil?.sector).toBe(antes.perfil?.sector)
+  expect(actualizado.perfil?.clases).toEqual(antes.perfil?.clases)
 })
