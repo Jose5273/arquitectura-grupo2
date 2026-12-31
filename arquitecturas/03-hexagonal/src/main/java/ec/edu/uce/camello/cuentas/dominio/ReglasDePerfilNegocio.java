@@ -7,9 +7,9 @@ import java.util.Locale;
 import java.util.Set;
 
 import ec.edu.uce.camello.cuentas.NegocioEditable;
-import ec.edu.uce.camello.errores.CampoInvalido;
-import ec.edu.uce.camello.errores.ErrorDeDatosInvalidos;
-import ec.edu.uce.camello.errores.TextoInvalido;
+import ec.edu.uce.camello.dominio.errores.CampoInvalido;
+import ec.edu.uce.camello.dominio.errores.ErrorDeDatosInvalidos;
+import ec.edu.uce.camello.dominio.errores.TextoInvalido;
 
 /** Reglas del perfil del negocio: datos, promesas, estilo y revisión simulada. Sin Spring ni base de datos. */
 public final class ReglasDePerfilNegocio {

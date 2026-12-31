@@ -15,14 +15,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import ec.edu.uce.camello.catalogos.CatalogoServicio;
-import ec.edu.uce.camello.catalogos.Catalogos;
+import ec.edu.uce.camello.dominio.catalogos.Catalogos;
 import ec.edu.uce.camello.cuentas.AlmacenDeFotos;
 import ec.edu.uce.camello.cuentas.ArchivoDeFoto;
 import ec.edu.uce.camello.cuentas.ConsultaDeCuentasServicio;
 import ec.edu.uce.camello.cuentas.DatosDelLocal;
-import ec.edu.uce.camello.cuentas.dominio.Rol;
-import ec.edu.uce.camello.errores.CodigoDeError;
-import ec.edu.uce.camello.errores.ErrorDeNegocio;
+import ec.edu.uce.camello.dominio.cuentas.Rol;
+import ec.edu.uce.camello.dominio.errores.CodigoDeError;
+import ec.edu.uce.camello.dominio.errores.ErrorDeNegocio;
+import ec.edu.uce.camello.dominio.ofertas.Oferta;
 
 @Service
 public class OfertaServicio {

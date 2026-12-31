@@ -2,7 +2,7 @@ package ec.edu.uce.camello.emparejamiento;
 
 import java.util.Comparator;
 
-import ec.edu.uce.camello.ofertas.Oferta;
+import ec.edu.uce.camello.dominio.ofertas.Oferta;
 
 public record Recomendacion(
         Oferta oferta,

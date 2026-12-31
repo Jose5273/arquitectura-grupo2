@@ -14,8 +14,9 @@ import javax.imageio.ImageIO;
 
 import org.junit.jupiter.api.Test;
 
-import ec.edu.uce.camello.errores.CampoInvalido;
-import ec.edu.uce.camello.errores.ErrorDeDatosInvalidos;
+import ec.edu.uce.camello.dominio.cuentas.Rol;
+import ec.edu.uce.camello.dominio.errores.CampoInvalido;
+import ec.edu.uce.camello.dominio.errores.ErrorDeDatosInvalidos;
 
 /** Reglas puras de cuentas: correo institucional, datos de registro, foto y términos. */
 class ReglasDeCuentaTest {

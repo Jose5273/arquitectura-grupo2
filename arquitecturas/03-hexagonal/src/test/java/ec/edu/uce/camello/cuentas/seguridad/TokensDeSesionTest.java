@@ -11,9 +11,9 @@ import java.util.Base64;
 import org.junit.jupiter.api.Test;
 
 import ec.edu.uce.camello.cuentas.dominio.Huellas;
-import ec.edu.uce.camello.cuentas.dominio.Rol;
-import ec.edu.uce.camello.errores.CodigoDeError;
-import ec.edu.uce.camello.errores.ErrorDeNegocio;
+import ec.edu.uce.camello.dominio.cuentas.Rol;
+import ec.edu.uce.camello.dominio.errores.CodigoDeError;
+import ec.edu.uce.camello.dominio.errores.ErrorDeNegocio;
 
 /** Pruebas puras de los JWT propios (HS256) y las huellas HMAC. */
 class TokensDeSesionTest {

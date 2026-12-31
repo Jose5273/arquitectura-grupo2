@@ -39,7 +39,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder;
 
 import ec.edu.uce.camello.CamelloApplication;
-import ec.edu.uce.camello.cuentas.dominio.Rol;
+import ec.edu.uce.camello.dominio.cuentas.Rol;
 import ec.edu.uce.pruebas.PruebaConDatos;
 import tools.jackson.databind.json.JsonMapper;
 

@@ -8,8 +8,8 @@ import java.util.Map;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
-import ec.edu.uce.camello.cuentas.Nota;
-import ec.edu.uce.camello.cuentas.NotaDelNegocio;
+import ec.edu.uce.camello.dominio.cuentas.Nota;
+import ec.edu.uce.camello.dominio.cuentas.NotaDelNegocio;
 
 /** Promedios del estudiante y del negocio. Una nota cuenta solo cuando los dos calificaron ese periodo. */
 @Repository

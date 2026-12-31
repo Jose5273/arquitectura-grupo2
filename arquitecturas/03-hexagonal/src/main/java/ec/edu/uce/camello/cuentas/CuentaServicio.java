@@ -7,8 +7,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import ec.edu.uce.camello.cuentas.dominio.ReglasDeCuenta;
-import ec.edu.uce.camello.errores.CodigoDeError;
-import ec.edu.uce.camello.errores.ErrorDeNegocio;
+import ec.edu.uce.camello.dominio.errores.CodigoDeError;
+import ec.edu.uce.camello.dominio.errores.ErrorDeNegocio;
 
 /** Registra la cuenta, guarda su foto y envía el primer código al correo. */
 @Service

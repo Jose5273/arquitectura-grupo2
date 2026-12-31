@@ -1,4 +1,4 @@
-package ec.edu.uce.camello.ofertas;
+package ec.edu.uce.camello.dominio.ofertas;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -29,13 +29,13 @@ public record Oferta(
         return CERRADA.equals(estado);
     }
 
-    Oferta conNegocio(String nombre, String barrioDelNegocio) {
+    public Oferta conNegocio(String nombre, String barrioDelNegocio) {
         return new Oferta(id, estado, negocioId, nombre, barrioDelNegocio, titulo, descripcion, tareas,
                 categoria, habilidades, turno, pagoPorDia, pagoMensualEstimado, formaDePago, fotoUrl,
                 publicadaEn);
     }
 
-    Oferta conFoto(String nuevaFotoUrl) {
+    public Oferta conFoto(String nuevaFotoUrl) {
         return new Oferta(id, estado, negocioId, nombreNegocio, barrio, titulo, descripcion, tareas,
                 categoria, habilidades, turno, pagoPorDia, pagoMensualEstimado, formaDePago, nuevaFotoUrl,
                 publicadaEn);

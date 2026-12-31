@@ -5,9 +5,11 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
-import ec.edu.uce.camello.cuentas.dominio.Rol;
-import ec.edu.uce.camello.errores.CodigoDeError;
-import ec.edu.uce.camello.errores.ErrorDeNegocio;
+import ec.edu.uce.camello.dominio.cuentas.DatosDelPostulante;
+import ec.edu.uce.camello.dominio.cuentas.PerfilDelEstudiante;
+import ec.edu.uce.camello.dominio.cuentas.Rol;
+import ec.edu.uce.camello.dominio.errores.CodigoDeError;
+import ec.edu.uce.camello.dominio.errores.ErrorDeNegocio;
 
 /** Lo que Cuentas le presta a las otras partes, para que ninguna lea sus tablas. */
 @Service

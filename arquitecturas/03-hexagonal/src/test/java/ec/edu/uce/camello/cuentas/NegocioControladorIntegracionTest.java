@@ -24,7 +24,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 
-import ec.edu.uce.camello.cuentas.dominio.Rol;
+import ec.edu.uce.camello.dominio.cuentas.Rol;
 import ec.edu.uce.pruebas.PruebaConDatos;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;

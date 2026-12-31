@@ -11,9 +11,9 @@ import java.util.UUID;
 
 import ec.edu.uce.camello.cuentas.dominio.Huellas;
 import ec.edu.uce.camello.cuentas.dominio.ReglasDeSesion;
-import ec.edu.uce.camello.cuentas.dominio.Rol;
-import ec.edu.uce.camello.errores.CodigoDeError;
-import ec.edu.uce.camello.errores.ErrorDeNegocio;
+import ec.edu.uce.camello.dominio.cuentas.Rol;
+import ec.edu.uce.camello.dominio.errores.CodigoDeError;
+import ec.edu.uce.camello.dominio.errores.ErrorDeNegocio;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 

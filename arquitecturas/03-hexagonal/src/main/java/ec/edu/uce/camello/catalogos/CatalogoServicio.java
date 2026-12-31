@@ -2,6 +2,8 @@ package ec.edu.uce.camello.catalogos;
 
 import org.springframework.stereotype.Service;
 
+import ec.edu.uce.camello.dominio.catalogos.Catalogos;
+
 @Service
 public class CatalogoServicio {
 

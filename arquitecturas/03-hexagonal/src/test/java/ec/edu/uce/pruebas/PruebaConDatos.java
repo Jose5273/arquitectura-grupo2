@@ -16,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 
 import ec.edu.uce.camello.CamelloApplication;
-import ec.edu.uce.camello.cuentas.dominio.Rol;
+import ec.edu.uce.camello.dominio.cuentas.Rol;
 import ec.edu.uce.camello.cuentas.seguridad.TokensDeSesion;
 
 /** Crea estudiantes, negocios y ofertas para una prueba. Al terminar, todo se deshace. */

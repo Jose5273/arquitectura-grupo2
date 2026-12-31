@@ -13,9 +13,9 @@ import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 import ec.edu.uce.camello.cuentas.NegocioEditable;
-import ec.edu.uce.camello.errores.CampoInvalido;
-import ec.edu.uce.camello.errores.CodigoDeError;
-import ec.edu.uce.camello.errores.ErrorDeDatosInvalidos;
+import ec.edu.uce.camello.dominio.errores.CampoInvalido;
+import ec.edu.uce.camello.dominio.errores.CodigoDeError;
+import ec.edu.uce.camello.dominio.errores.ErrorDeDatosInvalidos;
 
 /** Reglas puras del perfil del negocio: sin Spring ni base de datos. */
 class ReglasDePerfilNegocioTest {

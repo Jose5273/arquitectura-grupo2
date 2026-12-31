@@ -5,7 +5,7 @@ import java.time.YearMonth;
 import java.time.ZoneId;
 import java.util.Optional;
 
-import ec.edu.uce.camello.ofertas.Turno;
+import ec.edu.uce.camello.dominio.ofertas.Turno;
 
 /** Dice qué mes se puede calificar ahora. Está vacío si el trabajo todavía no se puede calificar. */
 public final class PeriodoDeCalificacion {

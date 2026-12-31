@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import ec.edu.uce.camello.cuentas.dominio.Rol;
+import ec.edu.uce.camello.dominio.cuentas.Rol;
 import ec.edu.uce.camello.cuentas.seguridad.RequiereRol;
 import ec.edu.uce.camello.cuentas.seguridad.SesionAutenticada;
 import jakarta.validation.Valid;

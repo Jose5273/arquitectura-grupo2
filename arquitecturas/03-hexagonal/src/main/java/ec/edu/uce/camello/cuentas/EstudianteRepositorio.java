@@ -10,6 +10,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import ec.edu.uce.camello.cuentas.dominio.ReglasDePerfilEstudiante;
+import ec.edu.uce.camello.dominio.cuentas.ClaseDelEstudiante;
+import ec.edu.uce.camello.dominio.cuentas.PerfilDelEstudiante;
 
 /** Acceso a las tablas del perfil del estudiante: estudiante, clase, estudiante_habilidad y eleccion. */
 @Repository

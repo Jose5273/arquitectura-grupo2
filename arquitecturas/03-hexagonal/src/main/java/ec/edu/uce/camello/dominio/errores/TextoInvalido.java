@@ -1,4 +1,4 @@
-package ec.edu.uce.camello.errores;
+package ec.edu.uce.camello.dominio.errores;
 
 /** Detecta textos con caracteres que la base de datos no admite, como el carácter nulo. */
 public final class TextoInvalido {

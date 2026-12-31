@@ -11,8 +11,8 @@ import ec.edu.uce.camello.cuentas.dominio.ReglasDeCuenta;
 import ec.edu.uce.camello.cuentas.dominio.ReglasDeSesion;
 import ec.edu.uce.camello.cuentas.seguridad.SesionAutenticada;
 import ec.edu.uce.camello.cuentas.seguridad.TokensDeSesion;
-import ec.edu.uce.camello.errores.CodigoDeError;
-import ec.edu.uce.camello.errores.ErrorDeNegocio;
+import ec.edu.uce.camello.dominio.errores.CodigoDeError;
+import ec.edu.uce.camello.dominio.errores.ErrorDeNegocio;
 
 /** Pide códigos, inicia sesión con código, renueva tokens de uso único y cierra sesión. */
 @Service

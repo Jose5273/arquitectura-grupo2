@@ -1,4 +1,4 @@
-package ec.edu.uce.camello.errores;
+package ec.edu.uce.camello.dominio.errores;
 
 import java.util.List;
 

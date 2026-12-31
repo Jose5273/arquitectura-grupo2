@@ -1,4 +1,4 @@
-package ec.edu.uce.camello.catalogos;
+package ec.edu.uce.camello.dominio.catalogos;
 
 import java.util.List;
 

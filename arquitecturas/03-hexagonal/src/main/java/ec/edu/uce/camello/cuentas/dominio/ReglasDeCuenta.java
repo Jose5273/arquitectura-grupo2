@@ -14,9 +14,10 @@ import javax.imageio.ImageReader;
 import javax.imageio.stream.ImageInputStream;
 import javax.imageio.stream.MemoryCacheImageInputStream;
 
-import ec.edu.uce.camello.errores.CampoInvalido;
-import ec.edu.uce.camello.errores.ErrorDeDatosInvalidos;
-import ec.edu.uce.camello.errores.TextoInvalido;
+import ec.edu.uce.camello.dominio.cuentas.Rol;
+import ec.edu.uce.camello.dominio.errores.CampoInvalido;
+import ec.edu.uce.camello.dominio.errores.ErrorDeDatosInvalidos;
+import ec.edu.uce.camello.dominio.errores.TextoInvalido;
 
 /** Reglas de registro, ingreso y datos de una cuenta. Sin Spring ni base de datos. */
 public final class ReglasDeCuenta {

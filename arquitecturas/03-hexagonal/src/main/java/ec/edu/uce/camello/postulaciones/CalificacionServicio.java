@@ -15,15 +15,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import ec.edu.uce.camello.cuentas.ConsultaDeCuentasServicio;
-import ec.edu.uce.camello.cuentas.DatosDelPostulante;
-import ec.edu.uce.camello.cuentas.dominio.Rol;
+import ec.edu.uce.camello.dominio.cuentas.DatosDelPostulante;
+import ec.edu.uce.camello.dominio.cuentas.Rol;
 import ec.edu.uce.camello.cuentas.seguridad.SesionAutenticada;
-import ec.edu.uce.camello.errores.CampoInvalido;
-import ec.edu.uce.camello.errores.CodigoDeError;
-import ec.edu.uce.camello.errores.ErrorDeDatosInvalidos;
-import ec.edu.uce.camello.errores.ErrorDeNegocio;
-import ec.edu.uce.camello.errores.TextoInvalido;
-import ec.edu.uce.camello.ofertas.Oferta;
+import ec.edu.uce.camello.dominio.errores.CampoInvalido;
+import ec.edu.uce.camello.dominio.errores.CodigoDeError;
+import ec.edu.uce.camello.dominio.errores.ErrorDeDatosInvalidos;
+import ec.edu.uce.camello.dominio.errores.ErrorDeNegocio;
+import ec.edu.uce.camello.dominio.errores.TextoInvalido;
+import ec.edu.uce.camello.dominio.ofertas.Oferta;
 import ec.edu.uce.camello.ofertas.OfertaServicio;
 
 @Service

@@ -1,4 +1,4 @@
-package ec.edu.uce.camello.errores;
+package ec.edu.uce.camello.adaptador.entrada.web;
 
 import java.net.URI;
 import java.util.List;
@@ -19,6 +19,11 @@ import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
+
+import ec.edu.uce.camello.dominio.errores.CampoInvalido;
+import ec.edu.uce.camello.dominio.errores.CodigoDeError;
+import ec.edu.uce.camello.dominio.errores.ErrorDeDatosInvalidos;
+import ec.edu.uce.camello.dominio.errores.ErrorDeNegocio;
 
 @RestControllerAdvice
 public class ManejadorDeErrores {

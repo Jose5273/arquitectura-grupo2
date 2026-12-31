@@ -1,4 +1,4 @@
-package ec.edu.uce.camello.cuentas;
+package ec.edu.uce.camello.dominio.cuentas;
 
 import java.time.LocalTime;
 

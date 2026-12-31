@@ -8,7 +8,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import ec.edu.uce.camello.cuentas.dominio.ReglasDeCuenta;
-import ec.edu.uce.camello.cuentas.dominio.Rol;
+import ec.edu.uce.camello.dominio.cuentas.Rol;
 
 /** Acceso a las tablas de cuentas: cuenta, estudiante y negocio. */
 @Repository

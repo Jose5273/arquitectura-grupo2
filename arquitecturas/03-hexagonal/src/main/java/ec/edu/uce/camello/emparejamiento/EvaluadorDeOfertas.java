@@ -5,9 +5,9 @@ import static java.util.stream.Collectors.toMap;
 import java.util.Map;
 import java.util.Set;
 
-import ec.edu.uce.camello.catalogos.Catalogos;
-import ec.edu.uce.camello.ofertas.Oferta;
-import ec.edu.uce.camello.ofertas.Turno;
+import ec.edu.uce.camello.dominio.catalogos.Catalogos;
+import ec.edu.uce.camello.dominio.ofertas.Oferta;
+import ec.edu.uce.camello.dominio.ofertas.Turno;
 
 /** Compara las ofertas con un solo estudiante: su semana, su afinidad y su casa. */
 public class EvaluadorDeOfertas {

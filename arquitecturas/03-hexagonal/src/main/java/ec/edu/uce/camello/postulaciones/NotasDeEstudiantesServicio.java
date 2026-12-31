@@ -2,7 +2,7 @@ package ec.edu.uce.camello.postulaciones;
 
 import org.springframework.stereotype.Service;
 
-import ec.edu.uce.camello.cuentas.Nota;
+import ec.edu.uce.camello.dominio.cuentas.Nota;
 import ec.edu.uce.camello.cuentas.NotasDeEstudiantes;
 
 /**

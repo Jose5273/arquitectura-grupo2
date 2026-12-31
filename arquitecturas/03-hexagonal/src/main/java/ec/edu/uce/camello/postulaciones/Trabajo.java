@@ -1,6 +1,6 @@
 package ec.edu.uce.camello.postulaciones;
 
-import ec.edu.uce.camello.ofertas.Oferta;
+import ec.edu.uce.camello.dominio.ofertas.Oferta;
 
 /** Aquí sí va la dirección exacta: un trabajo existe solo desde que aceptan al estudiante. */
 public record Trabajo(

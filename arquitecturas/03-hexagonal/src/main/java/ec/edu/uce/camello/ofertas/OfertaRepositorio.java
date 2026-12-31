@@ -13,6 +13,9 @@ import java.util.Optional;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import ec.edu.uce.camello.dominio.ofertas.Oferta;
+import ec.edu.uce.camello.dominio.ofertas.Turno;
+
 @Repository
 public class OfertaRepositorio {
 

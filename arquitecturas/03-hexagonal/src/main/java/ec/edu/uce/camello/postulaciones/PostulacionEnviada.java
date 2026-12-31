@@ -3,7 +3,7 @@ package ec.edu.uce.camello.postulaciones;
 import java.time.Instant;
 
 import ec.edu.uce.camello.emparejamiento.Afinidad;
-import ec.edu.uce.camello.ofertas.Oferta;
+import ec.edu.uce.camello.dominio.ofertas.Oferta;
 
 public record PostulacionEnviada(
         long id,

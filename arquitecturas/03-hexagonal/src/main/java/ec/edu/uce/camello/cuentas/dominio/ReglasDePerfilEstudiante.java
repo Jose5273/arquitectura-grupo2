@@ -13,11 +13,11 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 import ec.edu.uce.camello.cuentas.Clase;
-import ec.edu.uce.camello.cuentas.ClaseDelEstudiante;
+import ec.edu.uce.camello.dominio.cuentas.ClaseDelEstudiante;
 import ec.edu.uce.camello.cuentas.EstudianteEditable;
-import ec.edu.uce.camello.errores.CampoInvalido;
-import ec.edu.uce.camello.errores.ErrorDeDatosInvalidos;
-import ec.edu.uce.camello.errores.TextoInvalido;
+import ec.edu.uce.camello.dominio.errores.CampoInvalido;
+import ec.edu.uce.camello.dominio.errores.ErrorDeDatosInvalidos;
+import ec.edu.uce.camello.dominio.errores.TextoInvalido;
 
 /** Reglas del perfil del estudiante: carrera, habilidades, horario, gustos y sector. Sin Spring ni base de datos. */
 public final class ReglasDePerfilEstudiante {

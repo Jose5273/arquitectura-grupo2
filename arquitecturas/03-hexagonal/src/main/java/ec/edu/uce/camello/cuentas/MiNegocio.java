@@ -1,6 +1,6 @@
 package ec.edu.uce.camello.cuentas;
 
-import ec.edu.uce.camello.cuentas.dominio.Rol;
+import ec.edu.uce.camello.dominio.cuentas.Rol;
 
 /** Mi negocio, con la dirección privada que solo ve el dueño. */
 public record MiNegocio(

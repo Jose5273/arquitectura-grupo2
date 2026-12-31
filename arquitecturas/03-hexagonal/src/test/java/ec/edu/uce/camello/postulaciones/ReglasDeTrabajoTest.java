@@ -12,7 +12,7 @@ import java.time.YearMonth;
 
 import org.junit.jupiter.api.Test;
 
-import ec.edu.uce.camello.ofertas.Turno;
+import ec.edu.uce.camello.dominio.ofertas.Turno;
 
 class ReglasDeTrabajoTest {
 

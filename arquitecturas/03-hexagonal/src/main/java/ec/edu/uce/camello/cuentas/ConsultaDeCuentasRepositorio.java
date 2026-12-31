@@ -9,7 +9,10 @@ import java.util.Optional;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
-import ec.edu.uce.camello.cuentas.dominio.Rol;
+import ec.edu.uce.camello.dominio.cuentas.ClaseDelEstudiante;
+import ec.edu.uce.camello.dominio.cuentas.DatosDelPostulante;
+import ec.edu.uce.camello.dominio.cuentas.PerfilDelEstudiante;
+import ec.edu.uce.camello.dominio.cuentas.Rol;
 
 @Repository
 public class ConsultaDeCuentasRepositorio {

@@ -13,11 +13,11 @@ import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 import ec.edu.uce.camello.cuentas.Clase;
-import ec.edu.uce.camello.cuentas.ClaseDelEstudiante;
+import ec.edu.uce.camello.dominio.cuentas.ClaseDelEstudiante;
 import ec.edu.uce.camello.cuentas.EstudianteEditable;
-import ec.edu.uce.camello.errores.CampoInvalido;
-import ec.edu.uce.camello.errores.CodigoDeError;
-import ec.edu.uce.camello.errores.ErrorDeDatosInvalidos;
+import ec.edu.uce.camello.dominio.errores.CampoInvalido;
+import ec.edu.uce.camello.dominio.errores.CodigoDeError;
+import ec.edu.uce.camello.dominio.errores.ErrorDeDatosInvalidos;
 
 /** Reglas puras del perfil del estudiante: sin Spring ni base de datos. */
 class ReglasDePerfilEstudianteTest {

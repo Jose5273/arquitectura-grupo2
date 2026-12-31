@@ -7,7 +7,7 @@ import java.util.List;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
-import ec.edu.uce.camello.ofertas.Turno;
+import ec.edu.uce.camello.dominio.ofertas.Turno;
 
 @Repository
 public class OcupacionRepositorio {

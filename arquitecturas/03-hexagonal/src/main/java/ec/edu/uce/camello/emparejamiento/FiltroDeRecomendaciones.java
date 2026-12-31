@@ -5,7 +5,7 @@ import java.util.Collection;
 import java.util.Locale;
 import java.util.stream.Stream;
 
-import ec.edu.uce.camello.ofertas.Oferta;
+import ec.edu.uce.camello.dominio.ofertas.Oferta;
 
 public record FiltroDeRecomendaciones(
         String texto, boolean soloCaben, boolean deMiCarrera, boolean soloGuardadas) {

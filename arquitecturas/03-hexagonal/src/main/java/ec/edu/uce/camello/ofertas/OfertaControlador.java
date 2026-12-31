@@ -16,9 +16,10 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import ec.edu.uce.camello.cuentas.ArchivoDeFoto;
-import ec.edu.uce.camello.cuentas.dominio.Rol;
+import ec.edu.uce.camello.dominio.cuentas.Rol;
 import ec.edu.uce.camello.cuentas.seguridad.RequiereRol;
 import ec.edu.uce.camello.cuentas.seguridad.SesionAutenticada;
+import ec.edu.uce.camello.dominio.ofertas.Oferta;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 

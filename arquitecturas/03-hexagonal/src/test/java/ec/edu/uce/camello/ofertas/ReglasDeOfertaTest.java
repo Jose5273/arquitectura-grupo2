@@ -17,8 +17,8 @@ import javax.imageio.ImageIO;
 
 import org.junit.jupiter.api.Test;
 
-import ec.edu.uce.camello.errores.CampoInvalido;
-import ec.edu.uce.camello.errores.ErrorDeDatosInvalidos;
+import ec.edu.uce.camello.dominio.errores.CampoInvalido;
+import ec.edu.uce.camello.dominio.errores.ErrorDeDatosInvalidos;
 
 /** Reglas puras de la oferta y su foto: sin Spring ni base de datos. */
 class ReglasDeOfertaTest {

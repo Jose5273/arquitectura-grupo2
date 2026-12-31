@@ -19,9 +19,10 @@ import javax.imageio.ImageReader;
 import javax.imageio.stream.ImageInputStream;
 import javax.imageio.stream.MemoryCacheImageInputStream;
 
-import ec.edu.uce.camello.errores.CampoInvalido;
-import ec.edu.uce.camello.errores.ErrorDeDatosInvalidos;
-import ec.edu.uce.camello.errores.TextoInvalido;
+import ec.edu.uce.camello.dominio.errores.CampoInvalido;
+import ec.edu.uce.camello.dominio.errores.ErrorDeDatosInvalidos;
+import ec.edu.uce.camello.dominio.errores.TextoInvalido;
+import ec.edu.uce.camello.dominio.ofertas.Turno;
 
 /** Reglas de una oferta y de su foto. Sin Spring ni base de datos. */
 public final class ReglasDeOferta {
