@@ -21,6 +21,7 @@ La misma aplicación se construye en **siete arquitecturas sincronizadas**: mism
 | [`web/`](web/) | La única aplicación web (React), que puede apuntar a cualquiera de los siete backends |
 | [`arquitecturas/`](arquitecturas/) | Un backend por arquitectura, cada uno en su carpeta |
 | [`datos/`](datos/) | Datos de ejemplo que cargan todas las arquitecturas |
+| [`pruebas-carga/`](pruebas-carga/) | Escenario de k6 para medir latencia y peticiones por segundo |
 | [`.github/`](.github/) | Plantilla de pull request y flujos de integración continua |
 
 ## Las siete arquitecturas

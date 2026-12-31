@@ -15,6 +15,8 @@ Para que «cuál arquitectura es mejor» no sea una opinión, las siete se miden
 | Costo de infraestructura | Recursos necesarios para desplegar | Estimación del proveedor de nube |
 | Resiliencia | Comportamiento si se cae un servicio o la base de datos | Prueba de caos |
 
+Las mediciones de latencia y peticiones por segundo van en [`carga/`](carga/README.md), con su metodología y el enlace al escenario de k6 en [`pruebas-carga/`](../../pruebas-carga/README.md).
+
 ## El cambio de referencia
 
 Para medir la facilidad de cambio, las siete reciben **el mismo requerimiento nuevo** a mitad del proyecto (por ejemplo, «filtrar ofertas por pago mínimo») y se cuenta cuánto hubo que tocar en cada una.
