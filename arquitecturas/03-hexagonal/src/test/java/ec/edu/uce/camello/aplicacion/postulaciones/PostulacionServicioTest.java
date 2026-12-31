@@ -111,6 +111,77 @@ class PostulacionServicioTest {
         assertThat(postulaciones.enviadasPor(ESTUDIANTE)).isEmpty();
     }
 
+    @Test
+    void noPermitePostularDosVecesALaMismaOferta() {
+        servicio.postular(ESTUDIANTE, OFERTA);
+
+        assertThatThrownBy(() -> servicio.postular(ESTUDIANTE, OFERTA))
+                .isInstanceOf(ErrorDeNegocio.class)
+                .satisfies(error -> {
+                    ErrorDeNegocio negocio = (ErrorDeNegocio) error;
+                    assertThat(negocio.codigo()).isEqualTo(CodigoDeError.YA_POSTULASTE);
+                    assertThat(negocio.getMessage()).isEqualTo("Ya postulaste a este trabajo.");
+                });
+    }
+
+    @Test
+    void noPermitePostularAUnaOfertaCerrada() {
+        ofertas.cerrarOferta(OFERTA);
+
+        assertThatThrownBy(() -> servicio.postular(ESTUDIANTE, OFERTA))
+                .isInstanceOf(ErrorDeNegocio.class)
+                .satisfies(error -> {
+                    ErrorDeNegocio negocio = (ErrorDeNegocio) error;
+                    assertThat(negocio.codigo()).isEqualTo(CodigoDeError.OFERTA_CERRADA);
+                    assertThat(negocio.getMessage()).isEqualTo("Ya eligieron a otra persona.");
+                });
+    }
+
+    @Test
+    void aceptarCreaElTrabajoOcupaElHorarioYCierraLaOferta() {
+        long postulacionId = servicio.postular(ESTUDIANTE, OFERTA).id();
+
+        PostulacionRecibida aceptada = servicio.decidir(NEGOCIO, postulacionId, EstadoDePostulacion.ACEPTADA);
+
+        assertThat(aceptada.estado()).isEqualTo(EstadoDePostulacion.ACEPTADA);
+        assertThat(aceptada.postulante().nombre()).isEqualTo("Dani Paredes");
+        assertThat(trabajos.guardados).hasSize(1);
+        assertThat(horario.trabajoOcupado).isEqualTo(trabajos.guardados.getFirst().id());
+        assertThat(ofertas.buscarOferta(OFERTA).estaCerrada()).isTrue();
+    }
+
+    @Test
+    void noAceptaSiElEstudianteYaNoCabeEnEseHorario() {
+        long postulacionId = servicio.postular(ESTUDIANTE, OFERTA).id();
+        horario.cabe = false;
+
+        assertThatThrownBy(() -> servicio.decidir(NEGOCIO, postulacionId, EstadoDePostulacion.ACEPTADA))
+                .isInstanceOf(ErrorDeNegocio.class)
+                .satisfies(error -> {
+                    ErrorDeNegocio negocio = (ErrorDeNegocio) error;
+                    assertThat(negocio.codigo()).isEqualTo(CodigoDeError.CHOCA_CON_HORARIO);
+                    assertThat(negocio.getMessage()).isEqualTo("Este estudiante ya no tiene libre ese horario.");
+                });
+        assertThat(trabajos.guardados).isEmpty();
+        assertThat(ofertas.buscarOferta(OFERTA).estaCerrada()).isFalse();
+    }
+
+    @Test
+    void noAceptaUnaPostulacionDeUnaOfertaDeOtroNegocio() {
+        long postulacionId = servicio.postular(ESTUDIANTE, OFERTA).id();
+
+        assertThatThrownBy(() -> servicio.decidir(OTRO_NEGOCIO, postulacionId, EstadoDePostulacion.ACEPTADA))
+                .isInstanceOf(ErrorDeNegocio.class)
+                .satisfies(error -> {
+                    ErrorDeNegocio negocio = (ErrorDeNegocio) error;
+                    assertThat(negocio.codigo()).isEqualTo(CodigoDeError.SIN_PERMISO);
+                    assertThat(negocio.getMessage()).isEqualTo("Esta acción no te corresponde.");
+                });
+        assertThat(postulaciones.buscarPorId(postulacionId).orElseThrow().estado())
+                .isEqualTo(EstadoDePostulacion.ENVIADA);
+        assertThat(trabajos.guardados).isEmpty();
+    }
+
     private static Oferta oferta(long id, long negocioId, String estado) {
         return new Oferta(
                 id,
