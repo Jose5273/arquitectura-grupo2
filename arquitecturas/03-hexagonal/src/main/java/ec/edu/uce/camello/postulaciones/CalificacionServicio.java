@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import ec.edu.uce.camello.aplicacion.postulaciones.puerto.salida.CalificacionRepositorio;
+import ec.edu.uce.camello.aplicacion.postulaciones.puerto.salida.TrabajoRepositorio;
 import ec.edu.uce.camello.cuentas.ConsultaDeCuentasServicio;
 import ec.edu.uce.camello.dominio.cuentas.DatosDelPostulante;
 import ec.edu.uce.camello.dominio.cuentas.Rol;
@@ -32,14 +33,14 @@ import ec.edu.uce.camello.ofertas.OfertaServicio;
 public class CalificacionServicio {
 
     private final CalificacionRepositorio calificaciones;
-    private final TrabajoServicio trabajos;
+    private final TrabajoRepositorio trabajos;
     private final OfertaServicio ofertas;
     private final ConsultaDeCuentasServicio cuentas;
     private final Clock reloj;
 
     public CalificacionServicio(
             CalificacionRepositorio calificaciones,
-            TrabajoServicio trabajos,
+            TrabajoRepositorio trabajos,
             OfertaServicio ofertas,
             ConsultaDeCuentasServicio cuentas,
             Clock reloj) {
@@ -52,7 +53,7 @@ public class CalificacionServicio {
 
     @Transactional
     public PeriodoCalificado calificar(SesionAutenticada sesion, long trabajoId, CalificacionNueva nueva) {
-        TrabajoGuardado trabajo = trabajos.buscarTrabajoDe(sesion, trabajoId);
+        TrabajoGuardado trabajo = buscarTrabajoDe(sesion, trabajoId);
         validarEtiquetas(nueva.etiquetas(), sesion.rol());
         if (TextoInvalido.contieneCaracterNulo(nueva.comentario())) {
             throw new ErrorDeDatosInvalidos(List.of(
@@ -81,8 +82,20 @@ public class CalificacionServicio {
     }
 
     public List<PeriodoCalificado> verCalificacionesDelTrabajo(SesionAutenticada sesion, long trabajoId) {
-        trabajos.buscarTrabajoDe(sesion, trabajoId);
+        buscarTrabajoDe(sesion, trabajoId);
         return periodosDe(trabajoId, sesion.rol());
+    }
+
+    private TrabajoGuardado buscarTrabajoDe(SesionAutenticada sesion, long trabajoId) {
+        TrabajoGuardado trabajo = trabajos.buscarPorId(trabajoId).orElseThrow(() -> new ErrorDeNegocio(
+                CodigoDeError.NO_EXISTE, "No encontramos lo que buscas."));
+        long participante = sesion.rol() == Rol.ESTUDIANTE
+                ? trabajo.estudianteId()
+                : ofertas.buscarOferta(trabajo.ofertaId()).negocioId();
+        if (participante != sesion.cuentaId()) {
+            throw new ErrorDeNegocio(CodigoDeError.SIN_PERMISO, "Esta acción no te corresponde.");
+        }
+        return trabajo;
     }
 
     public List<Calificacion> listarRecibidas(long cuentaId) {

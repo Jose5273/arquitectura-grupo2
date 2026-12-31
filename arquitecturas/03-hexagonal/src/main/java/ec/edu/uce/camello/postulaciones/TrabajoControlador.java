@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import ec.edu.uce.camello.aplicacion.postulaciones.puerto.entrada.GestionarTrabajos;
 import ec.edu.uce.camello.dominio.cuentas.Rol;
 import ec.edu.uce.camello.cuentas.seguridad.RequiereRol;
 import ec.edu.uce.camello.cuentas.seguridad.SesionAutenticada;
@@ -23,10 +24,10 @@ import jakarta.validation.Valid;
 @RestController
 public class TrabajoControlador {
 
-    private final TrabajoServicio trabajos;
+    private final GestionarTrabajos trabajos;
     private final CalificacionServicio calificaciones;
 
-    public TrabajoControlador(TrabajoServicio trabajos, CalificacionServicio calificaciones) {
+    public TrabajoControlador(GestionarTrabajos trabajos, CalificacionServicio calificaciones) {
         this.trabajos = trabajos;
         this.calificaciones = calificaciones;
     }
@@ -34,7 +35,7 @@ public class TrabajoControlador {
     @GetMapping("/trabajos")
     public List<Trabajo> listarTrabajos(
             SesionAutenticada sesion, @RequestParam(required = false) EstadoDeTrabajo estado) {
-        return trabajos.listarTrabajos(sesion, estado);
+        return trabajos.listarTrabajos(sesion.cuentaId(), sesion.rol(), estado);
     }
 
     @PutMapping("/trabajos/{trabajoId}/estado")
@@ -47,7 +48,7 @@ public class TrabajoControlador {
             throw new ErrorDeDatosInvalidos(List.of(
                     new CampoInvalido("estado", "Elige EN_CURSO o TERMINADO")));
         }
-        return trabajos.avanzarTrabajo(sesion, trabajoId, avance.estado());
+        return trabajos.avanzarTrabajo(sesion.cuentaId(), sesion.rol(), trabajoId, avance.estado());
     }
 
     @GetMapping("/trabajos/{trabajoId}/calificaciones")

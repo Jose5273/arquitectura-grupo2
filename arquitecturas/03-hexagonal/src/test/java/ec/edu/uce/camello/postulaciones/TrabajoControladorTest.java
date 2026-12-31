@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 
+import ec.edu.uce.camello.aplicacion.postulaciones.PostulacionServicio;
 import ec.edu.uce.camello.dominio.cuentas.Rol;
 import ec.edu.uce.camello.dominio.postulaciones.EstadoDePostulacion;
 import ec.edu.uce.pruebas.PruebaConDatos;

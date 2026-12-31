@@ -1,4 +1,4 @@
-package ec.edu.uce.camello.postulaciones;
+package ec.edu.uce.camello.adaptador.entrada.web;
 
 import java.util.List;
 
@@ -12,19 +12,31 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import ec.edu.uce.camello.dominio.cuentas.Rol;
-import ec.edu.uce.camello.dominio.postulaciones.*;
+import ec.edu.uce.camello.aplicacion.postulaciones.puerto.entrada.ConsultarPostulaciones;
+import ec.edu.uce.camello.aplicacion.postulaciones.puerto.entrada.DecidirPostulacion;
+import ec.edu.uce.camello.aplicacion.postulaciones.puerto.entrada.Postular;
 import ec.edu.uce.camello.cuentas.seguridad.RequiereRol;
 import ec.edu.uce.camello.cuentas.seguridad.SesionAutenticada;
+import ec.edu.uce.camello.dominio.cuentas.Rol;
+import ec.edu.uce.camello.dominio.postulaciones.EstadoDePostulacion;
+import ec.edu.uce.camello.dominio.postulaciones.PostulacionEnviada;
+import ec.edu.uce.camello.dominio.postulaciones.PostulacionRecibida;
 import jakarta.validation.Valid;
 
 @RestController
 public class PostulacionControlador {
 
-    private final PostulacionServicio postulaciones;
+    private final Postular postular;
+    private final ConsultarPostulaciones consultarPostulaciones;
+    private final DecidirPostulacion decidirPostulacion;
 
-    public PostulacionControlador(PostulacionServicio postulaciones) {
-        this.postulaciones = postulaciones;
+    public PostulacionControlador(
+            Postular postular,
+            ConsultarPostulaciones consultarPostulaciones,
+            DecidirPostulacion decidirPostulacion) {
+        this.postular = postular;
+        this.consultarPostulaciones = consultarPostulaciones;
+        this.decidirPostulacion = decidirPostulacion;
     }
 
     @PostMapping("/postulaciones")
@@ -32,21 +44,21 @@ public class PostulacionControlador {
     @RequiereRol(Rol.ESTUDIANTE)
     public PostulacionEnviada postular(
             SesionAutenticada sesion, @Valid @RequestBody PostulacionNueva nueva) {
-        return postulaciones.postular(sesion.cuentaId(), nueva.ofertaId());
+        return postular.postular(sesion.cuentaId(), nueva.ofertaId());
     }
 
     @GetMapping("/postulaciones/enviadas")
     @RequiereRol(Rol.ESTUDIANTE)
     public List<PostulacionEnviada> listarPostulacionesEnviadas(
             SesionAutenticada sesion, @RequestParam(required = false) EstadoDePostulacion estado) {
-        return postulaciones.listarEnviadas(sesion.cuentaId(), estado);
+        return consultarPostulaciones.listarEnviadas(sesion.cuentaId(), estado);
     }
 
     @GetMapping("/postulaciones/recibidas")
     @RequiereRol(Rol.EMPLEADOR)
     public List<PostulacionRecibida> listarPostulacionesRecibidas(
             SesionAutenticada sesion, @RequestParam long ofertaId) {
-        return postulaciones.listarRecibidas(sesion.cuentaId(), ofertaId);
+        return consultarPostulaciones.listarRecibidas(sesion.cuentaId(), ofertaId);
     }
 
     @PutMapping("/postulaciones/{postulacionId}/estado")
@@ -55,6 +67,6 @@ public class PostulacionControlador {
             SesionAutenticada sesion,
             @PathVariable long postulacionId,
             @Valid @RequestBody Decision decision) {
-        return postulaciones.decidir(sesion.cuentaId(), postulacionId, decision.estado());
+        return decidirPostulacion.decidir(sesion.cuentaId(), postulacionId, decision.estado());
     }
 }

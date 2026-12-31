@@ -1,4 +1,4 @@
-package ec.edu.uce.camello.postulaciones;
+package ec.edu.uce.camello.adaptador.entrada.web;
 
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
