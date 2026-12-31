@@ -1,4 +1,4 @@
-package ec.edu.uce.camello.postulaciones;
+package ec.edu.uce.camello.adaptador.entrada.web;
 
 import java.util.List;
 
@@ -12,24 +12,34 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import ec.edu.uce.camello.aplicacion.postulaciones.puerto.entrada.Calificar;
+import ec.edu.uce.camello.aplicacion.postulaciones.puerto.entrada.ConsultarNotas;
 import ec.edu.uce.camello.aplicacion.postulaciones.puerto.entrada.GestionarTrabajos;
-import ec.edu.uce.camello.dominio.cuentas.Rol;
 import ec.edu.uce.camello.cuentas.seguridad.RequiereRol;
 import ec.edu.uce.camello.cuentas.seguridad.SesionAutenticada;
+import ec.edu.uce.camello.dominio.cuentas.Rol;
 import ec.edu.uce.camello.dominio.errores.CampoInvalido;
 import ec.edu.uce.camello.dominio.errores.ErrorDeDatosInvalidos;
-import ec.edu.uce.camello.dominio.postulaciones.*;
+import ec.edu.uce.camello.dominio.postulaciones.Calificacion;
+import ec.edu.uce.camello.dominio.postulaciones.EstadoDeTrabajo;
+import ec.edu.uce.camello.dominio.postulaciones.PeriodoCalificado;
+import ec.edu.uce.camello.dominio.postulaciones.Trabajo;
 import jakarta.validation.Valid;
 
 @RestController
 public class TrabajoControlador {
 
     private final GestionarTrabajos trabajos;
-    private final CalificacionServicio calificaciones;
+    private final Calificar calificar;
+    private final ConsultarNotas notas;
 
-    public TrabajoControlador(GestionarTrabajos trabajos, CalificacionServicio calificaciones) {
+    public TrabajoControlador(
+            GestionarTrabajos trabajos,
+            Calificar calificar,
+            ConsultarNotas notas) {
         this.trabajos = trabajos;
-        this.calificaciones = calificaciones;
+        this.calificar = calificar;
+        this.notas = notas;
     }
 
     @GetMapping("/trabajos")
@@ -54,7 +64,7 @@ public class TrabajoControlador {
     @GetMapping("/trabajos/{trabajoId}/calificaciones")
     public List<PeriodoCalificado> verCalificacionesDelTrabajo(
             SesionAutenticada sesion, @PathVariable long trabajoId) {
-        return calificaciones.verCalificacionesDelTrabajo(sesion, trabajoId);
+        return notas.verCalificacionesDelTrabajo(sesion.cuentaId(), sesion.rol(), trabajoId);
     }
 
     @PostMapping("/trabajos/{trabajoId}/calificaciones")
@@ -63,11 +73,13 @@ public class TrabajoControlador {
             SesionAutenticada sesion,
             @PathVariable long trabajoId,
             @Valid @RequestBody CalificacionNueva nueva) {
-        return calificaciones.calificar(sesion, trabajoId, nueva);
+        return calificar.calificar(
+                sesion.cuentaId(), sesion.rol(), trabajoId,
+                nueva.nota(), nueva.etiquetas(), nueva.comentario());
     }
 
     @GetMapping("/calificaciones")
     public List<Calificacion> listarCalificacionesRecibidas(@RequestParam long cuentaId) {
-        return calificaciones.listarRecibidas(cuentaId);
+        return notas.listarRecibidas(cuentaId);
     }
 }

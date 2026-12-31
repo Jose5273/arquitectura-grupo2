@@ -1,4 +1,4 @@
-package ec.edu.uce.camello.postulaciones;
+package ec.edu.uce.camello.adaptador.entrada.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
@@ -17,7 +17,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 
-import ec.edu.uce.camello.aplicacion.postulaciones.PostulacionServicio;
+import ec.edu.uce.camello.aplicacion.postulaciones.puerto.entrada.ConsultarPostulaciones;
+import ec.edu.uce.camello.aplicacion.postulaciones.puerto.entrada.DecidirPostulacion;
+import ec.edu.uce.camello.aplicacion.postulaciones.puerto.entrada.Postular;
 import ec.edu.uce.camello.dominio.cuentas.Rol;
 import ec.edu.uce.camello.dominio.postulaciones.EstadoDePostulacion;
 import ec.edu.uce.pruebas.PruebaConDatos;
@@ -25,7 +27,13 @@ import ec.edu.uce.pruebas.PruebaConDatos;
 class TrabajoControladorTest extends PruebaConDatos {
 
     @Autowired
-    private PostulacionServicio postulaciones;
+    private Postular postular;
+
+    @Autowired
+    private ConsultarPostulaciones consultarPostulaciones;
+
+    @Autowired
+    private DecidirPostulacion decidirPostulacion;
 
     private long dani;
     private long negocio;
@@ -119,7 +127,8 @@ class TrabajoControladorTest extends PruebaConDatos {
                 .andExpect(jsonPath("$[0].tituloDelTrabajo").value("Soporte técnico en una librería"));
         ver("/calificaciones?cuentaId=" + negocio, sesionDeDani)
                 .andExpect(jsonPath("$[0].nota").value(5));
-        assertThat(postulaciones.listarRecibidas(negocio, ofertaDelTrabajo()).getFirst().postulante().nota())
+        assertThat(consultarPostulaciones.listarRecibidas(negocio, ofertaDelTrabajo())
+                .getFirst().postulante().nota())
                 .satisfies(nota -> {
                     assertThat(nota.promedio()).isEqualByComparingTo("4.0");
                     assertThat(nota.cantidad()).isEqualTo(1);
@@ -198,8 +207,8 @@ class TrabajoControladorTest extends PruebaConDatos {
     }
 
     private long contratar(long ofertaId) {
-        long postulacion = postulaciones.postular(dani, ofertaId).id();
-        postulaciones.decidir(negocio, postulacion, EstadoDePostulacion.ACEPTADA);
+        long postulacion = postular.postular(dani, ofertaId).id();
+        decidirPostulacion.decidir(negocio, postulacion, EstadoDePostulacion.ACEPTADA);
         return jdbcTemplate.queryForObject(
                 "SELECT id FROM trabajo WHERE postulacion_id = ?", Long.class, postulacion);
     }

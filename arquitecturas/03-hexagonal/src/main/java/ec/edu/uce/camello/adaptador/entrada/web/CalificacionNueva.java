@@ -1,4 +1,4 @@
-package ec.edu.uce.camello.postulaciones;
+package ec.edu.uce.camello.adaptador.entrada.web;
 
 import java.util.List;
 

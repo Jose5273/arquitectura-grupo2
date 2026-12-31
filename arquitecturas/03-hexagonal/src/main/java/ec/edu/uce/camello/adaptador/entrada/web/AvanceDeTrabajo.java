@@ -1,4 +1,4 @@
-package ec.edu.uce.camello.postulaciones;
+package ec.edu.uce.camello.adaptador.entrada.web;
 
 import ec.edu.uce.camello.dominio.postulaciones.EstadoDeTrabajo;
 import jakarta.validation.constraints.NotNull;

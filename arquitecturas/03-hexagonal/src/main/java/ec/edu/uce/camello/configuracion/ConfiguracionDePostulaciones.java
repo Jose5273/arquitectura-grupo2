@@ -7,6 +7,7 @@ import org.springframework.context.annotation.Configuration;
 
 import ec.edu.uce.camello.aplicacion.emparejamiento.puerto.entrada.ConsultarRecomendaciones;
 import ec.edu.uce.camello.aplicacion.emparejamiento.puerto.entrada.ReservarHorario;
+import ec.edu.uce.camello.aplicacion.postulaciones.CalificacionServicio;
 import ec.edu.uce.camello.aplicacion.postulaciones.PostulacionServicio;
 import ec.edu.uce.camello.aplicacion.postulaciones.TrabajoServicio;
 import ec.edu.uce.camello.aplicacion.postulaciones.puerto.salida.CalificacionRepositorio;
@@ -45,5 +46,18 @@ public class ConfiguracionDePostulaciones {
             Clock reloj) {
         return new TrabajoServicio(
                 trabajos, calificaciones, ofertas, horario, participantes, transacciones, reloj);
+    }
+
+    @Bean
+    public CalificacionServicio calificacionServicio(
+            CalificacionRepositorio calificaciones,
+            TrabajoRepositorio trabajos,
+            NotaRepositorio notas,
+            GestionDeOfertas ofertas,
+            ConsultaDeParticipantes participantes,
+            Transaccion transacciones,
+            Clock reloj) {
+        return new CalificacionServicio(
+                calificaciones, trabajos, notas, ofertas, participantes, transacciones, reloj);
     }
 }
