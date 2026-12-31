@@ -1,0 +1,161 @@
+package ec.edu.uce.camello.postulaciones;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import ec.edu.uce.camello.cuentas.ConsultaDeCuentasServicio;
+import ec.edu.uce.camello.cuentas.DatosDelPostulante;
+import ec.edu.uce.camello.emparejamiento.EmparejamientoServicio;
+import ec.edu.uce.camello.emparejamiento.Recomendacion;
+import ec.edu.uce.camello.errores.CodigoDeError;
+import ec.edu.uce.camello.errores.ErrorDeNegocio;
+import ec.edu.uce.camello.ofertas.Oferta;
+import ec.edu.uce.camello.ofertas.OfertaServicio;
+
+@Service
+public class PostulacionServicio {
+
+    private final PostulacionRepositorio postulaciones;
+    private final TrabajoRepositorio trabajos;
+    private final NotaRepositorio notas;
+    private final OfertaServicio ofertas;
+    private final EmparejamientoServicio emparejamiento;
+    private final ConsultaDeCuentasServicio cuentas;
+
+    public PostulacionServicio(
+            PostulacionRepositorio postulaciones,
+            TrabajoRepositorio trabajos,
+            NotaRepositorio notas,
+            OfertaServicio ofertas,
+            EmparejamientoServicio emparejamiento,
+            ConsultaDeCuentasServicio cuentas) {
+        this.postulaciones = postulaciones;
+        this.trabajos = trabajos;
+        this.notas = notas;
+        this.ofertas = ofertas;
+        this.emparejamiento = emparejamiento;
+        this.cuentas = cuentas;
+    }
+
+    @Transactional
+    public PostulacionEnviada postular(long estudianteId, long ofertaId) {
+        Oferta oferta = ofertas.buscarOfertaParaCambiar(ofertaId);
+        Recomendacion recomendacion = emparejamiento.verRecomendacion(estudianteId, ofertaId);
+        if (postulaciones.yaPostulo(ofertaId, estudianteId)) {
+            throw yaPostulaste();
+        }
+        if (oferta.estaCerrada()) {
+            throw new ErrorDeNegocio(CodigoDeError.OFERTA_CERRADA, "Ya eligieron a otra persona.");
+        }
+        if (recomendacion.choca()) {
+            throw new ErrorDeNegocio(CodigoDeError.CHOCA_CON_HORARIO,
+                    "Choca con " + recomendacion.choque().con() + ".");
+        }
+        try {
+            long postulacionId = postulaciones.crear(ofertaId, estudianteId, recomendacion.afinidad());
+            return PostulacionEnviada.crear(exigirPostulacion(postulacionId), oferta);
+        } catch (DuplicateKeyException error) {
+            throw yaPostulaste();
+        }
+    }
+
+    public List<PostulacionEnviada> listarEnviadas(long estudianteId, EstadoDePostulacion estado) {
+        List<Postulacion> enviadas = postulaciones.enviadasPor(estudianteId).stream()
+                .filter(postulacion -> estado == null || postulacion.estado() == estado)
+                .toList();
+        Map<Long, Oferta> susOfertas = ofertas.buscarOfertas(
+                enviadas.stream().map(Postulacion::ofertaId).toList());
+        return enviadas.stream()
+                .map(postulacion -> PostulacionEnviada.crear(
+                        postulacion, susOfertas.get(postulacion.ofertaId())))
+                .toList();
+    }
+
+    public List<PostulacionRecibida> listarRecibidas(long empleadorId, long ofertaId) {
+        exigirQueSeaSuya(ofertas.buscarOferta(ofertaId), empleadorId);
+        return postulaciones.recibidasEn(ofertaId).stream().map(this::conPostulante).toList();
+    }
+
+    /** Todo se guarda junto: la decisión, el trabajo, la oferta y el horario ocupado. */
+    @Transactional
+    public PostulacionRecibida decidir(long empleadorId, long postulacionId, EstadoDePostulacion decision) {
+        long ofertaId = exigirPostulacion(postulacionId).ofertaId();
+        Oferta oferta = ofertas.buscarOfertaParaCambiar(ofertaId);
+        exigirQueSeaSuya(oferta, empleadorId);
+
+        Postulacion postulacion = exigirPostulacion(postulacionId);
+        if (!postulacion.estado().puedePasarA(decision)) {
+            throw cambioNoPermitido("Ese cambio ya no se puede hacer.");
+        }
+        if (decision == EstadoDePostulacion.ACEPTADA) {
+            aceptar(postulacion, oferta);
+        } else if (postulacion.estado() == EstadoDePostulacion.ACEPTADA) {
+            deshacerAceptacion(postulacion);
+        }
+        postulaciones.cambiarEstado(postulacionId, decision);
+        return conPostulante(exigirPostulacion(postulacionId));
+    }
+
+    private void aceptar(Postulacion postulacion, Oferta oferta) {
+        if (oferta.estaCerrada()) {
+            throw new ErrorDeNegocio(CodigoDeError.OFERTA_CERRADA, "Ya elegiste a otra persona.");
+        }
+        if (!emparejamiento.sigueCabiendo(postulacion.estudianteId(), oferta.id())) {
+            // El horario del estudiante es privado: no se dice con qué choca.
+            throw new ErrorDeNegocio(CodigoDeError.CHOCA_CON_HORARIO,
+                    "Este estudiante ya no tiene libre ese horario.");
+        }
+        long trabajoId = trabajos.crear(postulacion.id());
+        emparejamiento.ocuparHorario(postulacion.estudianteId(), trabajoId, oferta);
+        ofertas.cerrarOferta(oferta.id());
+    }
+
+    /** Al borrar el trabajo, la base también borra el horario que ocupaba. */
+    private void deshacerAceptacion(Postulacion postulacion) {
+        if (!trabajos.borrarSinEmpezar(postulacion.id())) {
+            throw cambioNoPermitido("El trabajo ya empezó.");
+        }
+        ofertas.reabrirOferta(postulacion.ofertaId());
+    }
+
+    private PostulacionRecibida conPostulante(Postulacion postulacion) {
+        long estudianteId = postulacion.estudianteId();
+        DatosDelPostulante datos = cuentas.buscarPostulante(estudianteId);
+        return PostulacionRecibida.crear(postulacion, new Postulante(
+                datos.id(), datos.nombre(), datos.carrera(), datos.semestre(), datos.fotoUrl(),
+                datos.habilidades(), notas.notaDelEstudiante(estudianteId), historialDe(estudianteId)));
+    }
+
+    private List<Postulante.TrabajoTerminado> historialDe(long estudianteId) {
+        Map<Long, BigDecimal> terminados = notas.notasPorOfertaTerminada(estudianteId);
+        Map<Long, Oferta> susOfertas = ofertas.buscarOfertas(terminados.keySet());
+        return terminados.entrySet().stream()
+                .map(terminado -> new Postulante.TrabajoTerminado(
+                        susOfertas.get(terminado.getKey()).titulo(), terminado.getValue()))
+                .toList();
+    }
+
+    private Postulacion exigirPostulacion(long postulacionId) {
+        return postulaciones.buscarPorId(postulacionId).orElseThrow(() -> new ErrorDeNegocio(
+                CodigoDeError.NO_EXISTE, "No encontramos lo que buscas."));
+    }
+
+    private static void exigirQueSeaSuya(Oferta oferta, long empleadorId) {
+        if (oferta.negocioId() != empleadorId) {
+            throw new ErrorDeNegocio(CodigoDeError.SIN_PERMISO, "Esta acción no te corresponde.");
+        }
+    }
+
+    private static ErrorDeNegocio yaPostulaste() {
+        return new ErrorDeNegocio(CodigoDeError.YA_POSTULASTE, "Ya postulaste a este trabajo.");
+    }
+
+    private static ErrorDeNegocio cambioNoPermitido(String detalle) {
+        return new ErrorDeNegocio(CodigoDeError.CAMBIO_NO_PERMITIDO, detalle);
+    }
+}
