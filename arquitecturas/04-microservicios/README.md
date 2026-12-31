@@ -54,7 +54,7 @@ sequenceDiagram
     O-->>P: 200 oferta
     P->>EM: GET /v1/interno/emparejamiento/evaluaciones (¿choca?)
     EM-->>P: 200 sin choque
-    Note over P: Una transacción local: bloquea la postulación,<br/>ocupa oferta_aceptada, marca ACEPTADA, crea el trabajo<br/>y guarda PostulacionAceptada en evento_saliente (outbox).
+    Note over P: Una transacción local: bloquea las postulaciones del estudiante,<br/>revisa su horario en horario_aceptado, ocupa oferta_aceptada,<br/>marca ACEPTADA, crea el trabajo, guarda su horario<br/>y guarda PostulacionAceptada en evento_saliente (outbox).
     P-->>E: 200 postulación ACEPTADA
     P--)MQ: PostulacionAceptada (routing postulacion.aceptada)
     MQ--)EM: ocupa el horario en bloque_ocupado
@@ -65,9 +65,11 @@ Orden de pasos al aceptar:
 
 1. Se consulta Ofertas por HTTP: si no responde, si la oferta no existe o no es del negocio, termina sin cambios (`503`, `404` o `403`).
 2. Se consulta Emparejamiento por HTTP para revisar el horario con los datos de ese momento: si no responde, `503` sin cambios; si choca, `409 CHOCA_CON_HORARIO` sin decir con qué choca.
-3. En una transacción local de Postulaciones se bloquea la postulación, se verifica que siga `ENVIADA`, se ocupa la oferta en `oferta_aceptada` (una aceptada por oferta), se cambia el estado a `ACEPTADA`, se crea el `trabajo` y se guarda el evento en `evento_saliente`. Todo se confirma o se revierte junto.
+3. En una transacción local de Postulaciones se bloquean de una en una las postulaciones del estudiante (`SELECT ... FOR UPDATE`), se verifica que siga `ENVIADA`, se ocupa la oferta en `oferta_aceptada` (una aceptada por oferta), se revisa en `horario_aceptado` que el estudiante no tenga otro trabajo aceptado que choque con ese turno (`409 CHOCA_CON_HORARIO` si choca), se cambia el estado a `ACEPTADA`, se crea el `trabajo`, se guarda su turno en `horario_aceptado` y se guarda el evento en `evento_saliente`. Todo se confirma o se revierte junto.
 4. El publicador de la bandeja de salida manda el evento pendiente a RabbitMQ. Si el broker confirma, lo marca como enviado; si no, queda pendiente, se registra el error y se reintenta. El evento no se pierde aunque RabbitMQ esté caído.
 5. Emparejamiento y Ofertas (CAM-55) consumen el evento por sus propias colas.
+
+La revisión en `horario_aceptado` es necesaria porque el evento `PostulacionAceptada` de una aceptación puede tardar en llegar a Emparejamiento (o quedar pendiente mientras RabbitMQ está caído). Si dos negocios aceptan al mismo estudiante en el mismo horario, el bloqueo por estudiante hace que la segunda aceptación espere a que confirme la primera, vea su horario guardado en Postulaciones y responda `409 CHOCA_CON_HORARIO`; nunca se crean dos trabajos que se pisen. Al deshacer la elección se borra el trabajo y, en cascada, su horario; cuando el trabajo termina, su horario deja de contar igual que Emparejamiento libera su horario ocupado.
 
 **Si Ofertas no responde al aceptar:**
 

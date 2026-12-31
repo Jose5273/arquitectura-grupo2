@@ -75,6 +75,18 @@ public class PostulacionRepositorio {
         return buscarPorId(postulacionId);
     }
 
+    /**
+     * Bloquea todas las postulaciones del estudiante hasta que termine la
+     * transacción, en un orden fijo para evitar interbloqueos. Así dos negocios
+     * que aceptan al mismo estudiante a la vez se atienden de uno en uno y el
+     * segundo revisa el horario ya actualizado.
+     */
+    public void bloquearDeEstudiante(long estudianteId) {
+        jdbcTemplate.queryForList("""
+                SELECT id FROM postulacion WHERE estudiante_id = ? ORDER BY id FOR UPDATE
+                """, Long.class, estudianteId);
+    }
+
     public List<Postulacion> enviadasPor(long estudianteId) {
         return jdbcTemplate.query(CONSULTA + "WHERE estudiante_id = ? ORDER BY enviada_en DESC, id DESC",
                 this::leerPostulacion, estudianteId);

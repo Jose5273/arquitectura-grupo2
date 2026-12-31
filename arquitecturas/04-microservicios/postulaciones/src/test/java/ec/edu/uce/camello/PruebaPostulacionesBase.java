@@ -43,6 +43,7 @@ public abstract class PruebaPostulacionesBase {
     protected static final long OFERTA_SOPORTE = 201;
     protected static final long OFERTA_UN_DIA = 202;
     protected static final long OFERTA_CERRADA = 203;
+    protected static final long OFERTA_CAFE_OTRA = 204;
 
     protected static final String OFERTA_CAFE_JSON = """
             {
@@ -104,6 +105,21 @@ public abstract class PruebaPostulacionesBase {
             }
             """;
 
+    protected static final String OFERTA_CAFE_OTRA_JSON = """
+            {
+              "id": 204, "estado": "PUBLICADA", "negocioId": 71,
+              "nombreNegocio": "Panadería del Parque", "barrio": "La Floresta",
+              "titulo": "Atención en la panadería",
+              "descripcion": "Atender el mostrador por la tarde.",
+              "tareas": ["Atender el mostrador"],
+              "categoria": "ATENCION_AL_PUBLICO",
+              "habilidades": ["Atención al público"],
+              "turno": {"tipo": "SEMANAL", "dia": "MARTES", "desde": "14:00", "hasta": "18:00"},
+              "pagoPorDia": 15.0, "pagoMensualEstimado": 60.0, "formaDePago": "Semanal",
+              "fotoUrl": "/fotos/panaderia.png", "publicadaEn": "2026-12-20T15:00:00Z"
+            }
+            """;
+
     protected static final String DANI_JSON = """
             {
               "id": 10, "nombre": "Dani Paredes", "carrera": "Sistemas de Información",
@@ -124,7 +140,8 @@ public abstract class PruebaPostulacionesBase {
             OFERTA_CAFE, OFERTA_CAFE_JSON,
             OFERTA_SOPORTE, OFERTA_SOPORTE_JSON,
             OFERTA_UN_DIA, OFERTA_UN_DIA_JSON,
-            OFERTA_CERRADA, OFERTA_CERRADA_JSON);
+            OFERTA_CERRADA, OFERTA_CERRADA_JSON,
+            OFERTA_CAFE_OTRA, OFERTA_CAFE_OTRA_JSON);
 
     static {
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
@@ -168,6 +185,7 @@ public abstract class PruebaPostulacionesBase {
         jdbcTemplate.update("DELETE FROM evento_saliente");
         jdbcTemplate.update("DELETE FROM calificacion_etiqueta");
         jdbcTemplate.update("DELETE FROM calificacion");
+        jdbcTemplate.update("DELETE FROM horario_aceptado");
         jdbcTemplate.update("DELETE FROM trabajo");
         jdbcTemplate.update("DELETE FROM oferta_aceptada");
         jdbcTemplate.update("DELETE FROM postulacion");
@@ -189,8 +207,9 @@ public abstract class PruebaPostulacionesBase {
         OFERTAS.responder("/v1/interno/ofertas/201", OFERTA_SOPORTE_JSON);
         OFERTAS.responder("/v1/interno/ofertas/202", OFERTA_UN_DIA_JSON);
         OFERTAS.responder("/v1/interno/ofertas/203", OFERTA_CERRADA_JSON);
+        OFERTAS.responder("/v1/interno/ofertas/204", OFERTA_CAFE_OTRA_JSON);
         OFERTAS.responder("/v1/interno/negocios/70/ofertas/ids", "[200, 201, 202, 203]");
-        OFERTAS.responder("/v1/interno/negocios/71/ofertas/ids", "[]");
+        OFERTAS.responder("/v1/interno/negocios/71/ofertas/ids", "[204]");
         OFERTAS.responderDinamico("/v1/interno/ofertas", consulta -> {
             if (consulta == null || !consulta.startsWith("ids=")) {
                 return Respuesta.error(404, "NO_EXISTE", "No encontramos lo que buscas.");
@@ -212,6 +231,7 @@ public abstract class PruebaPostulacionesBase {
         evaluacion(DANI, OFERTA_SOPORTE, 35, 18, 12, 5, false, null);
         evaluacion(DANI, OFERTA_UN_DIA, 30, 12, 6, 4, true, "Programación Web");
         evaluacion(DANI, OFERTA_CERRADA, 30, 12, 6, 4, false, null);
+        evaluacion(DANI, OFERTA_CAFE_OTRA, 38, 20, 13, 5, false, null);
         evaluacion(ANA, OFERTA_CAFE, 30, 14, 10, 6, false, null);
         evaluacion(ANA, OFERTA_SOPORTE, 25, 14, 10, 6, false, null);
         EMPAREJAMIENTO.responder("/v1/interno/emparejamiento/evaluaciones?estudianteId=12&ofertaId=200",

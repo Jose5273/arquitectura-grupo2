@@ -245,6 +245,38 @@ class PostulacionControladorTest extends PruebaPostulacionesBase {
     }
 
     @Test
+    void conRabbitCaidoSeRechazaOtraAceptacionDelMismoEstudianteEnElMismoHorario() throws Exception {
+        postular(sesionDeDani, OFERTA_CAFE).andExpect(status().isCreated());
+        postular(sesionDeDani, OFERTA_CAFE_OTRA).andExpect(status().isCreated());
+        long deCafe = postulacionDeDani(OFERTA_CAFE);
+        long deOtra = postulacionDeDani(OFERTA_CAFE_OTRA);
+
+        // RabbitMQ caído: el evento de la primera aceptación no llega a Emparejamiento,
+        // que sigue respondiendo que el horario está libre.
+        mensajeria.simularCaida(true);
+        decidir(sesionDelNegocio, deCafe, "ACEPTADA").andExpect(status().isOk());
+        publicador.publicarPendientes();
+        assertThat(mensajeria.envios()).isEmpty();
+        assertThat(eventosSalientesPendientes()).isEqualTo(1);
+
+        esperarConflicto(decidir(sesionDeOtroNegocio, deOtra, "ACEPTADA"), "CHOCA_CON_HORARIO")
+                .andExpect(jsonPath("$.detail").value("Este estudiante ya no tiene libre ese horario."))
+                .andExpect(content().string(not(containsString("Panadería del Parque"))));
+        assertThat(estadoDe(deOtra)).isEqualTo("ENVIADA");
+        assertThat(contar("SELECT count(*) FROM trabajo")).isEqualTo(1);
+        assertThat(contar("SELECT count(*) FROM oferta_aceptada")).isEqualTo(1);
+        assertThat(contar("SELECT count(*) FROM horario_aceptado")).isEqualTo(1);
+        assertThat(eventosSalientes()).isEqualTo(1);
+
+        // Al deshacer la primera, el horario local queda libre y la segunda sí se acepta.
+        decidir(sesionDelNegocio, deCafe, "ENVIADA").andExpect(status().isOk());
+        decidir(sesionDeOtroNegocio, deOtra, "ACEPTADA").andExpect(status().isOk());
+        assertThat(estadoDe(deOtra)).isEqualTo("ACEPTADA");
+        assertThat(contar("SELECT count(*) FROM trabajo")).isEqualTo(1);
+        assertThat(contar("SELECT count(*) FROM horario_aceptado")).isEqualTo(1);
+    }
+
+    @Test
     void deshacerLaEleccionBorraElTrabajoYEncolaEleccionDeshecha() throws Exception {
         long postulacion = postularDani();
         decidir(sesionDelNegocio, postulacion, "ACEPTADA").andExpect(status().isOk());
@@ -340,6 +372,12 @@ class PostulacionControladorTest extends PruebaPostulacionesBase {
         postular(sesionDeDani, OFERTA_CAFE).andExpect(status().isCreated());
         return jdbcTemplate.queryForObject(
                 "SELECT id FROM postulacion WHERE estudiante_id = ?", Long.class, DANI);
+    }
+
+    private long postulacionDeDani(long ofertaId) {
+        return jdbcTemplate.queryForObject(
+                "SELECT id FROM postulacion WHERE estudiante_id = ? AND oferta_id = ?",
+                Long.class, DANI, ofertaId);
     }
 
     private ResultActions postular(String sesion, long ofertaId) throws Exception {

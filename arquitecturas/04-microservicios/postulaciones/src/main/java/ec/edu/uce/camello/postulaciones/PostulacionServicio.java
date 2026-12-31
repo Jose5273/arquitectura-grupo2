@@ -18,6 +18,7 @@ import ec.edu.uce.camello.cuentas.DatosDelPostulante;
 import ec.edu.uce.camello.errores.CodigoDeError;
 import ec.edu.uce.camello.errores.ErrorDeNegocio;
 import ec.edu.uce.camello.eventos.EventosDePostulaciones;
+import ec.edu.uce.camello.ofertas.Bloque;
 import ec.edu.uce.camello.ofertas.Oferta;
 
 @Service
@@ -27,6 +28,7 @@ public class PostulacionServicio {
 
     private final PostulacionRepositorio postulaciones;
     private final OfertaAceptadaRepositorio ofertaAceptada;
+    private final HorarioAceptadoRepositorio horarios;
     private final TrabajoRepositorio trabajos;
     private final NotaRepositorio notas;
     private final OfertasRemotas ofertas;
@@ -38,6 +40,7 @@ public class PostulacionServicio {
     public PostulacionServicio(
             PostulacionRepositorio postulaciones,
             OfertaAceptadaRepositorio ofertaAceptada,
+            HorarioAceptadoRepositorio horarios,
             TrabajoRepositorio trabajos,
             NotaRepositorio notas,
             OfertasRemotas ofertas,
@@ -47,6 +50,7 @@ public class PostulacionServicio {
             TransactionTemplate transacciones) {
         this.postulaciones = postulaciones;
         this.ofertaAceptada = ofertaAceptada;
+        this.horarios = horarios;
         this.trabajos = trabajos;
         this.notas = notas;
         this.ofertas = ofertas;
@@ -122,9 +126,11 @@ public class PostulacionServicio {
         Postulante postulante = armarPostulante(
                 cuentas.buscarPostulante(postulacion.estudianteId()), postulacion.estudianteId());
         if (decision == EstadoDePostulacion.ACEPTADA) {
-            transacciones.executeWithoutResult(estado -> aceptar(postulacionId, oferta));
+            transacciones.executeWithoutResult(
+                    estado -> aceptar(postulacionId, postulacion.estudianteId(), oferta));
         } else if (postulacion.estado() == EstadoDePostulacion.ACEPTADA) {
-            transacciones.executeWithoutResult(estado -> deshacerAceptacion(postulacionId, oferta));
+            transacciones.executeWithoutResult(
+                    estado -> deshacerAceptacion(postulacionId, postulacion.estudianteId(), oferta));
         } else {
             transacciones.executeWithoutResult(
                     estado -> postulaciones.cambiarEstado(postulacionId, decision));
@@ -132,7 +138,10 @@ public class PostulacionServicio {
         return PostulacionRecibida.crear(exigirPostulacion(postulacionId), postulante);
     }
 
-    private void aceptar(long postulacionId, Oferta oferta) {
+    private void aceptar(long postulacionId, long estudianteId, Oferta oferta) {
+        // Primero se bloquean las postulaciones del estudiante: si dos negocios
+        // lo aceptan a la vez, el segundo espera y revisa el horario ya actualizado.
+        postulaciones.bloquearDeEstudiante(estudianteId);
         Postulacion postulacion = postulaciones.buscarParaCambiar(postulacionId)
                 .orElseThrow(PostulacionServicio::noExiste);
         if (postulacion.estado() != EstadoDePostulacion.ENVIADA) {
@@ -141,6 +150,12 @@ public class PostulacionServicio {
         if (oferta.estaCerrada() || ofertaAceptada.estaAceptada(oferta.id())) {
             throw new ErrorDeNegocio(CodigoDeError.OFERTA_CERRADA, "Ya elegiste a otra persona.");
         }
+        // El evento de una aceptación anterior puede no haber llegado todavía a
+        // Emparejamiento, así que también se revisa el horario en esta base.
+        if (chocaConOtroTrabajoAceptado(estudianteId, oferta)) {
+            throw new ErrorDeNegocio(CodigoDeError.CHOCA_CON_HORARIO,
+                    "Este estudiante ya no tiene libre ese horario.");
+        }
         try {
             ofertaAceptada.ocupar(oferta.id(), postulacionId);
         } catch (DuplicateKeyException yaElegida) {
@@ -148,10 +163,19 @@ public class PostulacionServicio {
         }
         postulaciones.cambiarEstado(postulacionId, EstadoDePostulacion.ACEPTADA);
         long trabajoId = trabajos.crear(postulacionId);
+        horarios.guardar(trabajoId, estudianteId, oferta.turno());
         eventos.encolarPostulacionAceptada(postulacion, oferta, trabajoId);
     }
 
-    private void deshacerAceptacion(long postulacionId, Oferta oferta) {
+    private boolean chocaConOtroTrabajoAceptado(long estudianteId, Oferta oferta) {
+        Bloque bloque = Bloque.de(oferta.turno());
+        return horarios.ocupadosPor(estudianteId).stream()
+                .map(Bloque::de)
+                .anyMatch(bloque::chocaCon);
+    }
+
+    private void deshacerAceptacion(long postulacionId, long estudianteId, Oferta oferta) {
+        postulaciones.bloquearDeEstudiante(estudianteId);
         Postulacion postulacion = postulaciones.buscarParaCambiar(postulacionId)
                 .orElseThrow(PostulacionServicio::noExiste);
         if (postulacion.estado() != EstadoDePostulacion.ACEPTADA) {
