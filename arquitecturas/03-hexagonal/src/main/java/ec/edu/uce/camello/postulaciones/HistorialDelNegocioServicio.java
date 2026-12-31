@@ -2,6 +2,7 @@ package ec.edu.uce.camello.postulaciones;
 
 import org.springframework.stereotype.Service;
 
+import ec.edu.uce.camello.aplicacion.postulaciones.puerto.salida.NotaRepositorio;
 import ec.edu.uce.camello.cuentas.HistorialDelNegocio;
 import ec.edu.uce.camello.dominio.cuentas.NotaDelNegocio;
 import ec.edu.uce.camello.ofertas.OfertaServicio;

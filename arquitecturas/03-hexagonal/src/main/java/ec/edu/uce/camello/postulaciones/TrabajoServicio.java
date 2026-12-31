@@ -10,6 +10,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import ec.edu.uce.camello.aplicacion.emparejamiento.puerto.entrada.ReservarHorario;
+import ec.edu.uce.camello.aplicacion.postulaciones.puerto.salida.CalificacionRepositorio;
+import ec.edu.uce.camello.aplicacion.postulaciones.puerto.salida.TrabajoRepositorio;
 import ec.edu.uce.camello.cuentas.ConsultaDeCuentasServicio;
 import ec.edu.uce.camello.dominio.cuentas.DatosDelPostulante;
 import ec.edu.uce.camello.dominio.cuentas.Rol;

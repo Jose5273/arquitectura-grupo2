@@ -14,6 +14,7 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import ec.edu.uce.camello.aplicacion.postulaciones.puerto.salida.CalificacionRepositorio;
 import ec.edu.uce.camello.cuentas.ConsultaDeCuentasServicio;
 import ec.edu.uce.camello.dominio.cuentas.DatosDelPostulante;
 import ec.edu.uce.camello.dominio.cuentas.Rol;
@@ -69,7 +70,7 @@ public class CalificacionServicio {
             throw yaCalificaste();
         }
         try {
-            calificaciones.crear(trabajoId, sesion.rol(), periodo, nueva, ahora);
+            calificaciones.crear(trabajoId, sesion.rol(), periodo, nueva.nota(), nueva.etiquetas(), nueva.comentario(), ahora);
         } catch (DuplicateKeyException error) {
             throw yaCalificaste();
         }

@@ -1,4 +1,4 @@
-package ec.edu.uce.camello.postulaciones;
+package ec.edu.uce.camello.adaptador.salida.persistencia;
 
 import java.math.BigDecimal;
 import java.util.LinkedHashMap;
@@ -8,12 +8,13 @@ import java.util.Map;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import ec.edu.uce.camello.aplicacion.postulaciones.puerto.salida.NotaRepositorio;
 import ec.edu.uce.camello.dominio.cuentas.Nota;
 import ec.edu.uce.camello.dominio.cuentas.NotaDelNegocio;
 
 /** Promedios del estudiante y del negocio. Una nota cuenta solo cuando los dos calificaron ese periodo. */
 @Repository
-public class NotaRepositorio {
+public class NotaRepositorioJdbc implements NotaRepositorio {
 
     private static final String ES_VISIBLE = """
             EXISTS (
@@ -26,10 +27,11 @@ public class NotaRepositorio {
 
     private final JdbcTemplate jdbcTemplate;
 
-    public NotaRepositorio(JdbcTemplate jdbcTemplate) {
+    public NotaRepositorioJdbc(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 
+    @Override
     public Nota notaDelEstudiante(long estudianteId) {
         return jdbcTemplate.queryForObject("""
                 SELECT round(avg(c.nota), 1) AS promedio, count(*) AS cantidad
@@ -42,6 +44,7 @@ public class NotaRepositorio {
     }
 
     /** Promedio visible que los estudiantes dieron al negocio a través de sus trabajos. */
+    @Override
     public NotaDelNegocio notaDelNegocio(List<Long> ofertaIds) {
         if (ofertaIds.isEmpty()) {
             return new NotaDelNegocio(null, 0);
@@ -58,6 +61,7 @@ public class NotaRepositorio {
     }
 
     /** Estudiantes distintos con al menos un trabajo terminado en las ofertas del negocio. */
+    @Override
     public int estudiantesQueTrabajaron(List<Long> ofertaIds) {
         if (ofertaIds.isEmpty()) {
             return 0;
@@ -72,6 +76,7 @@ public class NotaRepositorio {
     }
 
     /** Oferta de cada trabajo terminado con su nota, del más nuevo al más antiguo. */
+    @Override
     public Map<Long, BigDecimal> notasPorOfertaTerminada(long estudianteId) {
         Map<Long, BigDecimal> notas = new LinkedHashMap<>();
         jdbcTemplate.query("""
