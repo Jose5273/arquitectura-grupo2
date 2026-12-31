@@ -1,19 +1,82 @@
 # Hexagonal (puertos y adaptadores)
 
 - **Estado:** Confirmada
-- **Responsable:** por asignar
+- **Responsable:** Bruno
 - **Puerto local:** 8083
 
 ## La idea
 
-El dominio queda en el centro y no depende de nada externo. Se comunica con el mundo a través de **puertos** (interfaces) que implementan **adaptadores**: web, base de datos, correo, almacenamiento de fotos.
+El dominio queda en el centro y no depende de nada externo. Se comunica con el mundo a través de **puertos** (interfaces) que implementan **adaptadores**: web, base de datos, correo, almacenamiento de fotos y puentes temporales hacia módulos heredados.
 
 ## Reglas que debe cumplir
 
-- `dominio/` no importa Spring, ni JPA, ni nada de infraestructura.
-- Los casos de uso viven en `aplicacion/` y usan puertos de entrada y de salida.
-- Los adaptadores (`adaptador/entrada/web`, `adaptador/salida/persistencia`) dependen del dominio, nunca al revés.
-- Las reglas de dependencia se verifican con ArchUnit en el CI.
+- `dominio` no importa Spring, ni JDBC, ni nada de infraestructura.
+- Los casos de uso viven en `aplicacion` y solo usan puertos de entrada y de salida.
+- Los adaptadores (`adaptador.entrada` y `adaptador.salida`) dependen de `aplicacion` y `dominio`, nunca al revés.
+- Las clases de aplicación no llevan `@Service`; se conectan como `@Bean` desde `configuracion`.
+- Las reglas de dependencia se verificarán con ArchUnit en el CI (CAM-53).
+
+## Estado de avance
+
+- **CAM-50:** base en el puerto `8083` con el esquema `hexagonal` en PostgreSQL (migraciones `V1`–`V7`). Se convirtieron a hexagonal `emparejamiento` y `postulaciones` con sus modelos en `dominio`, casos de uso y puertos en `aplicacion`, controladores en `adaptador.entrada.web`, repositorios JDBC en `adaptador.salida.persistencia`, adaptadores puente en `adaptador.entrada.heredado` y `adaptador.salida.heredado`, y cableado `@Bean` en `configuracion`.
+- **Pendiente (CAM-51):** migrar `catalogos`, `cuentas` y `ofertas` al enfoque hexagonal y reemplazar los adaptadores heredados.
+- **Pendiente (CAM-52):** adaptadores en memoria para probar los casos de uso sin base de datos y elegir la hexagonal desde la web.
+- **Pendiente (CAM-53):** contenedores, trabajo del CI, prueba de arquitectura con ArchUnit y [pruebas de aceptación](../../compartido/pruebas-aceptacion/) automáticas contra el puerto `8083`.
+
+## Paquetes
+
+### Convertidos a hexagonal (CAM-50)
+
+| Paquete (`ec.edu.uce.camello.*`) | Qué contiene |
+| --- | --- |
+| `dominio.emparejamiento`, `dominio.postulaciones`, `dominio.ofertas`, `dominio.cuentas`, `dominio.catalogos`, `dominio.errores` | Modelos, reglas de negocio y errores del dominio sin dependencias externas. |
+| `aplicacion.emparejamiento`, `aplicacion.emparejamiento.puerto.entrada`, `aplicacion.emparejamiento.puerto.salida` | Caso de uso `EmparejamientoServicio` y sus puertos de entrada y salida. |
+| `aplicacion.postulaciones`, `aplicacion.postulaciones.puerto.entrada`, `aplicacion.postulaciones.puerto.salida` | Casos de uso `PostulacionServicio`, `TrabajoServicio`, `CalificacionServicio` y sus puertos. |
+| `adaptador.entrada.web` | `RecomendacionControlador`, `PostulacionControlador`, `TrabajoControlador`, DTOs, mixins y `ManejadorDeErrores`. |
+| `adaptador.entrada.heredado` | `HistorialDelNegocioAdaptador` y `NotasDeEstudiantesAdaptador` para que `cuentas` consulte notas vía `ConsultarNotas`. |
+| `adaptador.salida.persistencia` | Repositorios JDBC (`*RepositorioJdbc`) y `TransaccionSpring`. |
+| `adaptador.salida.heredado` | Adaptadores puente temporales hacia `catalogos`, `cuentas` y `ofertas`. |
+| `configuracion` | `ConfiguracionDeEmparejamiento` y `ConfiguracionDePostulaciones` con los `@Bean` de aplicación. |
+
+### Heredados del monolito (pendientes para CAM-51)
+
+| Paquete (`ec.edu.uce.camello.*`) | Qué contiene |
+| --- | --- |
+| `catalogos` | Catálogos fijos (`CatalogoControlador`, `CatalogoServicio`, `CatalogoRepositorio`). |
+| `cuentas` (incluye `correo`, `dominio`, `seguridad`) | Registro, códigos, sesiones, perfiles, fotos y seguridad web (`ConfiguracionDeCuentas`, `ConfiguracionWeb`). |
+| `ofertas` | Publicación, consulta y fotos de ofertas (`OfertaControlador`, `OfertaServicio`, `OfertaRepositorio`, `ReglasDeOferta`). |
+| `sistema` | `SaludControlador` y `Salud` (`/v1/salud`, responde `"hexagonal"`). |
+
+## Guía para Alex (CAM-51)
+
+- **Paquetes heredados a migrar:** `catalogos`, `cuentas` (`cuentas.correo`, `cuentas.dominio`, `cuentas.seguridad`) y `ofertas`.
+- **Adaptadores de `adaptador.salida.heredado` que se reemplazan:**
+  - `ConsultaDeCatalogosHeredada` (puerto `ConsultaDeCatalogos`)
+  - `ConsultaDeCuentasHeredada` (puerto `ConsultaDeCuentas`)
+  - `ConsultaDeOfertasHeredada` (puerto `ConsultaDeOfertas`)
+  - `ConsultaDeParticipantesHeredada` (puerto `ConsultaDeParticipantes`)
+  - `GestionDeOfertasHeredada` (puerto `GestionDeOfertas`)
+- **Adaptadores de `adaptador.entrada.heredado`:** `HistorialDelNegocioAdaptador` y `NotasDeEstudiantesAdaptador` sirven de puente mientras `cuentas` siga en formato monolítico; al migrar `cuentas`, sus casos de uso llaman directo al puerto `ConsultarNotas`.
+- **Dónde se conectan los `@Bean`:** en `ec.edu.uce.camello.configuracion` (donde ya viven `ConfiguracionDeEmparejamiento` y `ConfiguracionDePostulaciones`). Ahí se añaden las clases `@Configuration` para `catalogos`, `cuentas` y `ofertas`; hoy `ConfiguracionDeCuentas` y `ConfiguracionWeb` siguen en `cuentas.seguridad` (por ejemplo, `relojDelSistema` ya alimenta a `ConfiguracionDePostulaciones`).
+
+## Cómo ejecutar y probar
+
+Usa la misma PostgreSQL del monolito en el puerto `5434`, pero aislada en el esquema `hexagonal` (`currentSchema=hexagonal` en `application.yaml`).
+
+1. Levantar la base de datos desde `arquitecturas/01-monolitica`:
+
+```powershell
+docker compose up -d --wait base-datos
+```
+
+2. Copiar `.env.example` a `.env` en `arquitecturas/03-hexagonal` (`BD_PUERTO=5434` por defecto), usar la misma `BD_CLAVE` del monolito y definir `CUENTAS_SECRETO` (mínimo 32 bytes).
+3. Ejecutar las pruebas unitarias y de integración desde `arquitecturas/03-hexagonal`: `./mvnw -B test` (en Windows PowerShell: `.\mvnw.cmd -B test`). Flyway crea el esquema `hexagonal` y aplica `V1`–`V7`.
+4. Arrancar la aplicación en `http://localhost:8083/v1`: `./mvnw spring-boot:run` (en Windows PowerShell: `.\mvnw.cmd spring-boot:run`).
+5. Con la aplicación corriendo, ejecutar las pruebas de aceptación desde la raíz del repo:
+
+```bash
+API_URL=http://localhost:8083/v1 CORREO_LOCAL_ARCHIVO=arquitecturas/03-hexagonal/correo-local/bandeja.log node --test compartido/pruebas-aceptacion/aceptacion.test.mjs
+```
 
 ## A favor y en contra
 
