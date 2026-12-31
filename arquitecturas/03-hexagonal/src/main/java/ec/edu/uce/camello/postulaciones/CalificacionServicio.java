@@ -24,6 +24,7 @@ import ec.edu.uce.camello.dominio.errores.ErrorDeDatosInvalidos;
 import ec.edu.uce.camello.dominio.errores.ErrorDeNegocio;
 import ec.edu.uce.camello.dominio.errores.TextoInvalido;
 import ec.edu.uce.camello.dominio.ofertas.Oferta;
+import ec.edu.uce.camello.dominio.postulaciones.*;
 import ec.edu.uce.camello.ofertas.OfertaServicio;
 
 @Service

@@ -1,4 +1,4 @@
-package ec.edu.uce.camello.postulaciones;
+package ec.edu.uce.camello.dominio.postulaciones;
 
 import ec.edu.uce.camello.dominio.ofertas.Oferta;
 

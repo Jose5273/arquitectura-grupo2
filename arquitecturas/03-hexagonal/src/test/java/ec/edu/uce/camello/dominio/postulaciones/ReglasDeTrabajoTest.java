@@ -1,8 +1,8 @@
-package ec.edu.uce.camello.postulaciones;
+package ec.edu.uce.camello.dominio.postulaciones;
 
-import static ec.edu.uce.camello.postulaciones.EstadoDeTrabajo.EN_CURSO;
-import static ec.edu.uce.camello.postulaciones.EstadoDeTrabajo.POR_EMPEZAR;
-import static ec.edu.uce.camello.postulaciones.EstadoDeTrabajo.TERMINADO;
+import static ec.edu.uce.camello.dominio.postulaciones.EstadoDeTrabajo.EN_CURSO;
+import static ec.edu.uce.camello.dominio.postulaciones.EstadoDeTrabajo.POR_EMPEZAR;
+import static ec.edu.uce.camello.dominio.postulaciones.EstadoDeTrabajo.TERMINADO;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Instant;

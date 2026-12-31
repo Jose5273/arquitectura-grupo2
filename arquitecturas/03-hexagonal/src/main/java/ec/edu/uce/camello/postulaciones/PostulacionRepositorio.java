@@ -10,6 +10,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import ec.edu.uce.camello.dominio.emparejamiento.Afinidad;
+import ec.edu.uce.camello.dominio.postulaciones.*;
 
 @Repository
 public class PostulacionRepositorio {

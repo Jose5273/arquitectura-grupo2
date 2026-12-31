@@ -1,4 +1,4 @@
-package ec.edu.uce.camello.postulaciones;
+package ec.edu.uce.camello.dominio.postulaciones;
 
 import java.time.Instant;
 

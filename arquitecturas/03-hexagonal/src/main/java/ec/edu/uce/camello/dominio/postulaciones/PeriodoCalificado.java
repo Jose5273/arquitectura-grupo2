@@ -1,4 +1,4 @@
-package ec.edu.uce.camello.postulaciones;
+package ec.edu.uce.camello.dominio.postulaciones;
 
 /** La nota del otro queda en null hasta que los dos califican. */
 public record PeriodoCalificado(String periodo, Calificacion mia, Calificacion delOtro, boolean visible) {

@@ -17,6 +17,7 @@ import ec.edu.uce.camello.cuentas.seguridad.RequiereRol;
 import ec.edu.uce.camello.cuentas.seguridad.SesionAutenticada;
 import ec.edu.uce.camello.dominio.errores.CampoInvalido;
 import ec.edu.uce.camello.dominio.errores.ErrorDeDatosInvalidos;
+import ec.edu.uce.camello.dominio.postulaciones.*;
 import jakarta.validation.Valid;
 
 @RestController

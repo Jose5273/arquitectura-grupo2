@@ -1,8 +1,8 @@
-package ec.edu.uce.camello.postulaciones;
+package ec.edu.uce.camello.dominio.postulaciones;
 
-import static ec.edu.uce.camello.postulaciones.EstadoDePostulacion.ACEPTADA;
-import static ec.edu.uce.camello.postulaciones.EstadoDePostulacion.ENVIADA;
-import static ec.edu.uce.camello.postulaciones.EstadoDePostulacion.RECHAZADA;
+import static ec.edu.uce.camello.dominio.postulaciones.EstadoDePostulacion.ACEPTADA;
+import static ec.edu.uce.camello.dominio.postulaciones.EstadoDePostulacion.ENVIADA;
+import static ec.edu.uce.camello.dominio.postulaciones.EstadoDePostulacion.RECHAZADA;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;

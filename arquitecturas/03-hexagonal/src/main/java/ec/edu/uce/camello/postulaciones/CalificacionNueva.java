@@ -2,6 +2,7 @@ package ec.edu.uce.camello.postulaciones;
 
 import java.util.List;
 
+import ec.edu.uce.camello.dominio.postulaciones.Etiqueta;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;

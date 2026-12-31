@@ -18,6 +18,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 
 import ec.edu.uce.camello.dominio.cuentas.Rol;
+import ec.edu.uce.camello.dominio.postulaciones.EstadoDePostulacion;
 import ec.edu.uce.pruebas.PruebaConDatos;
 
 class TrabajoControladorTest extends PruebaConDatos {
