@@ -1,4 +1,4 @@
-package ec.edu.uce.camello.emparejamiento;
+package ec.edu.uce.camello.adaptador.entrada.web;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -9,12 +9,14 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import ec.edu.uce.camello.aplicacion.emparejamiento.puerto.entrada.ConsultarRecomendaciones;
+import ec.edu.uce.camello.aplicacion.emparejamiento.puerto.entrada.GuardarOfertas;
+import ec.edu.uce.camello.cuentas.seguridad.RequiereRol;
+import ec.edu.uce.camello.cuentas.seguridad.SesionAutenticada;
 import ec.edu.uce.camello.dominio.cuentas.Rol;
 import ec.edu.uce.camello.dominio.emparejamiento.FiltroDeRecomendaciones;
 import ec.edu.uce.camello.dominio.emparejamiento.PaginaDeRecomendaciones;
 import ec.edu.uce.camello.dominio.emparejamiento.Recomendacion;
-import ec.edu.uce.camello.cuentas.seguridad.RequiereRol;
-import ec.edu.uce.camello.cuentas.seguridad.SesionAutenticada;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
@@ -23,10 +25,14 @@ import jakarta.validation.constraints.Size;
 @RequiereRol(Rol.ESTUDIANTE)
 public class RecomendacionControlador {
 
-    private final EmparejamientoServicio emparejamiento;
+    private final ConsultarRecomendaciones recomendaciones;
+    private final GuardarOfertas guardados;
 
-    public RecomendacionControlador(EmparejamientoServicio emparejamiento) {
-        this.emparejamiento = emparejamiento;
+    public RecomendacionControlador(
+            ConsultarRecomendaciones recomendaciones,
+            GuardarOfertas guardados) {
+        this.recomendaciones = recomendaciones;
+        this.guardados = guardados;
     }
 
     @GetMapping("/recomendaciones")
@@ -44,23 +50,23 @@ public class RecomendacionControlador {
             @Max(value = 50, message = "Debe estar entre 1 y 50") int tamano) {
         FiltroDeRecomendaciones filtro = new FiltroDeRecomendaciones(
                 texto, soloCaben, deMiCarrera, soloGuardadas);
-        return emparejamiento.listarRecomendaciones(sesion.cuentaId(), filtro, pagina, tamano);
+        return recomendaciones.listar(sesion.cuentaId(), filtro, pagina, tamano);
     }
 
     @GetMapping("/recomendaciones/{ofertaId}")
     public Recomendacion verRecomendacion(SesionAutenticada sesion, @PathVariable long ofertaId) {
-        return emparejamiento.verRecomendacion(sesion.cuentaId(), ofertaId);
+        return recomendaciones.ver(sesion.cuentaId(), ofertaId);
     }
 
     @PutMapping("/guardados/{ofertaId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void guardarOferta(SesionAutenticada sesion, @PathVariable long ofertaId) {
-        emparejamiento.guardarOferta(sesion.cuentaId(), ofertaId);
+        guardados.guardar(sesion.cuentaId(), ofertaId);
     }
 
     @DeleteMapping("/guardados/{ofertaId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void quitarGuardada(SesionAutenticada sesion, @PathVariable long ofertaId) {
-        emparejamiento.quitarGuardada(sesion.cuentaId(), ofertaId);
+        guardados.quitar(sesion.cuentaId(), ofertaId);
     }
 }

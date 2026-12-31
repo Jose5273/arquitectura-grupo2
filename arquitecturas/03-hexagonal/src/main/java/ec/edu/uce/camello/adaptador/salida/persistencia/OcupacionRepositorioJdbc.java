@@ -1,4 +1,4 @@
-package ec.edu.uce.camello.emparejamiento;
+package ec.edu.uce.camello.adaptador.salida.persistencia;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -7,6 +7,7 @@ import java.util.List;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import ec.edu.uce.camello.aplicacion.emparejamiento.puerto.salida.OcupacionRepositorio;
 import ec.edu.uce.camello.dominio.emparejamiento.Bloque;
 import ec.edu.uce.camello.dominio.emparejamiento.Dia;
 import ec.edu.uce.camello.dominio.emparejamiento.Ocupacion;
@@ -14,14 +15,15 @@ import ec.edu.uce.camello.dominio.emparejamiento.TipoDeOcupacion;
 import ec.edu.uce.camello.dominio.ofertas.Turno;
 
 @Repository
-public class OcupacionRepositorio {
+public class OcupacionRepositorioJdbc implements OcupacionRepositorio {
 
     private final JdbcTemplate jdbcTemplate;
 
-    public OcupacionRepositorio(JdbcTemplate jdbcTemplate) {
+    public OcupacionRepositorioJdbc(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 
+    @Override
     public List<Ocupacion> trabajosDe(long estudianteId) {
         return jdbcTemplate.query("""
                 SELECT titulo, dia, fecha, desde, hasta
@@ -39,10 +41,12 @@ public class OcupacionRepositorio {
     }
 
     /** Si dos negocios aceptan a la vez al mismo estudiante, el segundo espera y revisa de nuevo. */
+    @Override
     public void bloquearSemanaDe(long estudianteId) {
         jdbcTemplate.queryForList("SELECT pg_advisory_xact_lock(?)", estudianteId);
     }
 
+    @Override
     public void ocupar(long estudianteId, long trabajoId, String titulo, Turno turno) {
         jdbcTemplate.update("""
                 INSERT INTO bloque_ocupado (
@@ -53,6 +57,7 @@ public class OcupacionRepositorio {
                 turno.desde(), turno.hasta());
     }
 
+    @Override
     public void liberar(long trabajoId) {
         jdbcTemplate.update("DELETE FROM bloque_ocupado WHERE trabajo_id = ?", trabajoId);
     }

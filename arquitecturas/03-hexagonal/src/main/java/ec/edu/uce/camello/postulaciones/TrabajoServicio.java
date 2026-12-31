@@ -9,11 +9,11 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import ec.edu.uce.camello.aplicacion.emparejamiento.puerto.entrada.ReservarHorario;
 import ec.edu.uce.camello.cuentas.ConsultaDeCuentasServicio;
 import ec.edu.uce.camello.dominio.cuentas.DatosDelPostulante;
 import ec.edu.uce.camello.dominio.cuentas.Rol;
 import ec.edu.uce.camello.cuentas.seguridad.SesionAutenticada;
-import ec.edu.uce.camello.emparejamiento.EmparejamientoServicio;
 import ec.edu.uce.camello.dominio.errores.CodigoDeError;
 import ec.edu.uce.camello.dominio.errores.ErrorDeNegocio;
 import ec.edu.uce.camello.dominio.ofertas.Oferta;
@@ -25,7 +25,7 @@ public class TrabajoServicio {
     private final TrabajoRepositorio trabajos;
     private final CalificacionRepositorio calificaciones;
     private final OfertaServicio ofertas;
-    private final EmparejamientoServicio emparejamiento;
+    private final ReservarHorario horario;
     private final ConsultaDeCuentasServicio cuentas;
     private final Clock reloj;
 
@@ -33,13 +33,13 @@ public class TrabajoServicio {
             TrabajoRepositorio trabajos,
             CalificacionRepositorio calificaciones,
             OfertaServicio ofertas,
-            EmparejamientoServicio emparejamiento,
+            ReservarHorario horario,
             ConsultaDeCuentasServicio cuentas,
             Clock reloj) {
         this.trabajos = trabajos;
         this.calificaciones = calificaciones;
         this.ofertas = ofertas;
-        this.emparejamiento = emparejamiento;
+        this.horario = horario;
         this.cuentas = cuentas;
         this.reloj = reloj;
     }
@@ -74,7 +74,7 @@ public class TrabajoServicio {
             trabajos.empezar(trabajoId, reloj.instant());
         } else {
             trabajos.terminar(trabajoId, reloj.instant());
-            emparejamiento.registrarTrabajoTerminado(trabajo.estudianteId(), trabajoId, oferta.categoria());
+            horario.registrarTrabajoTerminado(trabajo.estudianteId(), trabajoId, oferta.categoria());
         }
         return armarTrabajo(exigirTrabajo(trabajoId), oferta, sesion.rol());
     }

@@ -1,15 +1,20 @@
-package ec.edu.uce.camello.emparejamiento;
+package ec.edu.uce.camello.aplicacion.emparejamiento;
 
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
 
-import org.springframework.stereotype.Service;
-
-import ec.edu.uce.camello.catalogos.CatalogoServicio;
+import ec.edu.uce.camello.aplicacion.emparejamiento.puerto.entrada.ConsultarRecomendaciones;
+import ec.edu.uce.camello.aplicacion.emparejamiento.puerto.entrada.GuardarOfertas;
+import ec.edu.uce.camello.aplicacion.emparejamiento.puerto.entrada.ReservarHorario;
+import ec.edu.uce.camello.aplicacion.emparejamiento.puerto.salida.ConsultaDeCatalogos;
+import ec.edu.uce.camello.aplicacion.emparejamiento.puerto.salida.ConsultaDeCuentas;
+import ec.edu.uce.camello.aplicacion.emparejamiento.puerto.salida.ConsultaDeOfertas;
+import ec.edu.uce.camello.aplicacion.emparejamiento.puerto.salida.ExperienciaRepositorio;
+import ec.edu.uce.camello.aplicacion.emparejamiento.puerto.salida.GuardadosRepositorio;
+import ec.edu.uce.camello.aplicacion.emparejamiento.puerto.salida.OcupacionRepositorio;
 import ec.edu.uce.camello.dominio.catalogos.Catalogos;
 import ec.edu.uce.camello.dominio.cuentas.ClaseDelEstudiante;
-import ec.edu.uce.camello.cuentas.ConsultaDeCuentasServicio;
 import ec.edu.uce.camello.dominio.cuentas.PerfilDelEstudiante;
 import ec.edu.uce.camello.dominio.emparejamiento.Bloque;
 import ec.edu.uce.camello.dominio.emparejamiento.Dia;
@@ -24,22 +29,21 @@ import ec.edu.uce.camello.dominio.emparejamiento.TipoDeOcupacion;
 import ec.edu.uce.camello.dominio.errores.CodigoDeError;
 import ec.edu.uce.camello.dominio.errores.ErrorDeNegocio;
 import ec.edu.uce.camello.dominio.ofertas.Oferta;
-import ec.edu.uce.camello.ofertas.OfertaServicio;
 
-@Service
-public class EmparejamientoServicio {
+public class EmparejamientoServicio
+        implements ConsultarRecomendaciones, GuardarOfertas, ReservarHorario {
 
-    private final OfertaServicio ofertas;
-    private final ConsultaDeCuentasServicio cuentas;
-    private final CatalogoServicio catalogos;
+    private final ConsultaDeOfertas ofertas;
+    private final ConsultaDeCuentas cuentas;
+    private final ConsultaDeCatalogos catalogos;
     private final OcupacionRepositorio ocupaciones;
     private final ExperienciaRepositorio experiencia;
     private final GuardadosRepositorio guardados;
 
     public EmparejamientoServicio(
-            OfertaServicio ofertas,
-            ConsultaDeCuentasServicio cuentas,
-            CatalogoServicio catalogos,
+            ConsultaDeOfertas ofertas,
+            ConsultaDeCuentas cuentas,
+            ConsultaDeCatalogos catalogos,
             OcupacionRepositorio ocupaciones,
             ExperienciaRepositorio experiencia,
             GuardadosRepositorio guardados) {
@@ -51,7 +55,8 @@ public class EmparejamientoServicio {
         this.guardados = guardados;
     }
 
-    public PaginaDeRecomendaciones listarRecomendaciones(
+    @Override
+    public PaginaDeRecomendaciones listar(
             long estudianteId, FiltroDeRecomendaciones filtro, int pagina, int tamano) {
         PerfilDelEstudiante perfil = exigirPerfil(estudianteId);
         Catalogos listas = catalogos.consultarCatalogos();
@@ -66,32 +71,38 @@ public class EmparejamientoServicio {
         return PaginaDeRecomendaciones.cortar(recomendaciones, pagina, tamano);
     }
 
-    public Recomendacion verRecomendacion(long estudianteId, long ofertaId) {
+    @Override
+    public Recomendacion ver(long estudianteId, long ofertaId) {
         PerfilDelEstudiante perfil = exigirPerfil(estudianteId);
         return crearEvaluador(estudianteId, perfil, catalogos.consultarCatalogos())
                 .evaluar(ofertas.buscarOferta(ofertaId));
     }
 
-    public void guardarOferta(long estudianteId, long ofertaId) {
+    @Override
+    public void guardar(long estudianteId, long ofertaId) {
         ofertas.buscarOferta(ofertaId);
         guardados.guardar(estudianteId, ofertaId);
     }
 
-    public void quitarGuardada(long estudianteId, long ofertaId) {
+    @Override
+    public void quitar(long estudianteId, long ofertaId) {
         guardados.quitar(estudianteId, ofertaId);
     }
 
     /** Se usa dentro de una transacción: vuelve a revisar el horario antes de aceptar. */
+    @Override
     public boolean sigueCabiendo(long estudianteId, long ofertaId) {
         ocupaciones.bloquearSemanaDe(estudianteId);
-        return !verRecomendacion(estudianteId, ofertaId).choca();
+        return !ver(estudianteId, ofertaId).choca();
     }
 
+    @Override
     public void ocuparHorario(long estudianteId, long trabajoId, Oferta oferta) {
         ocupaciones.ocupar(estudianteId, trabajoId, oferta.titulo(), oferta.turno());
     }
 
     /** Al terminar, el horario queda libre y el estudiante gana experiencia en esa categoría. */
+    @Override
     public void registrarTrabajoTerminado(long estudianteId, long trabajoId, String categoria) {
         ocupaciones.liberar(trabajoId);
         experiencia.sumarTerminado(estudianteId, categoria);

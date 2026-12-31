@@ -8,9 +8,10 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import ec.edu.uce.camello.aplicacion.emparejamiento.puerto.entrada.ConsultarRecomendaciones;
+import ec.edu.uce.camello.aplicacion.emparejamiento.puerto.entrada.ReservarHorario;
 import ec.edu.uce.camello.cuentas.ConsultaDeCuentasServicio;
 import ec.edu.uce.camello.dominio.cuentas.DatosDelPostulante;
-import ec.edu.uce.camello.emparejamiento.EmparejamientoServicio;
 import ec.edu.uce.camello.dominio.emparejamiento.Recomendacion;
 import ec.edu.uce.camello.dominio.errores.CodigoDeError;
 import ec.edu.uce.camello.dominio.errores.ErrorDeNegocio;
@@ -24,7 +25,8 @@ public class PostulacionServicio {
     private final TrabajoRepositorio trabajos;
     private final NotaRepositorio notas;
     private final OfertaServicio ofertas;
-    private final EmparejamientoServicio emparejamiento;
+    private final ConsultarRecomendaciones recomendaciones;
+    private final ReservarHorario horario;
     private final ConsultaDeCuentasServicio cuentas;
 
     public PostulacionServicio(
@@ -32,20 +34,22 @@ public class PostulacionServicio {
             TrabajoRepositorio trabajos,
             NotaRepositorio notas,
             OfertaServicio ofertas,
-            EmparejamientoServicio emparejamiento,
+            ConsultarRecomendaciones recomendaciones,
+            ReservarHorario horario,
             ConsultaDeCuentasServicio cuentas) {
         this.postulaciones = postulaciones;
         this.trabajos = trabajos;
         this.notas = notas;
         this.ofertas = ofertas;
-        this.emparejamiento = emparejamiento;
+        this.recomendaciones = recomendaciones;
+        this.horario = horario;
         this.cuentas = cuentas;
     }
 
     @Transactional
     public PostulacionEnviada postular(long estudianteId, long ofertaId) {
         Oferta oferta = ofertas.buscarOfertaParaCambiar(ofertaId);
-        Recomendacion recomendacion = emparejamiento.verRecomendacion(estudianteId, ofertaId);
+        Recomendacion recomendacion = recomendaciones.ver(estudianteId, ofertaId);
         if (postulaciones.yaPostulo(ofertaId, estudianteId)) {
             throw yaPostulaste();
         }
@@ -105,13 +109,13 @@ public class PostulacionServicio {
         if (oferta.estaCerrada()) {
             throw new ErrorDeNegocio(CodigoDeError.OFERTA_CERRADA, "Ya elegiste a otra persona.");
         }
-        if (!emparejamiento.sigueCabiendo(postulacion.estudianteId(), oferta.id())) {
+        if (!horario.sigueCabiendo(postulacion.estudianteId(), oferta.id())) {
             // El horario del estudiante es privado: no se dice con qué choca.
             throw new ErrorDeNegocio(CodigoDeError.CHOCA_CON_HORARIO,
                     "Este estudiante ya no tiene libre ese horario.");
         }
         long trabajoId = trabajos.crear(postulacion.id());
-        emparejamiento.ocuparHorario(postulacion.estudianteId(), trabajoId, oferta);
+        horario.ocuparHorario(postulacion.estudianteId(), trabajoId, oferta);
         ofertas.cerrarOferta(oferta.id());
     }
 

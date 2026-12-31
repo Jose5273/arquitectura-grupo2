@@ -1,4 +1,4 @@
-package ec.edu.uce.camello.emparejamiento;
+package ec.edu.uce.camello.adaptador.salida.persistencia;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -6,15 +6,18 @@ import java.util.Set;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import ec.edu.uce.camello.aplicacion.emparejamiento.puerto.salida.GuardadosRepositorio;
+
 @Repository
-public class GuardadosRepositorio {
+public class GuardadosRepositorioJdbc implements GuardadosRepositorio {
 
     private final JdbcTemplate jdbcTemplate;
 
-    public GuardadosRepositorio(JdbcTemplate jdbcTemplate) {
+    public GuardadosRepositorioJdbc(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 
+    @Override
     public void guardar(long estudianteId, long ofertaId) {
         jdbcTemplate.update("""
                 INSERT INTO oferta_guardada (estudiante_id, oferta_id)
@@ -23,6 +26,7 @@ public class GuardadosRepositorio {
                 """, estudianteId, ofertaId);
     }
 
+    @Override
     public void quitar(long estudianteId, long ofertaId) {
         jdbcTemplate.update("""
                 DELETE FROM oferta_guardada
@@ -30,6 +34,7 @@ public class GuardadosRepositorio {
                 """, estudianteId, ofertaId);
     }
 
+    @Override
     public Set<Long> guardadasPor(long estudianteId) {
         return new HashSet<>(jdbcTemplate.queryForList("""
                 SELECT oferta_id
