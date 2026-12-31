@@ -7,6 +7,10 @@ import java.util.List;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import ec.edu.uce.camello.dominio.emparejamiento.Bloque;
+import ec.edu.uce.camello.dominio.emparejamiento.Dia;
+import ec.edu.uce.camello.dominio.emparejamiento.Ocupacion;
+import ec.edu.uce.camello.dominio.emparejamiento.TipoDeOcupacion;
 import ec.edu.uce.camello.dominio.ofertas.Turno;
 
 @Repository

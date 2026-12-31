@@ -11,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import ec.edu.uce.camello.cuentas.ConsultaDeCuentasServicio;
 import ec.edu.uce.camello.dominio.cuentas.DatosDelPostulante;
 import ec.edu.uce.camello.emparejamiento.EmparejamientoServicio;
-import ec.edu.uce.camello.emparejamiento.Recomendacion;
+import ec.edu.uce.camello.dominio.emparejamiento.Recomendacion;
 import ec.edu.uce.camello.dominio.errores.CodigoDeError;
 import ec.edu.uce.camello.dominio.errores.ErrorDeNegocio;
 import ec.edu.uce.camello.dominio.ofertas.Oferta;

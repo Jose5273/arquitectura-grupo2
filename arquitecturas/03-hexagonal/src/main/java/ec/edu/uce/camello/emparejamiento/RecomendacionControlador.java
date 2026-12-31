@@ -10,6 +10,9 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import ec.edu.uce.camello.dominio.cuentas.Rol;
+import ec.edu.uce.camello.dominio.emparejamiento.FiltroDeRecomendaciones;
+import ec.edu.uce.camello.dominio.emparejamiento.PaginaDeRecomendaciones;
+import ec.edu.uce.camello.dominio.emparejamiento.Recomendacion;
 import ec.edu.uce.camello.cuentas.seguridad.RequiereRol;
 import ec.edu.uce.camello.cuentas.seguridad.SesionAutenticada;
 import jakarta.validation.constraints.Max;

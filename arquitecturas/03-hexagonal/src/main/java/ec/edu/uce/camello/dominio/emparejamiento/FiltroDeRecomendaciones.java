@@ -1,4 +1,4 @@
-package ec.edu.uce.camello.emparejamiento;
+package ec.edu.uce.camello.dominio.emparejamiento;
 
 import java.text.Normalizer;
 import java.util.Collection;

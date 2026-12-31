@@ -1,4 +1,4 @@
-package ec.edu.uce.camello.emparejamiento;
+package ec.edu.uce.camello.dominio.emparejamiento;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -46,7 +46,7 @@ class CalculadoraDeAfinidadTest {
         assertThat(calculadora.puntosPorExperiencia(7)).isEqualTo(25);
     }
 
-        @Test
+    @Test
     void laCercaniaBajaTresPuntosPorKilometro() {
         assertThat(calculadora.puntosPorCercania(0.8)).isEqualTo(19);
         assertThat(calculadora.puntosPorCercania(1.0)).isEqualTo(18);

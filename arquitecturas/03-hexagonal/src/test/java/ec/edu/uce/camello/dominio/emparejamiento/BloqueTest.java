@@ -1,4 +1,4 @@
-package ec.edu.uce.camello.emparejamiento;
+package ec.edu.uce.camello.dominio.emparejamiento;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;

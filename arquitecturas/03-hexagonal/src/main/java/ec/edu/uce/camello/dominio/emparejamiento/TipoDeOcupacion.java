@@ -1,4 +1,4 @@
-package ec.edu.uce.camello.emparejamiento;
+package ec.edu.uce.camello.dominio.emparejamiento;
 
 public enum TipoDeOcupacion {
     CLASE,
